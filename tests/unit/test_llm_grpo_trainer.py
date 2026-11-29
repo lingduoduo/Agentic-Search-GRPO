@@ -233,3 +233,34 @@ def test_llm_grpo_config_defaults():
     assert cfg.kl_beta == pytest.approx(0.04)
     assert cfg.clip_epsilon == pytest.approx(0.2)
     assert cfg.kl_penalty_type == "low_var_kl"
+
+
+def test_llm_grpo_trainer_scores_with_the_prompt_attention_mask():
+    """Old, new and reference log-probs all see the prompt padding mask.
+
+    Without it a RoPE model numbers positions from the first left pad, so the
+    scored distribution differs from the one ``generate`` sampled.
+    """
+    B, G = 2, 3
+    trainer = _make_trainer(B=B, G=G)
+    seen: list[torch.Tensor | None] = []
+    for model in (trainer.policy, trainer.reference):
+        original = model.forward
+
+        def recording_forward(input_ids, _original=original, **kwargs):
+            seen.append(kwargs.get("attention_mask"))
+            return _original(input_ids, **kwargs)
+
+        model.forward = recording_forward
+
+    rollout = trainer.rollout(["p1", "p2"], ["g1", "g2"])
+    assert rollout.prompt_attention_mask is not None
+    rollout.prompt_attention_mask[0, 0] = 0  # pretend row 0 is left-padded
+    trainer.compute_loss(rollout)
+
+    assert len(seen) == 3 and all(mask is not None for mask in seen)
+    prompt_len = rollout.prompt_ids.shape[1]
+    expected = rollout.prompt_attention_mask.repeat_interleave(G, dim=0)
+    for mask in seen[1:]:  # compute_loss: policy, then reference
+        assert torch.equal(mask[:, :prompt_len], expected)
+        assert bool(mask[:, prompt_len:].all())
