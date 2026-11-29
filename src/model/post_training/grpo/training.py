@@ -328,6 +328,8 @@ class LLMRolloutResult:
         rewards        (B*G,)    — scalar reward per rollout
         advantages     (B*G, T)  — token-expanded group-relative advantage
         group_ids      (B*G,)    — integer group index (same for G rows in a group)
+        prompt_attention_mask (B, P) — 1 for real prompt tokens, 0 for left pads;
+                                       None means the prompts are unpadded
     """
 
     prompt_ids: torch.Tensor
@@ -337,6 +339,7 @@ class LLMRolloutResult:
     rewards: torch.Tensor
     advantages: torch.Tensor
     group_ids: torch.Tensor
+    prompt_attention_mask: torch.Tensor | None = None
     metadata: dict[str, Any] = field(default_factory=dict)
 
 
@@ -348,6 +351,23 @@ class LLMRolloutResult:
 def _build_response_mask(response_ids: torch.Tensor, pad_token_id: int) -> torch.Tensor:
     """1 for every non-pad response token, 0 otherwise."""
     return (response_ids != pad_token_id).long()
+
+
+def _full_attention_mask(
+    prompt_attention_mask: torch.Tensor, response_ids: torch.Tensor
+) -> torch.Tensor:
+    """Prompt mask extended with ones over the response, as ``generate`` does.
+
+    Trailing response pads stay visible: causal attention means they never
+    affect the logits of the real tokens before them.
+    """
+    return torch.cat(
+        [
+            prompt_attention_mask.to(response_ids.device),
+            torch.ones_like(response_ids),
+        ],
+        dim=1,
+    )
 
 
 def _sparse_reward_at_eos(
@@ -497,6 +517,7 @@ class LLMGRPOTrainer:
             prompts,
             return_tensors="pt",
             padding=True,
+            padding_side="left",  # generate() needs left pads to extend rows
             truncation=True,
         )
         prompt_ids: torch.Tensor = enc["input_ids"].to(self.device)  # (B, P)
@@ -599,8 +620,9 @@ class LLMGRPOTrainer:
 
         # ── 5. Old log-probs under the rollout policy (frozen snapshot) ───
         full_ids = torch.cat([tiled_prompt, response_ids], dim=1)  # (B*G, P+T)
+        full_mask = _full_attention_mask(tiled_attention, response_ids)
         old_log_probs = get_response_log_probs(
-            self.policy, full_ids, prompt_len, response_mask
+            self.policy, full_ids, prompt_len, response_mask, full_mask
         )  # (B*G, T)
 
         return LLMRolloutResult(
@@ -611,6 +633,7 @@ class LLMGRPOTrainer:
             rewards=rewards,
             advantages=advantages,
             group_ids=group_ids,
+            prompt_attention_mask=enc["attention_mask"].to(self.device),
         )
 
     # ------------------------------------------------------------------
@@ -638,9 +661,19 @@ class LLMGRPOTrainer:
         prompt_len = tiled_prompt.shape[1]
         full_ids = torch.cat([tiled_prompt, rollout.response_ids], dim=1)
         mask = rollout.response_mask
+        full_mask = None
+        if rollout.prompt_attention_mask is not None:
+            full_mask = _full_attention_mask(
+                rollout.prompt_attention_mask.repeat_interleave(
+                    cfg.num_rollouts, dim=0
+                ),
+                rollout.response_ids,
+            )
 
         # Current policy: new_log_probs
-        new_log_probs = get_response_log_probs(self.policy, full_ids, prompt_len, mask)
+        new_log_probs = get_response_log_probs(
+            self.policy, full_ids, prompt_len, mask, full_mask
+        )
 
         # Reference policy: ref_log_probs. Frozen, so no grad is recorded.
         # `torch.inference_mode()` was measured here and is deliberately not
@@ -648,7 +681,7 @@ class LLMGRPOTrainer:
         # at realistic hidden/vocab sizes. See docs/benchmarks/.
         with torch.no_grad():
             ref_log_probs = get_response_log_probs(
-                self.reference, full_ids, prompt_len, mask
+                self.reference, full_ids, prompt_len, mask, full_mask
             )
 
         # PPO-clipped policy loss (demo: grpo_clipped_policy_loss)
@@ -1002,14 +1035,25 @@ class SearchAgentGRPOTrainer(LLMGRPOTrainer):
             dtype=torch.long,
             device=self.device,
         )  # (B, P)
+        prompt_attention_mask = torch.tensor(
+            [
+                [0] * (max_prompt_len - len(p)) + [1] * len(p)
+                for p in prompt_ids_per_prompt
+            ],
+            dtype=torch.long,
+            device=self.device,
+        )  # (B, P)
 
         # ── 6. Old log-probs under current policy (snapshot before update) ────
         tiled_prompt = prompt_ids.repeat_interleave(G, dim=0)  # (B*G, P)
         prompt_len = tiled_prompt.shape[1]
         full_ids = torch.cat([tiled_prompt, response_ids], dim=1)  # (B*G, P+T)
+        full_mask = _full_attention_mask(
+            prompt_attention_mask.repeat_interleave(G, dim=0), response_ids
+        )
 
         old_log_probs = get_response_log_probs(
-            self.policy, full_ids, prompt_len, response_mask
+            self.policy, full_ids, prompt_len, response_mask, full_mask
         )  # (B*G, T)
 
         return LLMRolloutResult(
@@ -1020,6 +1064,7 @@ class SearchAgentGRPOTrainer(LLMGRPOTrainer):
             rewards=rewards,
             advantages=advantages,
             group_ids=group_ids,
+            prompt_attention_mask=prompt_attention_mask,
         )
 
     # ------------------------------------------------------------------
