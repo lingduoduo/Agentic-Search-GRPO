@@ -32,17 +32,17 @@ from fastapi import HTTPException
 from fastapi import UploadFile
 
 from src.internal.auth import AuthenticatedUser
-from src.internal.configs import AppSettings
+from src.config import AppSettings
 from src.internal.servers.license.models import LicenseResponse
 from src.internal.servers.license.models import LicenseSource
 from src.internal.servers.license.models import LicenseStatusResponse
 from src.internal.servers.license.models import LicenseUploadResponse
 from src.internal.servers.license.models import SeatUsageResponse
-from src.internal.utils.license import LicensePayload
-from src.internal.utils.license import get_license_status
-from src.internal.utils.license import verify_license_signature
-from src.internal.utils.license_expiry import get_expiry_warning_stage
-from src.internal.utils.license_expiry import get_grace_period_end
+from src.pkg.utils.license import LicensePayload
+from src.pkg.utils.license import get_license_status
+from src.pkg.utils.license import verify_license_signature
+from src.pkg.utils.license_expiry import get_expiry_warning_stage
+from src.pkg.utils.license_expiry import get_grace_period_end
 from src.internal.servers._auth import make_require_admin
 
 logger = logging.getLogger(__name__)

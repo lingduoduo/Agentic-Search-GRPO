@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 
 from src.internal.tools.base import FunctionTool, ResultKind, ToolEffect
 from src.internal.tools.public_data._http import (

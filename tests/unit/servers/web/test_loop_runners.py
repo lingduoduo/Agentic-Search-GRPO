@@ -525,7 +525,7 @@ async def test_rollout_budget_leaves_room_for_tool_responses(monkeypatch):
 def test_generation_timeout_is_configurable():
     # The wall-clock stop, not the token budget, is what cuts long answers on
     # slow local hardware. It was hardcoded at 120s inside the server manager.
-    from src.internal.configs.app_configs import load_app_settings
+    from src.config.app_configs import load_app_settings
 
     assert load_app_settings({}).generation_timeout_seconds == 120.0
     assert (

@@ -5,14 +5,14 @@ from __future__ import annotations
 from unittest.mock import patch
 
 
-from src.internal.configs import Tier
+from src.config import Tier
 
 
 def _make_client(tmp_path, tier: Tier = Tier.FREE):
     from fastapi.testclient import TestClient
 
     from src.internal.auth import generate_user_jwt_token
-    from src.internal.configs import AppSettings, AuthSettings
+    from src.config import AppSettings, AuthSettings
     from src.internal.db import AgenticSearchStore
     from src.internal.db.models import UserRecord
     from src.internal.servers.web.app import SearchExperienceSettings, create_web_app

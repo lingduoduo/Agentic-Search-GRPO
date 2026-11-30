@@ -41,8 +41,8 @@ from pathlib import Path
 
 import numpy as np
 
-from src.shared_configs.intent import INTENT_LABELS
-from src.shared_configs.intent import DEFAULT_TOP_K as TOP_K
+from src.config.intent import INTENT_LABELS
+from src.config.intent import DEFAULT_TOP_K as TOP_K
 
 # ---------------------------------------------------------------------------
 # Taxonomy — the two-level intent taxonomy: three routes, each with its own

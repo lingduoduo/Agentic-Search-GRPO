@@ -14,7 +14,7 @@ import types
 
 import pytest
 
-from src.internal.configs import AppSettings
+from src.config import AppSettings
 from src.internal.servers.web.intent import similarity
 from src.model.pre_training.intents import model as model_mod
 

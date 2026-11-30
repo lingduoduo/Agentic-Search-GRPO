@@ -5,7 +5,7 @@ from contextlib import contextmanager
 
 import pytest
 
-from src.internal.configs.timeouts import load_timeout_policies, use_timeout_policies
+from src.config.timeouts import load_timeout_policies, use_timeout_policies
 
 
 @contextmanager
@@ -466,8 +466,8 @@ def test_brokers_follow_policy():
 def test_escalation_timeout_is_overridable_end_to_end(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 
-    from src.internal.configs import AppSettings, AuthSettings
-    from src.internal.configs.timeouts import TIMEOUTS_PATH_ENV
+    from src.config import AppSettings, AuthSettings
+    from src.config.timeouts import TIMEOUTS_PATH_ENV
     from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 
     f = tmp_path / "t.toml"

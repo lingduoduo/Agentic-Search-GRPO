@@ -31,7 +31,7 @@ from pydantic import Field
 from pydantic import SecretStr
 
 from src.internal.auth import AuthenticatedUser
-from src.internal.configs import AppSettings
+from src.config import AppSettings
 from src.internal.db import AgenticSearchStore
 from src.internal.db.models import HookRecord
 from src.internal.hooks.executor import HookFailStrategy

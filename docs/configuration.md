@@ -76,7 +76,7 @@ Routing configuration spans separate capabilities:
 `source_provider=auto` applies the sequential provider order to auto-routed search. Signing in narrows what that search returns rather than selecting a different path. Explicit modes and explicit providers retain their own execution contracts. See [API request routing](request-routing.md).
 
 Intent route values and scoring defaults are defined in
-`src/shared_configs/intent.py`. AppSettings, environment fallbacks, the default
+`src/config/intent.py`. AppSettings, environment fallbacks, the default
 configuration map, and the offline scorer consume those definitions. The
 example CLI also honors `AGENTIC_SEARCH_INTENT_TOP_K` when `--intent_index` is set.
 
@@ -97,7 +97,7 @@ tokens are minted with a one-hour default lifetime; callers must renew them.
 | `AGENTIC_SEARCH_WORKLOAD_SUBJECTS` | `{}` | JSON subject-to-local-identity mapping; see the workload identity guide |
 | `AGENTIC_SEARCH_SUPER_USERS` | `[]` | JSON list of admin user IDs or emails |
 | `AGENTIC_SEARCH_WEB_DB_PATH` | `:memory:` | SQLite path (`:memory:` for ephemeral) |
-| `AGENTIC_SEARCH_TIMEOUTS_PATH` | — | TOML file overriding only the keys it names in the bundled `src/internal/configs/timeouts.toml` (tool, retrieval, LLM and escalation timeouts, retry counts, circuit breakers). Unknown keys and invalid values fail at startup; read once per process. See [timeouts](configuration/timeouts.md) |
+| `AGENTIC_SEARCH_TIMEOUTS_PATH` | — | TOML file overriding only the keys it names in the bundled `src/config/timeouts.toml` (tool, retrieval, LLM and escalation timeouts, retry counts, circuit breakers). Unknown keys and invalid values fail at startup; read once per process. See [timeouts](configuration/timeouts.md) |
 | `AGENTIC_SEARCH_METRICS_ENABLED` | `false` | Mount `GET /metrics`, the Prometheus exposition of the `agentic_search_*` metrics: HTTP requests and latency, stage latency, agent runs and decision rounds, tool attempts, stale-cache serves, circuit-breaker state, and readiness. The route is **unauthenticated**: restrict it at the network layer (ingress rule, internal-only port). Recording is always on; the flag only controls exposure. Metric definitions, coverage and PromQL for QPS, error, decision-round and tool-timeout rates: [operational metrics](observability-metrics.md). Single-process only (no `PROMETHEUS_MULTIPROC_DIR`); the image runs one uvicorn worker. Separately, `GET /ready` (always mounted, also public) returns 503 unless the store answers `SELECT 1` and the retrieval server's `/health` returns 2xx within `readiness.probe_timeout_seconds` ([timeouts](configuration/timeouts.md)); the compose healthchecks keep using the liveness `GET /health`, so pointing one at `/ready` is an operator choice |
 | `AGENTIC_SEARCH_IMAGE` | `agentic-search:local` | **Compose only** (`docker/docker-compose.yml`), not read by the app. The image the `retrieval` and `web` services run. Unset, `up --build` builds and tags `agentic-search:local` from source; set it to a published `ghcr.io/<owner>/agentic-search:sha-<sha>` tag and run `up --no-build` to deploy or roll back ([deploy](deploy.md)) |
 | `AGENTIC_SEARCH_MCP_USER_SCOPED` | — | Comma-separated MCP tool names to mark `user_scoped`, so they are withheld from callers with no user |

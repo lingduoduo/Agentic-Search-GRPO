@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from src.context.models import ContextDocument, ModelUnavailableError
-from src.internal.configs import load_app_settings
+from src.config import load_app_settings
 from src.internal.db import AgenticSearchStore
 from src.internal.servers.query_and_chat import chat_backend
 from src.internal.servers.query_and_chat.chat_backend import (

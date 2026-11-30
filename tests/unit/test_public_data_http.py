@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 from src.internal.tools import FailureCategory
 from src.internal.tools.public_data import _http
 from src.internal.tools.public_data._http import (

@@ -627,7 +627,7 @@ def test_check_criteria_reads_the_four_thresholds():
 
 def test_main_refuses_gated_run_without_the_embedder(monkeypatch, tmp_path):
     # Without e5, `gated` would silently equal `gated_cues`.
-    import src.internal.utils.embedding_gate as embedding_gate
+    import src.pkg.utils.embedding_gate as embedding_gate
     from examples.measure_multi_turn_continuity import main
 
     data = tmp_path / "conversations.jsonl"

@@ -23,7 +23,7 @@ from fastapi import Response
 
 from src.internal.auth import AuthenticatedUser
 from src.internal.servers.users.api import resolve_active_user
-from src.internal.configs import AppSettings
+from src.config import AppSettings
 from src.internal.db import AgenticSearchStore
 from src.internal.db.models import GroupRecord
 from src.internal.servers.user_group.models import AddUsersToGroupRequest

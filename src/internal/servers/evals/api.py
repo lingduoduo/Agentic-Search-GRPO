@@ -20,7 +20,7 @@ from pydantic import BaseModel
 from pydantic import Field
 
 from src.internal.auth import AuthenticatedUser
-from src.internal.configs import AppSettings
+from src.config import AppSettings
 from src.internal.db import AgenticSearchStore
 from src.context.models import SearchFilters
 from src.internal.search.process_search_query import run_expanded_search

@@ -5,7 +5,7 @@ import logging
 import re
 
 from src.internal.chat.models import ChatMessageSimple
-from src.internal.configs.constants import MessageType
+from src.config.constants import MessageType
 from src.internal.llm.interfaces import LLM
 from src.internal.llm.models import ReasoningEffort
 from src.internal.llm.models import UserMessage

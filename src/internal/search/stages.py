@@ -13,8 +13,8 @@ from src.context import ChatMessage, ContextDocument
 from src.context.retrieval.client import SearchClient
 from src.context.search import SearchResult
 from src.internal.cache.serving import serving_cache
-from src.internal.configs.timeouts import get_timeout_policies
-from src.internal.resilience.circuit_breaker import get_breaker, is_failure_status
+from src.config.timeouts import get_timeout_policies
+from src.pkg.resilience.circuit_breaker import get_breaker, is_failure_status
 from src.internal.retrieval.acl import acl_allows
 from src.internal.search.process_search_query import weighted_reciprocal_rank_fusion
 

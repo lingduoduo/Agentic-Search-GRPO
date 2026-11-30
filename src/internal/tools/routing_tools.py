@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 from src.internal.tools.base import (
     FailureCategory,
     FunctionTool,

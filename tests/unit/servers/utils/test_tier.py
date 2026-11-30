@@ -10,9 +10,9 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from src.internal.configs import AppSettings, Tier
-from src.internal.utils.license import LicensePayload
-from src.internal.utils.tier import get_tier, tier_at_least
+from src.config import AppSettings, Tier
+from src.pkg.utils.license import LicensePayload
+from src.pkg.utils.tier import get_tier, tier_at_least
 
 
 def _payload(features: list[str], days: int = 365) -> LicensePayload:

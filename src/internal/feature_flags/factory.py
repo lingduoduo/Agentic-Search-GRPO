@@ -7,8 +7,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
-from src.internal.configs import get_env_bool
-from src.internal.configs import load_app_settings
+from src.config import get_env_bool
+from src.config import load_app_settings
 
 
 class FeatureFlagProvider(Protocol):

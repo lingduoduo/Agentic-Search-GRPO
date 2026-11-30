@@ -9,7 +9,7 @@ and chat_configs.py and are kept in one place for documentation and
 test-fixture use.
 """
 
-from src.shared_configs.intent import (
+from src.config.intent import (
     DEFAULT_MIN_MODULE_SCORE,
     DEFAULT_MIN_ROUTE_MARGIN,
     DEFAULT_TOP_K,
@@ -72,7 +72,7 @@ DEFAULT_CONFIG: dict = {
     "DOC_TIME_DECAY": 0.5,
     "CONTEXT_CHUNKS_ABOVE": 1,
     "CONTEXT_CHUNKS_BELOW": 1,
-    # LLM_SOCKET_READ_TIMEOUT: see src/internal/configs/timeouts.toml (llm.socket_read_timeout_seconds, 120)
+    # LLM_SOCKET_READ_TIMEOUT: see src/config/timeouts.toml (llm.socket_read_timeout_seconds, 120)
     "HYBRID_ALPHA": 0.5,
     "TITLE_CONTENT_RATIO": 0.10,
     "HARD_DELETE_CHATS": "False",

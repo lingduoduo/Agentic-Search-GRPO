@@ -16,10 +16,10 @@ import numpy as np
 from src.internal.tools.search import DOMAIN_REGISTRY
 from src.model.pre_training.intents.data import fingerprint
 from src.model.pre_training.intents.model import DEFAULT_ENCODER, encode_texts
-from src.shared_configs.intent import (
+from src.config.intent import (
     DEFAULT_CATEGORY_SELECT_MARGIN as DEFAULT_SELECT_MARGIN,
 )
-from src.shared_configs.intent import DEFAULT_CATEGORY_TOP_K as DEFAULT_TOP_K
+from src.config.intent import DEFAULT_CATEGORY_TOP_K as DEFAULT_TOP_K
 
 INDEX_FILENAME = "index.npz"
 MAX_SELECTED = 3

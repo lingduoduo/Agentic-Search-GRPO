@@ -25,14 +25,14 @@ from fastapi import Request
 from fastapi import Response
 from fastapi.responses import JSONResponse
 
-from src.internal.configs import AppSettings
-from src.internal.configs import Tier
-from src.internal.configs.license_enforcement_config import PATH_PREFIX_MIN_TIER
-from src.internal.configs.license_enforcement_config import (
+from src.config import AppSettings
+from src.config import Tier
+from src.config.license_enforcement_config import PATH_PREFIX_MIN_TIER
+from src.config.license_enforcement_config import (
     is_license_enforcement_exempt,
 )
-from src.internal.utils.tier import get_tier
-from src.internal.utils.tier import tier_at_least
+from src.pkg.utils.tier import get_tier
+from src.pkg.utils.tier import tier_at_least
 
 logger = logging.getLogger(__name__)
 
@@ -83,7 +83,7 @@ def add_tier_gate_middleware(
         license_payload = None
         try:
             from src.internal.servers.license.api import _load_license_data
-            from src.internal.utils.license import verify_license_signature
+            from src.pkg.utils.license import verify_license_signature
 
             data = _load_license_data()
             if data:

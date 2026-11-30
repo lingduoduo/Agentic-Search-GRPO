@@ -7,7 +7,7 @@ from datetime import datetime
 from datetime import timezone
 
 from src.internal.chat.models import ChatMessageSimple
-from src.internal.configs.constants import MessageType
+from src.config.constants import MessageType
 from src.internal.llm.interfaces import LLM
 from src.internal.llm.models import AssistantMessage
 from src.internal.llm.models import ChatCompletionMessage

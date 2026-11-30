@@ -6,7 +6,7 @@ import json
 
 from fastapi import Depends, FastAPI
 
-from src.internal.configs import load_app_settings
+from src.config import load_app_settings
 from src.internal.servers._auth import make_require_admin
 
 from src.internal.db import AgenticSearchStore

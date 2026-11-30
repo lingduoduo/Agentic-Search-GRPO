@@ -14,7 +14,7 @@ from fastapi import Depends
 from fastapi import HTTPException
 
 from src.internal.auth import AuthenticatedUser
-from src.internal.configs import AppSettings
+from src.config import AppSettings
 from src.internal.db import AgenticSearchStore
 from src.internal.servers.token_rate_limits.models import TokenRateLimitArgs
 from src.internal.servers.token_rate_limits.models import TokenRateLimitDisplay

@@ -17,7 +17,7 @@ import time
 from typing import Any, Callable
 
 from src.context.retrieval.client import aiohttp
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 from src.internal.tools.base import (
     FailureCategory,
     InvalidToolInput,

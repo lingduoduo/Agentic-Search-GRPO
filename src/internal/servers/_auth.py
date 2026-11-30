@@ -7,7 +7,7 @@ import ipaddress
 from fastapi import HTTPException, Request
 
 from src.internal.auth import AuthenticatedUser, user_from_headers
-from src.internal.configs import AppSettings
+from src.config import AppSettings
 
 
 def is_admin_user(user: AuthenticatedUser, app_settings: AppSettings) -> bool:

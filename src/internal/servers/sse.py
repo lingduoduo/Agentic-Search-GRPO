@@ -19,7 +19,7 @@ from collections.abc import AsyncGenerator
 
 from fastapi.responses import StreamingResponse
 
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 
 # ``no-cache`` keeps intermediaries from serving a stale stream; nginx reads
 # ``X-Accel-Buffering: no`` as "pass this through as it arrives".

@@ -14,7 +14,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 import httpx
 
-from src.internal.configs import get_timeout_policies
+from src.config import get_timeout_policies
 from src.internal.db import AgenticSearchStore
 
 Check = dict[str, object]

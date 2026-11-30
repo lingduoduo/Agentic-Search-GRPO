@@ -8,7 +8,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.internal.configs import load_app_settings
+from src.config import load_app_settings
 from src.internal.db import AgenticSearchStore
 from src.internal.servers.retrieval import corpus_registry, demo
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app

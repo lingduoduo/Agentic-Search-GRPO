@@ -12,7 +12,7 @@ from fastapi import HTTPException
 from fastapi.responses import Response
 
 from src.internal.auth import AuthenticatedUser
-from src.internal.configs import AppSettings
+from src.config import AppSettings
 from src.internal.db import AgenticSearchStore
 from src.internal.servers.manage.models import StandardAnswer
 from src.internal.servers.manage.models import StandardAnswerCategory

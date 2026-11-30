@@ -47,14 +47,14 @@ RESOURCE_PATHS: list[tuple[str, str]] = [
 # deployment-supplied and absent on a clean checkout. Its parent directory must
 # still be exactly ``<src package>/keys``, which pins the relative depth.
 RESOURCE_PARENT_DIRS: list[tuple[str, str]] = [
-    ("src.internal.utils.license", "_LICENSE_PUBLIC_KEY_PATH"),
+    ("src.pkg.utils.license", "_LICENSE_PUBLIC_KEY_PATH"),
 ]
 
 LAZY_EXPORT_PACKAGES = [
     "src",
     "src.internal.document_index",
     "src.internal.observability",
-    "src.internal.utils",
+    "src.pkg.utils",
     "src.model.post_training.grpo",
     "src.model.post_training.ppo",
 ]
@@ -64,7 +64,7 @@ LAZY_EXPORT_MAPS = {
     "src": "_LAZY_EXPORTS",
     "src.internal.document_index": "_BUILDER_EXPORTS",
     "src.internal.observability": "_LAZY",
-    "src.internal.utils": "_LAZY_EXPORTS",
+    "src.pkg.utils": "_LAZY_EXPORTS",
     "src.model.post_training.grpo": "_LAZY_EXPORTS",
     "src.model.post_training.ppo": "_LAZY_EXPORTS",
 }

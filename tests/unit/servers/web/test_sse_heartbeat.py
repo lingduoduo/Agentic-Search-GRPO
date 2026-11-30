@@ -85,7 +85,7 @@ def test_a_comment_frame_is_ignored_by_an_sse_reader():
 
 
 def test_heartbeat_is_configurable_and_can_be_disabled(monkeypatch):
-    from src.internal.configs.timeouts import reset_timeout_policies
+    from src.config.timeouts import reset_timeout_policies
 
     monkeypatch.setenv("AGENTIC_SEARCH_SSE_HEARTBEAT_SECONDS", "0")
     assert heartbeat_seconds() == 0

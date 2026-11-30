@@ -15,7 +15,7 @@ from collections.abc import Generator
 from enum import Enum
 from typing import TypeAlias
 
-from src.internal.configs.chat_configs import STOP_STREAM_PAT
+from src.config.chat_configs import STOP_STREAM_PAT
 from src.internal.document_index.models import SearchDoc
 from src.internal.prompts.constants import TRIPLE_BACKTICK
 from src.internal.servers.query_and_chat.streaming_models import CitationInfo

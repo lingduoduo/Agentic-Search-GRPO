@@ -14,7 +14,7 @@ from src.context.structured_output import (
     StructuredOutputCapability,
     StructuredOutputRequest,
 )
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 
 from src.internal.llm.constants import LlmProviderNames
 from src.internal.llm.interfaces import LLM, LLMConfig, LLMUserIdentity

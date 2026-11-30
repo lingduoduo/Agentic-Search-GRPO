@@ -6,9 +6,9 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from src.shared_configs.enums import EmbeddingProvider
-from src.shared_configs.enums import EmbedTextType
-from src.shared_configs.enums import RerankerProvider
+from src.internal.entity.shared_enums_entity import EmbeddingProvider
+from src.internal.entity.shared_enums_entity import EmbedTextType
+from src.internal.entity.shared_enums_entity import RerankerProvider
 
 # Type alias — a single embedding vector
 Embedding = list[float]

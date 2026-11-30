@@ -8,7 +8,7 @@ import threading
 from pathlib import Path
 from time import perf_counter
 
-from src.internal.configs import AppSettings, load_app_settings
+from src.config import AppSettings, load_app_settings
 
 from src.internal.servers.web.intent.types import IntentModelDecision, RouteStrategy
 

@@ -7,7 +7,7 @@ import json
 from fastapi.testclient import TestClient
 
 from src.internal.auth import generate_user_jwt_token
-from src.internal.configs import AppSettings, AuthSettings
+from src.config import AppSettings, AuthSettings
 from src.internal.db import UserRecord
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 from src.internal.tools.base import ResultKind, ToolEffect

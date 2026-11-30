@@ -25,14 +25,14 @@ from fastapi import Request
 from fastapi import Response
 from fastapi.responses import JSONResponse
 
-from src.internal.configs import AppSettings
-from src.internal.configs.license_enforcement_config import (
+from src.config import AppSettings
+from src.config.license_enforcement_config import (
     is_license_enforcement_exempt,
 )
-from src.internal.utils.license import ApplicationStatus
-from src.internal.utils.license import get_license_status
-from src.internal.utils.license import verify_license_signature
-from src.internal.utils.license_expiry import get_grace_period_end
+from src.pkg.utils.license import ApplicationStatus
+from src.pkg.utils.license import get_license_status
+from src.pkg.utils.license import verify_license_signature
+from src.pkg.utils.license_expiry import get_grace_period_end
 
 logger = logging.getLogger(__name__)
 

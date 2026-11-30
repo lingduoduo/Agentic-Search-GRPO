@@ -25,8 +25,8 @@ from fastapi import Response
 from fastapi import UploadFile
 
 from src.internal.auth import AuthenticatedUser
-from src.internal.configs import AppSettings
-from src.internal.configs import Tier
+from src.config import AppSettings
+from src.config import Tier
 from src.internal.servers.enterprise_settings.models import AnalyticsScriptUpload
 from src.internal.servers.enterprise_settings.models import EnterpriseSettings
 from src.internal.servers.enterprise_settings.store import get_logo_bytes
@@ -35,8 +35,8 @@ from src.internal.servers.enterprise_settings.store import load_settings
 from src.internal.servers.enterprise_settings.store import store_analytics_script
 from src.internal.servers.enterprise_settings.store import store_settings
 from src.internal.servers.enterprise_settings.store import upload_logo
-from src.internal.utils.tier import get_tier
-from src.internal.utils.tier import tier_at_least
+from src.pkg.utils.tier import get_tier
+from src.pkg.utils.tier import tier_at_least
 from src.internal.servers._auth import make_require_admin
 
 logger = logging.getLogger(__name__)

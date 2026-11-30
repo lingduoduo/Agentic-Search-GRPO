@@ -24,7 +24,7 @@ from typing import Any
 
 import numpy as np
 
-from src.shared_configs.intent import (
+from src.config.intent import (
     DEFAULT_MIN_MODULE_SCORE as _DEFAULT_MIN_MODULE_SCORE,
 )
 

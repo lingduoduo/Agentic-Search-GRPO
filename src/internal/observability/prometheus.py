@@ -117,7 +117,7 @@ class _BreakerStateCollector:
     def collect(self):
         # Imported here: the breaker module reads timeout policy, and this
         # module is imported by low-level retrieval code.
-        from src.internal.resilience.circuit_breaker import breaker_snapshots
+        from src.pkg.resilience.circuit_breaker import breaker_snapshots
 
         worst: dict[str, tuple[int, int]] = {}
         for snap in breaker_snapshots():

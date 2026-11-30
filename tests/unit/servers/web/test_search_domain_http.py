@@ -15,7 +15,7 @@ import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-from src.internal.configs.timeouts import WebHybridPolicy
+from src.config.timeouts import WebHybridPolicy
 from src.internal.servers.web.app import (
     AgentExperienceRequest,
     _reject_domain_for_mode,

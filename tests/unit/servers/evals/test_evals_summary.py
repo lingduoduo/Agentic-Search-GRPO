@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.internal.configs import load_app_settings
+from src.config import load_app_settings
 from src.internal.db.store import AgenticSearchStore
 from src.internal.servers.evals.api import create_evals_router
 

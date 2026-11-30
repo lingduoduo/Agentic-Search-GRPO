@@ -19,7 +19,7 @@ from fastapi import HTTPException
 from fastapi.responses import JSONResponse
 
 from src.internal.auth import AuthenticatedUser
-from src.internal.configs import AppSettings
+from src.config import AppSettings
 from src.internal.servers.oauth import OAUTH_PROVIDERS, get_oauth_provider
 from src.internal.servers._auth import make_require_admin
 

@@ -6,7 +6,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 from src.internal.auth import users, workload_identity
-from src.internal.configs import load_app_settings
+from src.config import load_app_settings
 
 
 @pytest.fixture

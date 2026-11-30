@@ -24,7 +24,7 @@ from src.context.models import (
 )
 from src.context.pipeline import generate_answer, retrieve_contexts
 from src.context.query_enhancer import QueryEnhancer
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 
 logger = logging.getLogger(__name__)
 

@@ -243,12 +243,12 @@ Low-level chunking, embedding, FAISS index building, sparse BM25, and hybrid ret
 **Indexing** (`src/internal/document_index/index_builder`)
 Index construction is an offline step: the `index_builder` CLI reads a corpus and writes the searchable sparse/dense indexes. (The former async worker fleet and `servers/indexing` pipeline were Onyx heritage and have been removed.) `src/internal/connectors/models.py` holds the shared `Document`/`ConnectorFailure` data models.
 
-**Configuration** (`src/internal/configs/`)
+**Configuration** (`src/config/`)
 Typed dataclasses loaded from environment variables. Key env vars:
 - `AGENTIC_SEARCH_RETRIEVAL_PORT` (default 8000)
 - `AGENTIC_SEARCH_WEB_PORT` (default 8080 in config; run on 7860 by convention)
 - `AGENTIC_SEARCH_WEB_DB_PATH` (default `:memory:`)
-- `AGENTIC_SEARCH_TIMEOUTS_PATH` — partial TOML overriding `src/internal/configs/timeouts.toml` (timeouts/retries; see docs/configuration/timeouts.md)
+- `AGENTIC_SEARCH_TIMEOUTS_PATH` — partial TOML overriding `src/config/timeouts.toml` (timeouts/retries; see docs/configuration/timeouts.md)
 
 **Models** (`src/model/`)
 Split by when the training happens. `serving.py` is neither half — it is the

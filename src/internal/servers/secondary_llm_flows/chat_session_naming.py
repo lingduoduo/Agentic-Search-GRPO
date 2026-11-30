@@ -4,7 +4,7 @@ import logging
 
 from src.internal.chat.llm_step import translate_history_to_llm_format
 from src.internal.chat.models import ChatMessageSimple
-from src.internal.configs.constants import MessageType
+from src.config.constants import MessageType
 from src.internal.llm.interfaces import LLM
 from src.internal.llm.models import ReasoningEffort
 from src.internal.llm.utils import llm_response_to_string

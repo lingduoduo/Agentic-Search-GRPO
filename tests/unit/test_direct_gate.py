@@ -1,14 +1,14 @@
 import numpy as np
 
-import src.internal.utils.embedding_gate as embedding_gate
+import src.pkg.utils.embedding_gate as embedding_gate
 from src.context.models import ContextDocument
 from src.internal.servers.web.app import _direct_gate_decision
-from src.internal.utils.embedding_gate import (
+from src.pkg.utils.embedding_gate import (
     gate_embedder,
     make_cosine_fn,
     search_direct_cos_min,
 )
-from src.internal.utils.text_processing import levenshtein_lt2, normalize_for_match
+from src.pkg.utils.text_processing import levenshtein_lt2, normalize_for_match
 
 
 def test_norm_lowercases_strips_and_collapses():

@@ -24,7 +24,7 @@ from typing import cast
 
 from pydantic import BaseModel
 
-from src.internal.configs.constants import DocumentSource
+from src.config.constants import DocumentSource
 from src.internal.servers.redis.tenant_redis_client import TenantRedisClient
 
 logger = logging.getLogger(__name__)

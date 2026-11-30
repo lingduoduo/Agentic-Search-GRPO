@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import pytest
 from src.internal.auth.users import generate_user_jwt_token
-from src.internal.configs import AppSettings, AuthSettings
+from src.config import AppSettings, AuthSettings
 
 from unittest.mock import MagicMock
 

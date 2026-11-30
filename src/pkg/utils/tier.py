@@ -12,9 +12,9 @@ single-tenant self-hosted deployment. Tier is derived from
 
 from __future__ import annotations
 
-from src.internal.configs import AppSettings
-from src.internal.configs import Tier
-from src.internal.configs import load_app_settings
+from src.config import AppSettings
+from src.config import Tier
+from src.config import load_app_settings
 
 
 def get_tier(

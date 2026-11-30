@@ -9,7 +9,7 @@ import httpx
 
 from src.context import ContextDocument
 from src.context.utils import mmr_rerank
-from src.internal.resilience.circuit_breaker import CircuitOpenError
+from src.pkg.resilience.circuit_breaker import CircuitOpenError
 
 from src.internal.search.models import CandidateSet, RankedEvidence
 

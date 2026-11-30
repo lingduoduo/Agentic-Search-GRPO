@@ -29,7 +29,7 @@ from urllib.parse import urlparse, urlunparse
 
 from src.context.search import SearchResult
 from src.internal.cache.serving import serving_cache
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 from src.internal.observability.prometheus import observe_stale_serve
 from src.internal.observability.stage_metrics import note_retrieval
 

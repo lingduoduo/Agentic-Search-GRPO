@@ -441,7 +441,7 @@ def check_criteria(
 
 
 def make_router(name: str, index_dir: Path = INTENT_INDEX_DIR) -> Router:
-    from src.internal.configs import load_app_settings
+    from src.config import load_app_settings
     from src.internal.servers.web.intent import similarity
     from src.internal.servers.web.intent.recognizer import recognize_intent
 
@@ -603,7 +603,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         name: make_retriever(name, corpora, args.device) for name in args.retrievers
     }
 
-    from src.internal.utils import embedding_gate
+    from src.pkg.utils import embedding_gate
 
     embedder = embedding_gate.gate_embedder()
     if embedder is None:

@@ -16,7 +16,7 @@ from src.agents.tool import (
     ToolApprovalRequest,
     ToolEscalationRequest,
 )
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 
 logger = logging.getLogger(__name__)
 

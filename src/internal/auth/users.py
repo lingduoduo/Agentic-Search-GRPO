@@ -18,7 +18,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any, Mapping
 
-from src.internal.configs import load_app_settings
+from src.config import load_app_settings
 
 AUTH_SECRET_ENV = "AGENTIC_SEARCH_AUTH_SECRET"
 JWT_ALGORITHM = "HS256"

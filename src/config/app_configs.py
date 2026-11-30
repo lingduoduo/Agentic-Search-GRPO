@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Mapping
 from urllib.parse import urlparse
 
-from src.shared_configs.intent import (
+from src.config.intent import (
     DEFAULT_CATEGORY_SELECT_MARGIN,
     DEFAULT_CATEGORY_TOP_K,
     DEFAULT_MIN_MODULE_SCORE,
@@ -24,7 +24,7 @@ from src.shared_configs.intent import (
     DEFAULT_TOP_K,
 )
 
-from src.internal.configs.timeouts import (
+from src.config.timeouts import (
     TimeoutPolicies,
     get_timeout_policies,
     load_timeout_policies,

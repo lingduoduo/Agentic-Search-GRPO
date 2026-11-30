@@ -12,7 +12,7 @@ import time
 from fastapi import Depends, FastAPI
 from pydantic import BaseModel, ConfigDict, Field
 
-from src.internal.configs import AppSettings, load_app_settings
+from src.config import AppSettings, load_app_settings
 
 from src.internal.retrieval.backends.base import RetrievalResult
 from src.internal.retrieval.service import RetrievalService

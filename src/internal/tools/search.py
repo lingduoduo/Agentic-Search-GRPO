@@ -19,9 +19,9 @@ from src.context.search import SearchResult
 from src.context.retrieval.client import SearchClient, SearchClientConfig, aiohttp
 from src.internal.cache.serving import serving_cache
 from src.internal.observability.prometheus import observe_stale_serve
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 from src.internal.retrieval.fusion import rrf_rank
-from src.internal.resilience.circuit_breaker import (
+from src.pkg.resilience.circuit_breaker import (
     CircuitOpenError,
     get_breaker,
     is_failure_status,
@@ -722,7 +722,7 @@ def search_domains_parameter() -> dict[str, object]:
 
 def category_sites_enabled() -> bool:
     """Whether category searches may restrict to their source sites."""
-    from src.internal.configs.app_configs import load_app_settings
+    from src.config.app_configs import load_app_settings
 
     return load_app_settings().services.category_sites
 

@@ -13,10 +13,10 @@ from dataclasses import asdict
 from fastapi import APIRouter, Depends
 
 from src.internal.auth import AuthenticatedUser
-from src.internal.configs import AppSettings
+from src.config import AppSettings
 from src.internal.db import AgenticSearchStore
 from src.internal.observability.stage_metrics import STAGE_LATENCY
-from src.internal.resilience.circuit_breaker import breaker_snapshots
+from src.pkg.resilience.circuit_breaker import breaker_snapshots
 from src.internal.servers._auth import make_require_admin
 from src.internal.servers.middleware.latency_logging import ROUTE_LATENCY
 

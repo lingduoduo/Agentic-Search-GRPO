@@ -11,8 +11,8 @@ from enum import Enum
 
 from pydantic import BaseModel
 
-from src.internal.utils.license import ApplicationStatus
-from src.internal.utils.license_expiry import ExpiryWarningStage
+from src.pkg.utils.license import ApplicationStatus
+from src.pkg.utils.license_expiry import ExpiryWarningStage
 
 
 class PlanType(str, Enum):

@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from src.shared_configs.enums import EmbeddingProvider
+from src.internal.entity.shared_enums_entity import EmbeddingProvider
 
 JsonObject = dict[str, Any]
 

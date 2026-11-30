@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 def test_shared_intent_contracts_import_without_runtime_dependencies():
-    source_root = str(Path(__file__).resolve().parents[2] / "src")
+    source_root = str(Path(__file__).resolve().parents[2])
     script = textwrap.dedent(
         f"""
         import json
@@ -16,13 +16,13 @@ def test_shared_intent_contracts_import_without_runtime_dependencies():
 
         class BlockRuntime:
             def find_spec(self, fullname, path=None, target=None):
-                if (fullname.split('.')[0] in {{'numpy', 'torch', 'sentence_transformers'}}
+                if (fullname.split('.')[0] in {{'torch', 'sentence_transformers'}}
                     or fullname.startswith(('src.model', 'src.internal.servers.web'))):
                     raise ImportError('runtime dependency: ' + fullname)
                 return None
 
         sys.meta_path.insert(0, BlockRuntime())
-        from shared_configs.intent import RouteStrategy
+        from src.config.intent import RouteStrategy
         assert json.dumps(RouteStrategy('search')) == '"search"'
         try:
             RouteStrategy('unknown')

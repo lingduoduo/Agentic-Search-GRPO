@@ -6,11 +6,11 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from src.internal.configs import AppSettings, AuthSettings
-from src.internal.configs.license_enforcement_config import (
+from src.config import AppSettings, AuthSettings
+from src.config.license_enforcement_config import (
     is_license_enforcement_exempt,
 )
-from src.internal.configs.timeouts import load_timeout_policies, use_timeout_policies
+from src.config.timeouts import load_timeout_policies, use_timeout_policies
 from src.internal.db import AgenticSearchStore
 from src.internal.servers.web import readiness
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app

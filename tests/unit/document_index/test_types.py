@@ -93,7 +93,7 @@ def test_external_access_defaults():
 
 
 def test_constants_importable():
-    from src.internal.configs.constants import (
+    from src.config.constants import (
         PUBLIC_DOC_PAT,
         RETURN_SEPARATOR,
         INDEX_SEPARATOR,
@@ -107,7 +107,7 @@ def test_constants_importable():
 
 
 def test_vector_db_settings_defaults():
-    from src.internal.configs.app_configs import VectorDbSettings
+    from src.config.app_configs import VectorDbSettings
 
     s = VectorDbSettings()
     assert s.disable_vector_db is False
@@ -115,7 +115,7 @@ def test_vector_db_settings_defaults():
 
 
 def test_vector_db_settings_custom():
-    from src.internal.configs.app_configs import VectorDbSettings
+    from src.config.app_configs import VectorDbSettings
 
     s = VectorDbSettings(disable_vector_db=True)
     assert s.disable_vector_db is True

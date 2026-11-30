@@ -6,7 +6,7 @@ from fastapi import APIRouter
 from fastapi import Depends
 
 from src.internal.auth import AuthenticatedUser
-from src.internal.configs import AppSettings
+from src.config import AppSettings
 from src.internal.db import AgenticSearchStore
 from src.internal.observability import AdminSurfaceSummary
 from src.internal.observability import build_admin_surface_summary

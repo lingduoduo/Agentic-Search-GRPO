@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 
 import src.internal.servers.web.app as web_app
-from src.shared_configs.intent import RouteStrategy
+from src.config.intent import RouteStrategy
 
 RESOLVED = "What is FAISS?\nDoes it support GPUs?"
 

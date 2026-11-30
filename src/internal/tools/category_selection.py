@@ -6,7 +6,7 @@ import logging
 import threading
 from pathlib import Path
 
-from src.internal.configs import AppSettings, load_app_settings
+from src.config import AppSettings, load_app_settings
 
 logger = logging.getLogger(__name__)
 

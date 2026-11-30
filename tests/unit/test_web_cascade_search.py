@@ -185,7 +185,7 @@ def test_a_stale_browser_answer_is_served_but_counts_as_a_breaker_failure():
     """The browser leg answered from stale rows because its live call failed:
     the pages are still useful, but recording a success would reset the
     breaker (or close it from half-open) while the browser server is down."""
-    from src.internal.resilience.circuit_breaker import get_breaker
+    from src.pkg.resilience.circuit_breaker import get_breaker
 
     async def fake_serp(query, **kw):
         return [_err()]

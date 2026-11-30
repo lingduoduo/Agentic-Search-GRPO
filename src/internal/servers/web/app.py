@@ -32,19 +32,19 @@ from src.internal.servers._auth import (
     make_require_admin,
     require_loopback_client,
 )
-from src.internal.configs import AppSettings
-from src.internal.configs import get_env_int
-from src.internal.configs import get_timeout_policies
-from src.internal.configs import load_app_settings
+from src.config import AppSettings
+from src.config import get_env_int
+from src.config import get_timeout_policies
+from src.config import load_app_settings
 from src.internal.llm.interfaces import LLMConfig
 from src.internal.llm.providers import OpenAICompatibleLLM
-from src.internal.utils.embedding_gate import (
+from src.pkg.utils.embedding_gate import (
     follow_up_cos_min,
     gate_embedder,
     make_cosine_fn,
     search_direct_cos_min,
 )
-from src.internal.utils.text_processing import levenshtein_lt2, normalize_for_match
+from src.pkg.utils.text_processing import levenshtein_lt2, normalize_for_match
 from src.internal.search.process_search_query import run_expanded_search
 from src.internal.servers.secondary_llm_flows import expand_keywords
 from src.internal.servers.secondary_llm_flows.query_expansion import (

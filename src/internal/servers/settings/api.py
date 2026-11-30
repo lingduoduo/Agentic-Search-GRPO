@@ -12,14 +12,14 @@ import logging
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from src.internal.configs import AppSettings
-from src.internal.configs import Tier
-from src.internal.utils.license import ApplicationStatus
-from src.internal.utils.license import get_license_status
-from src.internal.utils.license import load_stored_license
-from src.internal.utils.license import verify_license_signature
-from src.internal.utils.license_expiry import get_grace_period_end
-from src.internal.utils.tier import get_tier
+from src.config import AppSettings
+from src.config import Tier
+from src.pkg.utils.license import ApplicationStatus
+from src.pkg.utils.license import get_license_status
+from src.pkg.utils.license import load_stored_license
+from src.pkg.utils.license import verify_license_signature
+from src.pkg.utils.license_expiry import get_grace_period_end
+from src.pkg.utils.tier import get_tier
 
 logger = logging.getLogger(__name__)
 

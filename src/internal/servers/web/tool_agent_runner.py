@@ -11,7 +11,7 @@ import json as _json
 from pydantic import BaseModel
 
 from src.context.models import ContextDocument
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 
 NO_LOCAL_MODEL_MESSAGE = (
     "tool_agent mode requires a local model. "

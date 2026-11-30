@@ -20,13 +20,13 @@ class TestIsPathAllowedForTier:
         ["/auth/callback", "/health", "/assets/app.js", "/admin/billing/checkout"],
     )
     def test_allowed_paths_pass(self, path: str) -> None:
-        from src.internal.configs import is_license_enforcement_exempt
+        from src.config import is_license_enforcement_exempt
 
         assert is_license_enforcement_exempt(path) is True
 
     @pytest.mark.parametrize("path", ["/api/chat", "/search", "/admin/connectors"])
     def test_gated_paths_are_not_exempt(self, path: str) -> None:
-        from src.internal.configs import is_license_enforcement_exempt
+        from src.config import is_license_enforcement_exempt
 
         assert is_license_enforcement_exempt(path) is False
 
@@ -51,7 +51,7 @@ class TestLicenseEnforcementMiddlewareIntegration:
         from fastapi.testclient import TestClient
 
         from src.internal.auth import generate_user_jwt_token
-        from src.internal.configs import AppSettings, AuthSettings
+        from src.config import AppSettings, AuthSettings
         from src.internal.db import AgenticSearchStore
         from src.internal.db.models import UserRecord
         from src.internal.servers.web.app import (

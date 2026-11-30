@@ -37,7 +37,7 @@ def _load_intent_prediction(index_dir: str, question: str) -> IntentPrediction |
     None means the winning route did not clear the configured margin over
     the runner-up. This is not a signal worth switching a generation model on.
     """
-    from src.internal.configs import load_app_settings
+    from src.config import load_app_settings
 
     # Imported from the defining submodule, not the package: the package
     # __init__ re-exports bind their own reference at import time, so patching

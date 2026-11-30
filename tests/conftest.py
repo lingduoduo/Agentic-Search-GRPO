@@ -54,7 +54,7 @@ def pytest_ignore_collect(collection_path: Path, config) -> bool:  # noqa: ARG00
 @pytest.fixture(autouse=True)
 def _fresh_timeout_policies():
     """Policies are cached per process; tests that set env vars must not leak."""
-    from src.internal.configs.timeouts import reset_timeout_policies
+    from src.config.timeouts import reset_timeout_policies
 
     reset_timeout_policies()
     yield
@@ -64,7 +64,7 @@ def _fresh_timeout_policies():
 @pytest.fixture(autouse=True)
 def _fresh_circuit_breakers():
     """Breakers are process-wide; one test's failures must not open another's."""
-    from src.internal.resilience.circuit_breaker import reset_breakers
+    from src.pkg.resilience.circuit_breaker import reset_breakers
 
     reset_breakers()
     yield

@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-from src.internal.db.enums import EmbeddingPrecision
+from src.internal.entity.db_enums_entity import EmbeddingPrecision
 
 
 class _BaseEmbeddingModel(BaseModel):

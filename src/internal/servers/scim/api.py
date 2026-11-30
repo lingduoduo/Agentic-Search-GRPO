@@ -27,7 +27,7 @@ from src.internal.db import AgenticSearchStore
 from src.internal.servers.scim.auth import ScimAuthError
 from src.internal.servers.scim.auth import generate_scim_token
 from src.internal.auth import AuthenticatedUser
-from src.internal.configs import AppSettings
+from src.config import AppSettings
 from src.internal.servers._auth import make_require_admin
 from src.internal.servers.scim.auth import make_verify_scim_token
 from src.internal.servers.scim.dal import ScimDAL

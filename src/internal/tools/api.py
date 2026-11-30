@@ -14,7 +14,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from src.context.retrieval.client import aiohttp
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 from src.internal.tools.base import ResultKind, Tool, ToolEffect, ToolSchema
 
 HTTP_METHODS = {"get", "head", "options", "post", "put", "patch", "delete"}

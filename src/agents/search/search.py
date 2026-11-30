@@ -17,7 +17,7 @@ from src.internal.observability.agent_metrics import (
     record_decision_round,
     track_agent_run,
 )
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 
 from src.agents.core.base import (
     AgentLoopBase,

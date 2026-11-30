@@ -14,7 +14,7 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from starlette.requests import Request
 
-from src.internal.configs import load_app_settings
+from src.config import load_app_settings
 from src.internal.servers._auth import require_loopback_client
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 from src.internal.servers.web.auth_check import (

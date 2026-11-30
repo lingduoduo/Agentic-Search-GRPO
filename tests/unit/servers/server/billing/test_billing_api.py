@@ -90,7 +90,7 @@ def test_billing_info_503_when_circuit_open(tmp_path):
 
 def _make_cloud_client(tmp_path):
     """Make a TestClient with cloud_data_plane_url configured."""
-    from src.internal.configs import AppSettings, AuthSettings
+    from src.config import AppSettings, AuthSettings
     from src.internal.db import AgenticSearchStore
     from src.internal.db.models import UserRecord
     from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
@@ -219,7 +219,7 @@ def test_create_portal_session_returns_501_without_cloud_url(tmp_path):
 
 def test_create_portal_session_returns_400_when_no_license_with_cloud_url(tmp_path):
     # With cloud_data_plane_url set but no license → 400
-    from src.internal.configs import AppSettings, AuthSettings
+    from src.config import AppSettings, AuthSettings
     from src.internal.db import AgenticSearchStore
     from src.internal.db.models import UserRecord
     from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
@@ -288,7 +288,7 @@ def test_update_seats_requires_admin(tmp_path):
 def test_stripe_key_from_override(tmp_path):
     from fastapi.testclient import TestClient as _TestClient
 
-    from src.internal.configs import AppSettings, AuthSettings
+    from src.config import AppSettings, AuthSettings
     from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 
     store_path = tmp_path / "db.sqlite3"

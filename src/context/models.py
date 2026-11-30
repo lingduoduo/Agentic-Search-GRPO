@@ -8,7 +8,7 @@ from enum import Enum
 from typing import Protocol
 
 from src.context.search import SearchResult
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 
 from src.context.enums import AgentBehavior
 from src.context.enums import AnswerStyle

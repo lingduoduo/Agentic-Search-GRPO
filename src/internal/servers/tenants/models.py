@@ -14,8 +14,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from src.internal.configs import Tier
-from src.internal.utils.license import ApplicationStatus
+from src.config import Tier
+from src.pkg.utils.license import ApplicationStatus
 
 
 class CreateTenantRequest(BaseModel):

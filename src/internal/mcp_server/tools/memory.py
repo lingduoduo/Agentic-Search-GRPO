@@ -7,7 +7,7 @@ import os
 from dataclasses import asdict
 from typing import Any
 
-from src.internal.configs.app_configs import load_app_settings
+from src.config.app_configs import load_app_settings
 from src.internal.db.store import AgenticSearchStore
 from src.internal.llm.interfaces import LLMConfig
 from src.internal.llm.providers import OpenAICompatibleLLM

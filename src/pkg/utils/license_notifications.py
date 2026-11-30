@@ -15,8 +15,8 @@ from datetime import datetime
 from datetime import timezone
 from typing import Any
 
-from src.internal.utils.license_expiry import ExpiryWarningStage
-from src.internal.utils.license_expiry import get_grace_days_remaining
+from src.pkg.utils.license_expiry import ExpiryWarningStage
+from src.pkg.utils.license_expiry import get_grace_days_remaining
 
 logger = logging.getLogger(__name__)
 

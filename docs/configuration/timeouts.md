@@ -1,8 +1,8 @@
 # Timeout and retry policies
 
 Every agent-facing timeout and retry count is read from one place:
-`src/internal/configs/timeouts.py` loads the bundled
-`src/internal/configs/timeouts.toml`, deep-merges an optional operator file,
+`src/config/timeouts.py` loads the bundled
+`src/config/timeouts.toml`, deep-merges an optional operator file,
 applies four legacy env vars, validates the result, and caches a frozen
 `TimeoutPolicies` tree for the process. Sites call `get_timeout_policies()` at
 construct or call time — never at import time. The file and env vars are read
@@ -16,7 +16,7 @@ Highest to lowest:
    `timeout_seconds=` directly) always wins.
 2. The four legacy env vars (below).
 3. The operator file named by `AGENTIC_SEARCH_TIMEOUTS_PATH`.
-4. The bundled `src/internal/configs/timeouts.toml` defaults.
+4. The bundled `src/config/timeouts.toml` defaults.
 
 ## Operator override file
 
@@ -174,7 +174,7 @@ behaviour change).
 ### `[circuit_breaker]`
 
 One policy for every serving-dependency breaker (`serpapi`, `browser_search`,
-`rerank`, `remote_llm:<base_url>` (one per inference server); see `src/internal/resilience/circuit_breaker.py`).
+`rerank`, `remote_llm:<base_url>` (one per inference server); see `src/pkg/resilience/circuit_breaker.py`).
 A breaker opens after `failure_threshold` consecutive failures — a transport
 error, a timeout, HTTP 5xx or 429 — and then fails fast for `open_seconds`
 before letting one probe call through. Breaker state is per process and is

@@ -17,7 +17,7 @@ import logging
 
 from fastapi import FastAPI
 
-from src.internal.configs import AppSettings
+from src.config import AppSettings
 
 logger = logging.getLogger(__name__)
 

@@ -397,7 +397,7 @@ def test_escalation_over_sse_resumes_the_same_run(tmp_path, escalating_agent):
 def test_tool_stream_emits_escalation_required(monkeypatch):
     from fastapi import FastAPI
 
-    from src.internal.configs import load_app_settings
+    from src.config import load_app_settings
     from src.internal.servers.query_and_chat import tool_backend
     from src.internal.servers.query_and_chat.tool_backend import create_tool_router
     from src.internal.servers.web import tool_agent_runner

@@ -510,7 +510,7 @@ def test_cli_and_web_intent_scoring_parity(
     """A CLI request must honor the same configured neighbors as web scoring."""
     import numpy as np
 
-    from src.internal import configs
+    from src import config as configs
     from src.internal.servers.web.intent import similarity
     from src.model.pre_training.intents.model import (
         DEFAULT_ENCODER,

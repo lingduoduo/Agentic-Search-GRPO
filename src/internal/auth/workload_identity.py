@@ -12,7 +12,7 @@ from http.client import HTTPException
 
 import jwt
 
-from src.internal.configs import load_app_settings
+from src.config import load_app_settings
 
 
 def token_header(token: str) -> dict:

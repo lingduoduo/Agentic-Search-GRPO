@@ -6,7 +6,7 @@ import logging
 import re
 from typing import TYPE_CHECKING
 
-from src.internal.configs import load_app_settings
+from src.config import load_app_settings
 from src.internal.servers.web import request_capture as _capture
 
 from src.internal.servers.web.intent import similarity
@@ -23,7 +23,7 @@ from src.internal.servers.web.intent.types import (
 
 if TYPE_CHECKING:
     from src.context.models import LLMClient
-    from src.internal.configs import AppSettings
+    from src.config import AppSettings
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +57,7 @@ def classify_route(query: str, llm: "LLMClient") -> tuple[RouteStrategy | None, 
     from src.context.models import ChatMessage
 
     prompt = _ROUTE_PROMPT.format(user_query=query)
-    from src.internal.configs.timeouts import get_timeout_policies
+    from src.config.timeouts import get_timeout_policies
 
     # A one-word label: a slow classifier must hand over to the rules router
     # quickly rather than hold the request for the provider's 30s default.

@@ -984,7 +984,7 @@ def test_agent_no_llm_chat_degrades_to_pipeline(monkeypatch, tmp_path):
     override an already-present var, so create_web_app's internal .env reload
     can't repopulate it (delenv alone is insufficient — the reload re-adds it).
     """
-    from src.internal.configs import AppSettings
+    from src.config import AppSettings
     from src.internal.servers.web.intent import RouteDecision, RouteStrategy
 
     monkeypatch.setattr("src.internal.servers.web.app.load_dotenv", lambda: None)
@@ -1014,7 +1014,7 @@ def test_agent_no_llm_chat_degrades_to_pipeline(monkeypatch, tmp_path):
 
 
 def test_uncertain_query_asks_instead_of_running_an_agent(monkeypatch, tmp_path):
-    from src.internal.configs import AppSettings
+    from src.config import AppSettings
 
     def unexpected(*args, **kwargs):
         raise AssertionError("a clarification must not run an agent")
@@ -1116,7 +1116,7 @@ def test_explicit_mode_never_clarifies(monkeypatch, tmp_path):
 
 
 def test_streaming_done_event_carries_the_clarification(monkeypatch, tmp_path):
-    from src.internal.configs import AppSettings
+    from src.config import AppSettings
 
     monkeypatch.setattr("src.internal.servers.web.app.load_dotenv", lambda: None)
     monkeypatch.setenv("OPENAI_API_KEY", "")
@@ -1538,7 +1538,7 @@ def _stub_encode_texts(monkeypatch, vector_by_query):
 def test_real_intent_index_dispatches_to_each_existing_runner(monkeypatch, tmp_path):
     import numpy as np
 
-    from src.internal.configs import AppSettings
+    from src.config import AppSettings
 
     index_path = _write_dispatch_index(tmp_path)
     _stub_encode_texts(
@@ -1601,7 +1601,7 @@ def test_real_intent_index_dispatches_to_each_existing_runner(monkeypatch, tmp_p
 def test_real_intent_index_abstention_uses_classifier_fallback(monkeypatch, tmp_path):
     import numpy as np
 
-    from src.internal.configs import AppSettings
+    from src.config import AppSettings
 
     index_path = _write_dispatch_index(tmp_path)
     # Off-axis so confidence lands just under 1.0 while the margin to the

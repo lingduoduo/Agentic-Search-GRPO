@@ -6,7 +6,7 @@ import asyncio
 import time
 from collections.abc import Callable
 
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 from src.internal.observability.stage_metrics import mark_answer_generation
 
 from src.context.models import AnswerGenerationRequest

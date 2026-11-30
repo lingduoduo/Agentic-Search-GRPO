@@ -23,8 +23,8 @@ from fastapi import HTTPException
 from pydantic import BaseModel
 
 from src.internal.auth import AuthenticatedUser
-from src.internal.configs import AppSettings
-from src.internal.utils.license import load_stored_license
+from src.config import AppSettings
+from src.pkg.utils.license import load_stored_license
 from src.internal.servers.billing.models import BillingInformationResponse
 from src.internal.servers.billing.models import CreateCheckoutSessionRequest
 from src.internal.servers.billing.models import CreateCheckoutSessionResponse

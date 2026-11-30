@@ -36,7 +36,7 @@ from src.internal.auth import (
     generate_user_jwt_token,
     user_from_headers,
 )
-from src.internal.configs import AppSettings
+from src.config import AppSettings
 from src.internal.db import AgenticSearchStore
 from src.internal.db.models import UserRecord
 from src.internal.servers._auth import is_admin_user

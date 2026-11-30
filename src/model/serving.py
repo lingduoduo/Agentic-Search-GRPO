@@ -14,8 +14,8 @@ import time
 from typing import Any, Protocol, runtime_checkable
 
 from src.context.models import ModelUnavailableError
-from src.internal.configs.timeouts import get_timeout_policies
-from src.internal.resilience.circuit_breaker import (
+from src.config.timeouts import get_timeout_policies
+from src.pkg.resilience.circuit_breaker import (
     CircuitOpenError,
     get_breaker,
     is_failure_status,

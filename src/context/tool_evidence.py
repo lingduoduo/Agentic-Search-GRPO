@@ -14,7 +14,7 @@ from typing import Awaitable, Callable, Protocol
 
 from src.internal.tools.base import ToolEffect
 
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 
 from src.context.models import EvidenceSource
 

@@ -31,7 +31,7 @@ from src.agents.core.base import (
 )
 from src.context.search import AgentContext, citation_prefix
 from src.context.retrieval.client import SearchClient, SearchClientConfig
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 
 logger = logging.getLogger(__name__)
 logger.setLevel(

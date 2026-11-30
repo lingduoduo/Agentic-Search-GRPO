@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from src.internal.auth import generate_user_jwt_token
-from src.internal.configs import AppSettings, AuthSettings
+from src.config import AppSettings, AuthSettings
 from src.internal.db import AgenticSearchStore, UserRecord
 from src.internal.servers.users.api import create_users_router
 

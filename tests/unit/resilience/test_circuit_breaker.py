@@ -6,8 +6,8 @@ import threading
 
 import pytest
 
-from src.internal.configs.timeouts import TIMEOUTS_PATH_ENV, reset_timeout_policies
-from src.internal.resilience.circuit_breaker import (
+from src.config.timeouts import TIMEOUTS_PATH_ENV, reset_timeout_policies
+from src.pkg.resilience.circuit_breaker import (
     CircuitBreaker,
     CircuitOpenError,
     breaker_snapshots,
@@ -199,7 +199,7 @@ def test_override_file_changes_the_policy(tmp_path, monkeypatch):
 def test_transitions_log(caplog):
     clock = _Clock()
     b = _breaker(clock, threshold=1)
-    with caplog.at_level("INFO", logger="src.internal.resilience.circuit_breaker"):
+    with caplog.at_level("INFO", logger="src.pkg.resilience.circuit_breaker"):
         b.record_failure()
         clock.now += 30
         b.before_call()

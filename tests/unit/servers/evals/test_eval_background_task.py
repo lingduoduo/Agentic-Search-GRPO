@@ -20,7 +20,7 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from src.internal.configs import AppSettings
+from src.config import AppSettings
 from src.internal.servers.evals import api as evals_api
 
 

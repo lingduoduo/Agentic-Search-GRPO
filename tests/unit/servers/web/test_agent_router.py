@@ -9,7 +9,7 @@ import textwrap
 import pytest
 
 from src.context.models import ChatMessage
-from src.internal.configs import AppSettings
+from src.config import AppSettings
 from src.internal.servers.web.intent import RouteStrategy, recognize_intent
 from src.internal.servers.web.intent import recognizer as ir
 from src.internal.servers.web.intent import similarity
@@ -215,7 +215,7 @@ def test_intent_import_order_does_not_require_encoder_dependencies(first_import)
 
         sys.meta_path.insert(0, BlockEncoderDependencies())
         importlib.import_module({first_import!r})
-        from src.internal.configs import AppSettings
+        from src.config import AppSettings
         from src.internal.servers.web.intent import recognize_intent
 
         decision = recognize_intent(
@@ -700,7 +700,7 @@ async def test_routing_classifier_does_not_block_the_event_loop(monkeypatch):
     import threading
     import time
 
-    from src.internal.configs import load_app_settings
+    from src.config import load_app_settings
     from src.internal.servers.web.app import _run_auto_routed
     from src.internal.servers.web.intent import RouteDecision, RouteStrategy
 

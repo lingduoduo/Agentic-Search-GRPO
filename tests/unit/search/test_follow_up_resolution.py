@@ -1,6 +1,6 @@
 from src.context import ChatMessage
 from src.internal.search.context import Resolution, resolve_follow_up
-from src.internal.utils.embedding_gate import follow_up_cos_min
+from src.pkg.utils.embedding_gate import follow_up_cos_min
 
 
 def _history(*user_texts: str) -> list[ChatMessage]:

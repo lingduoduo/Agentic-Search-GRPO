@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from src.agents.core.base import AgentLoopOutput
-from src.internal.configs import AppSettings
+from src.config import AppSettings
 from src.internal.servers.web import request_capture as rc
 from src.internal.servers.web.intent import RouteStrategy, recognize_intent
 from src.internal.servers.web.intent import similarity
@@ -469,7 +469,7 @@ def test_shadow_mode_is_off_by_default():
 
 
 def test_classify_route_bounds_the_llm_call_by_policy():
-    from src.internal.configs.timeouts import (
+    from src.config.timeouts import (
         load_timeout_policies,
         use_timeout_policies,
     )

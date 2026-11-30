@@ -7,7 +7,7 @@ import logging
 from src.context.retrieval.client import SearchClient
 from src.context.retrieval.client import SearchClientConfig
 from src.context.search import SearchResult
-from src.internal.configs.timeouts import get_timeout_policies
+from src.config.timeouts import get_timeout_policies
 from src.internal.tools.search import google_custom_search
 from src.internal.tools.search import serpapi_search
 

@@ -7,8 +7,8 @@ app serves /retrieval/retrieve in-process, and every consumer that reads
 
 from __future__ import annotations
 
-from src.internal.configs import load_app_settings
-from src.internal.configs.app_configs import DEFAULT_RETRIEVAL_URL
+from src.config import load_app_settings
+from src.config.app_configs import DEFAULT_RETRIEVAL_URL
 
 
 def test_unset_keeps_the_standalone_server_default():

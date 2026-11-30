@@ -19,7 +19,7 @@ from src.internal.chat.models import ChatLoadedFile
 from src.internal.chat.models import ChatMessageSimple
 from src.internal.chat.models import FileToolMetadata
 from src.internal.chat.models import ToolCallSimple
-from src.internal.configs.constants import DEFAULT_PERSONA_ID
+from src.config.constants import DEFAULT_PERSONA_ID
 from src.internal.servers.query_history.models import MessageType
 from src.internal.document_index.models import SearchDoc
 from src.internal.db.models import ChatMessage

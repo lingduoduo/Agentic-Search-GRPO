@@ -8,8 +8,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src.internal.auth import generate_user_jwt_token
-from src.internal.configs import AppSettings
-from src.internal.configs import AuthSettings
+from src.config import AppSettings
+from src.config import AuthSettings
 from src.internal.db import AgenticSearchStore
 from src.internal.db.models import UserRecord
 from src.context.search import SearchResult
