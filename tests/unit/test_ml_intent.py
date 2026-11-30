@@ -8,8 +8,8 @@ import pytest
 from src.config import AppSettings
 from src.internal.servers.web.intent import RouteStrategy
 from src.internal.servers.web.intent import similarity
-from src.model.pre_training.intents.model import DEFAULT_ENCODER
-from src.model.pre_training.intents.model import (
+from src.training.pre_training.intents.model import DEFAULT_ENCODER
+from src.training.pre_training.intents.model import (
     INDEX_FILENAME,
     CanonicalExample,
     IntentIndex,
@@ -260,7 +260,7 @@ def test_an_index_built_with_the_previous_encoder_is_rejected(tmp_path, monkeypa
     """
     import numpy as np
 
-    from src.model.pre_training.intents.model import (
+    from src.training.pre_training.intents.model import (
         INDEX_FILENAME,
         CanonicalExample,
         IntentIndex,

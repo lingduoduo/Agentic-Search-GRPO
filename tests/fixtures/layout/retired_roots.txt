@@ -7,3 +7,5 @@ src.internal.utils
 src.internal.resilience
 src.internal.db.enums
 src.internal.db.constants
+src.model
+src.internal.llm

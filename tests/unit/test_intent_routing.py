@@ -18,8 +18,8 @@ from src.internal.tools.routing_tools import (
     build_search_routing_tool,
 )
 from src.internal.tools import ToolEffect
-from src.model.pre_training.intents.model import DEFAULT_ENCODER
-from src.model.pre_training.intents.model import (
+from src.training.pre_training.intents.model import DEFAULT_ENCODER
+from src.training.pre_training.intents.model import (
     INDEX_FILENAME,
     CanonicalExample,
     IntentIndex,

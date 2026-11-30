@@ -15,8 +15,8 @@ import logging
 import os
 from typing import Any
 
-from src.internal.llm.interfaces import LLMConfig
-from src.internal.llm.providers import OpenAICompatibleLLM
+from src.internal.core.language_model.interfaces import LLMConfig
+from src.internal.core.language_model.providers import OpenAICompatibleLLM
 from src.internal.servers.secondary_llm_flows.query_expansion import expand_keywords
 from src.internal.mcp_server.api import mcp_server
 from src.internal.mcp_server.retrieval_client import AuthenticatedRetrievalError

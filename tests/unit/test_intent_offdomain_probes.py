@@ -24,7 +24,7 @@ from pathlib import Path
 
 import pytest
 
-from src.model.pre_training.intents.model import INTENT_LABELS, modules_for_route
+from src.training.pre_training.intents.model import INTENT_LABELS, modules_for_route
 
 PROBES_PATH = (
     Path(__file__).resolve().parents[2] / "data" / "intent_offdomain_probes.json"

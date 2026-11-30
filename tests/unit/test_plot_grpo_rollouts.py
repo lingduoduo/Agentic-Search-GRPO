@@ -37,7 +37,7 @@ RECORD = {
 
 
 def test_plotting_module_is_an_example_not_a_library_module():
-    assert find_spec("src.model.post_training.grpo.plot_rollouts") is None
+    assert find_spec("src.training.post_training.grpo.plot_rollouts") is None
     assert find_spec("examples.plot_grpo_rollouts") is not None
 
 

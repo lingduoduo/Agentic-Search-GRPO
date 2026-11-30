@@ -47,7 +47,7 @@ import logging
 import time
 from typing import Any
 
-from src.model.serving import (  # re-export for back-compat
+from src.internal.core.language_model.serving import (  # re-export for back-compat
     OpenAIServerManager as OpenAIServerManager,
     LocalServerManager as LocalServerManager,
     build_server_manager as build_server_manager,

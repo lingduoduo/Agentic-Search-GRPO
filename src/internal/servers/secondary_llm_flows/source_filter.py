@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 
 from src.config.constants import DocumentSource
-from src.internal.llm.interfaces import LLM
+from src.internal.core.language_model.interfaces import LLM
 
 logger = logging.getLogger(__name__)
 

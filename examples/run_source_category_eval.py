@@ -40,7 +40,7 @@ from src.internal.tools.search import (
     restricted_query,
     search_tool,
 )
-from src.model.post_training.eval.stats import cliffs_delta, paired_permutation_p
+from src.training.post_training.eval.stats import cliffs_delta, paired_permutation_p
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 # Own cache, so all three arms are fetched in one time window.

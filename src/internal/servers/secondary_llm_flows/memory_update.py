@@ -6,9 +6,9 @@ import re
 
 from src.internal.chat.models import ChatMessageSimple
 from src.config.constants import MessageType
-from src.internal.llm.interfaces import LLM
-from src.internal.llm.models import ReasoningEffort
-from src.internal.llm.models import UserMessage
+from src.internal.core.language_model.interfaces import LLM
+from src.internal.core.language_model.models import ReasoningEffort
+from src.internal.core.language_model.models import UserMessage
 from src.internal.prompts.basic_memory import FULL_MEMORY_UPDATE_PROMPT
 
 logger = logging.getLogger(__name__)

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.model.post_training.reward import (
+from src.training.post_training.reward import (
     REWARD_DIMENSIONS,
     REWARD_SIDES,
     group_reward_components,

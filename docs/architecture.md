@@ -12,8 +12,7 @@ src/
 ├── context/                     # Retrieval-grounded context & prompt builders
 ├── config/                      # Typed settings, timeouts, shared intent/contextvar modules
 ├── internal/entity/             # Shared enums and DB constants (*_entity.py)
-├── model/                       # Split by *when* the training happens
-│   ├── serving.py               # ServerManager backends — neither half; runs whatever model exists
+├── training/                    # Split by *when* the training happens
 │   ├── pre_training/
 │   │   ├── categories/          # Nearest-example search-source category selector for `domains: ["auto"]` (built offline, e5 embeddings, read-only at serve time)
 │   │   └── intents/             # Nearest-canonical-example intent router (built offline, read-only at serve time)
@@ -40,7 +39,7 @@ src/
     ├── feedback/                # Retrieval feedback capture
     ├── file_store/              # In-memory chat file handling
     ├── hooks/                   # Outbound webhook execution
-    ├── llm/                     # LLM provider integrations
+    ├── core/language_model/     # LLM provider integrations + the model-serving backend (serving.py)
     ├── mcp_server/              # MCP server (tools, resources, auth)
     ├── memory/                  # Conversation-memory store, curation & working memory (token-budgeted history + summaries)
     ├── observability/           # Admin surface summary & health score, tracer, stage + agent metrics, Prometheus export
@@ -161,7 +160,7 @@ Each surfaces an additive `metrics` key — `effective_search_limit`, `adaptive_
 
 **`run()` control flow** is a linear, append-only turn loop. Each turn: `_generate_turn` (build prompt → generate → decode → parse actions) → action dispatch → `_apply_answer_gate` / `_handle_no_action`, which return a `TurnControl` directive (`CONTINUE` / `BREAK`) the loop acts on → the observation is appended as a `user` message. `_finalize_run_metrics` computes the derived/reward metrics once after the loop.
 
-**Model backend.** Every loop receives an injected `server_manager` satisfying the `ServerManager` protocol (`src/model/serving.py`); `build_server_manager(tokenizer, server_url=…, model=…)` selects the OpenAI-compatible (remote) or in-process HuggingFace (local) backend — shared by the CLI and the web app.
+**Model backend.** Every loop receives an injected `server_manager` satisfying the `ServerManager` protocol (`src/internal/core/language_model/serving.py`); `build_server_manager(tokenizer, server_url=…, model=…)` selects the OpenAI-compatible (remote) or in-process HuggingFace (local) backend — shared by the CLI and the web app.
 
 **Drive it from the CLI** (control-flow knobs in `examples/run_agentic_search.py`):
 ```bash

@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from src.model.post_training.eval.stats import (
+from src.training.post_training.eval.stats import (
     benjamini_hochberg,
     cliffs_delta,
     cluster_bootstrap_ci,

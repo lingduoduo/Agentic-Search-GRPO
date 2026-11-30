@@ -1,6 +1,6 @@
 """Measure whether a domain hint moves web results toward topic sources.
 
-This module stays torch-free on purpose: importing ``src.model.post_training``
+This module stays torch-free on purpose: importing ``src.training.post_training``
 pulls torch in through package ``__init__`` side effects, which would drop this
 module out of the torch-free CI job. The paired statistics therefore live in
 the CLI, not here.

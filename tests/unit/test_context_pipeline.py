@@ -691,8 +691,8 @@ def test_transport_timeout_after_emission_still_returns_committed_claims():
     import requests
     from unittest.mock import MagicMock, patch
 
-    from src.internal.llm.interfaces import LLMConfig
-    from src.internal.llm.providers import OpenAICompatibleLLM
+    from src.internal.core.language_model.interfaces import LLMConfig
+    from src.internal.core.language_model.providers import OpenAICompatibleLLM
 
     draft = _draft_json(
         abstain=False,

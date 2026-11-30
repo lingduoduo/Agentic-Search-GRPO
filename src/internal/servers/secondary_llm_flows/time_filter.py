@@ -6,7 +6,7 @@ from datetime import timezone
 
 from dateutil.parser import parse
 
-from src.internal.llm.interfaces import LLM
+from src.internal.core.language_model.interfaces import LLM
 
 logger = logging.getLogger(__name__)
 

@@ -4,7 +4,7 @@ The training pipeline can already write rollout JSONL via
 ``save_training_batch_jsonl``.  This script turns those records into a
 shareable, screenshot-friendly trace view without extra plotting dependencies.
 
-It lives here rather than under ``src/model/post_training/grpo`` because it is a
+It lives here rather than under ``src/training/post_training/grpo`` because it is a
 command-line utility, not a training concern: nothing in the library imports it,
 and it needs neither torch nor the agent loop.
 

@@ -57,7 +57,7 @@ Routing configuration spans separate capabilities:
 | `AGENTIC_SEARCH_CATEGORY_SITES` | Search-source categories with a site list (see [search engine](search-engine.md#category-source-sites)) can first search only those sites and fall back to the category hint when fewer than three usable results from the listed hosts come back (off-list results are dropped); `true` by default; `false` makes every category hint-only, as before. A confirmatory run measured +0.094 authority precision (p=0.005), and with both legs in parallel a category search takes about the suffix query's time plus at most 2 s, sending two provider calls per query |
 | `SEARCH_AGENT_MODEL` / `SEARCH_AGENT_SERVER_URL` | Enables explicit local/remote policy-agent modes; not required for default auto-search |
 | `GEN_AI_MODEL_PROVIDER`, `GEN_AI_MODEL_VERSION`, provider key | Enables grounded chat synthesis and the classifier for ambiguous routes |
-| `AGENTIC_SEARCH_INTENT_INDEX_PATH` | Directory holding a canonical-example index (`index.npz`) built by `src.model.pre_training.intents.cli`; unset by default, which disables the similarity route |
+| `AGENTIC_SEARCH_INTENT_INDEX_PATH` | Directory holding a canonical-example index (`index.npz`) built by `src.training.pre_training.intents.cli`; unset by default, which disables the similarity route |
 | `AGENTIC_SEARCH_INTENT_SHADOW_MODE` | Score requests that reach the similarity step after explicit overrides and deterministic rules and record what the router *would* have decided, without acting on it; `false` by default. Requires an index path. See [promotion](training-and-evaluation.md#promotion-what-would-have-to-be-true) |
 | `AGENTIC_SEARCH_INTENT_MIN_ROUTE_MARGIN` | Minimum cosine-similarity gap between the top and runner-up route; defaults to `0.010`, selected on the tuning slice jointly with `top_k` (margins compress as `k` rises, so the two cannot be tuned apart) |
 | `AGENTIC_SEARCH_INTENT_MIN_MODULE_SCORE` | Minimum cosine similarity for a module label to be emitted alongside the route; defaults to `0.8215`, derived on the tuning slice at the serving `top_k`. It was `0.45` until #520 — below every score `e5-small-v2` produces, so the gate could not fire at all |
@@ -117,7 +117,7 @@ tokens are minted with a one-hour default lifetime; callers must renew them.
 | `GEN_AI_MODEL_VERSION` | `gpt-4o-mini` | Model name / version |
 | `GEN_AI_API_KEY` | — | Provider API key |
 | `GEN_AI_API_BASE` | — | Override base URL (e.g. `http://localhost:11434/v1`) |
-| `AGENTIC_SEARCH_INTENT_INDEX_PATH` | — | Directory holding a canonical-example index (`index.npz`) built by `src.model.pre_training.intents.cli`; unset keeps similarity routing disabled. **The loaded index is cached by resolved path and never invalidated, and a failed load is cached too** — so build the index *before* starting the process, and restart after changing this variable. Neither direction takes effect at runtime |
+| `AGENTIC_SEARCH_INTENT_INDEX_PATH` | — | Directory holding a canonical-example index (`index.npz`) built by `src.training.pre_training.intents.cli`; unset keeps similarity routing disabled. **The loaded index is cached by resolved path and never invalidated, and a failed load is cached too** — so build the index *before* starting the process, and restart after changing this variable. Neither direction takes effect at runtime |
 | `AGENTIC_SEARCH_INTENT_SHADOW_MODE` | `false` | Score requests that reach the similarity step after explicit overrides and deterministic rules and record `route_shadow_intent` / `route_shadow_abstained` / `route_shadow_fallback_reason` in session telemetry, then discard the decision and fall through to the classifier. Lets the promotion question be measured on real traffic while the router stays dark |
 | `AGENTIC_SEARCH_INTENT_MIN_ROUTE_MARGIN` | `0.010` | Minimum cosine-similarity gap between the top and runner-up route; must be finite and between `0.0` and `1.0`. Selected on the tuning slice **jointly with `top_k`** — raising `k` compresses margins, so a margin judged at another `k` is judged at the wrong threshold for itself. Serves 120 of 201 test-slice queries at `0.9667` served accuracy |
 | `AGENTIC_SEARCH_INTENT_MIN_MODULE_SCORE` | `0.8215` | Minimum cosine similarity for a module label to be emitted alongside the route; must be finite and between `0.0` and `1.0`. Derived on the tuning slice from a grid **computed at the serving `top_k`**, because module scores fall as `k` rises — a constant derived at one `k` silently collapses emission at another. Diagnostics only; it can never change the route |
@@ -128,7 +128,7 @@ tokens are minted with a one-hour default lifetime; callers must renew them.
 | `OAUTH_GOOGLE_DRIVE_CLIENT_ID` | — | Google Drive OAuth app client ID |
 
 Set `AGENTIC_SEARCH_INTENT_INDEX_PATH` to a directory containing an
-`index.npz` built by `src.model.pre_training.intents.cli` from curated canonical examples.
+`index.npz` built by `src.training.pre_training.intents.cli` from curated canonical examples.
 Leave it unset to keep similarity routing disabled. There is no
 promotion gate on this path the way there was for the earlier trained
 checkpoint: a missing, unreadable, or encoder-mismatched index simply

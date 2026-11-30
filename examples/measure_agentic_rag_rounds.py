@@ -192,8 +192,8 @@ def load_questions(path: Path, label: str | None) -> list[str]:
 async def replay(questions: list[str], args: argparse.Namespace) -> list[RunSummary]:
     from src.agents.core.control_flow_trace import ControlFlowRecorder
     from src.agents.search import AgenticRAGConfig, AgenticRAGLoop
-    from src.internal.llm.interfaces import LLMConfig
-    from src.internal.llm.providers import OpenAICompatibleLLM
+    from src.internal.core.language_model.interfaces import LLMConfig
+    from src.internal.core.language_model.providers import OpenAICompatibleLLM
 
     llm = OpenAICompatibleLLM(
         LLMConfig(

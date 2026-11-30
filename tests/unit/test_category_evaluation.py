@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from src.model.pre_training.categories.evaluation import (
+from src.training.pre_training.categories.evaluation import (
     BAR_COVERAGE,
     BAR_MEAN_PICKS,
     GRID_MARGIN,
@@ -16,7 +16,7 @@ from src.model.pre_training.categories.evaluation import (
     split_eval_labels,
     tune,
 )
-from src.model.pre_training.categories.model import (
+from src.training.pre_training.categories.model import (
     CategoryExample,
     CategoryIndex,
     load_category_examples,
@@ -138,7 +138,7 @@ def _leak_encoder(near):
 
 
 def test_leakage_allows_the_two_documented_pairs_and_nothing_else(tmp_path):
-    from src.model.pre_training.categories.evaluation import (
+    from src.training.pre_training.categories.evaluation import (
         LEAKAGE_ALLOWLIST,
         LEAKAGE_THRESHOLD,
         find_leakage,
@@ -158,7 +158,7 @@ def test_leakage_allows_the_two_documented_pairs_and_nothing_else(tmp_path):
 
 
 def test_leakage_flags_a_new_near_duplicate_pair(tmp_path):
-    from src.model.pre_training.categories.evaluation import find_leakage
+    from src.training.pre_training.categories.evaluation import find_leakage
 
     pair = ("cheap flights to lisbon", "cheapest flights to lisbon in may")
     examples, labels = _leakage_files(tmp_path, [pair[0], "other"], [pair[1]])
@@ -167,7 +167,7 @@ def test_leakage_flags_a_new_near_duplicate_pair(tmp_path):
 
 
 def test_leakage_cli_exits_nonzero_only_on_a_flagged_pair(tmp_path, monkeypatch):
-    from src.model.pre_training.categories import cli, evaluation
+    from src.training.pre_training.categories import cli, evaluation
 
     pair = ("cheap flights to lisbon", "cheapest flights to lisbon in may")
     monkeypatch.setattr(evaluation, "encode_texts", _leak_encoder([pair]))

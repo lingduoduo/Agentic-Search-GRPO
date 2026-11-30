@@ -12,8 +12,8 @@ from src.context.structured_output import (
     SchemaUnsupportedError,
     StructuredOutputRequest,
 )
-from src.internal.llm.interfaces import LLMConfig
-from src.internal.llm.providers import OpenAICompatibleLLM
+from src.internal.core.language_model.interfaces import LLMConfig
+from src.internal.core.language_model.providers import OpenAICompatibleLLM
 
 
 def test_llm_timeout_is_a_model_unavailable_error():

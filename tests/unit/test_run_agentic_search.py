@@ -255,8 +255,8 @@ def _canonical_index(tmp_path: Path):
     """A three-route index on the basis axes, so every cosine is exact."""
     import numpy as np
 
-    from src.model.pre_training.intents.model import DEFAULT_ENCODER
-    from src.model.pre_training.intents.model import (
+    from src.training.pre_training.intents.model import DEFAULT_ENCODER
+    from src.training.pre_training.intents.model import (
         INDEX_FILENAME,
         CanonicalExample,
         IntentIndex,
@@ -289,7 +289,7 @@ def _canonical_index(tmp_path: Path):
 def _stub_encoder(monkeypatch, vector):
     import numpy as np
 
-    from src.model.pre_training.intents import model as encoder
+    from src.training.pre_training.intents import model as encoder
 
     monkeypatch.setattr(
         encoder,
@@ -343,7 +343,7 @@ def test_load_intent_prediction_rejects_an_index_built_with_a_different_encoder(
     """
     import numpy as np
 
-    from src.model.pre_training.intents.model import (
+    from src.training.pre_training.intents.model import (
         INDEX_FILENAME,
         CanonicalExample,
         IntentIndex,
@@ -512,7 +512,7 @@ def test_cli_and_web_intent_scoring_parity(
 
     from src import config as configs
     from src.internal.servers.web.intent import similarity
-    from src.model.pre_training.intents.model import (
+    from src.training.pre_training.intents.model import (
         DEFAULT_ENCODER,
         INDEX_FILENAME,
         CanonicalExample,

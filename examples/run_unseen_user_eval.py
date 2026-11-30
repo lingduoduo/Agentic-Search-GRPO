@@ -19,14 +19,14 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from src.model.post_training.eval import (
+from src.training.post_training.eval import (
     CohortConfig,
     evaluate_unseen_users,
     format_report,
     generate_cohort,
 )
-from src.model.post_training.eval.cohort import effect_size_summary
-from src.model.post_training.eval.unseen_users import achieved_power
+from src.training.post_training.eval.cohort import effect_size_summary
+from src.training.post_training.eval.unseen_users import achieved_power
 
 
 def _build_parser() -> argparse.ArgumentParser:

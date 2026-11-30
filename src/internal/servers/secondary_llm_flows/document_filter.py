@@ -8,9 +8,9 @@ from enum import Enum
 from pydantic import BaseModel
 
 from src.internal.document_index.models import InferenceChunk
-from src.internal.llm.interfaces import LLM
-from src.internal.llm.models import ReasoningEffort
-from src.internal.llm.models import UserMessage
+from src.internal.core.language_model.interfaces import LLM
+from src.internal.core.language_model.models import ReasoningEffort
+from src.internal.core.language_model.models import UserMessage
 from src.internal.prompts.search_prompts import DOCUMENT_CONTEXT_SELECTION_PROMPT
 from src.internal.prompts.search_prompts import DOCUMENT_SELECTION_PROMPT
 from src.internal.prompts.search_prompts import MAX_CHUNKS_FOR_RELEVANCE

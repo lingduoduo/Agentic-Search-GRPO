@@ -58,8 +58,8 @@ def _build_local_backend(
 
 def _build_llm() -> object:
     """Build an LLM client from GEN_AI_* environment variables."""
-    from src.internal.llm.interfaces import LLMConfig
-    from src.internal.llm.providers import OpenAICompatibleLLM
+    from src.internal.core.language_model.interfaces import LLMConfig
+    from src.internal.core.language_model.providers import OpenAICompatibleLLM
 
     return OpenAICompatibleLLM(
         LLMConfig(

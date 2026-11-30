@@ -19,7 +19,7 @@ from src.internal.retrieval.acl import acl_allows
 from src.internal.search.process_search_query import weighted_reciprocal_rank_fusion
 
 if TYPE_CHECKING:
-    from src.model.serving import ServerManager
+    from src.internal.core.language_model.serving import ServerManager
 
 from src.internal.search.models import CandidateSet, GeneratedAnswer, RankedEvidence
 

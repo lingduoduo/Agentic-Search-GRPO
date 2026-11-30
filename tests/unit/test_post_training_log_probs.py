@@ -32,7 +32,7 @@ class PositionLogitModel(nn.Module):
 
 def test_response_log_probs_align_logits_with_the_tokens_they_predict():
     torch = pytest.importorskip("torch", exc_type=ImportError)
-    from src.model.post_training.log_probs import get_response_log_probs
+    from src.training.post_training.log_probs import get_response_log_probs
 
     model = PositionLogitModel(vocab_size=7)
     ids = torch.tensor([[1, 2, 3, 4, 0]])
@@ -44,16 +44,16 @@ def test_response_log_probs_align_logits_with_the_tokens_they_predict():
 
 
 def test_dpo_and_grpo_use_the_shared_helper():
-    from src.model.post_training import log_probs
-    from src.model.post_training.dpo import trainer as dpo_trainer
-    from src.model.post_training.grpo import training as grpo_training
+    from src.training.post_training import log_probs
+    from src.training.post_training.dpo import trainer as dpo_trainer
+    from src.training.post_training.grpo import training as grpo_training
 
     assert dpo_trainer.get_response_log_probs is log_probs.get_response_log_probs
     assert grpo_training.get_response_log_probs is log_probs.get_response_log_probs
 
 
 def test_grpo_lazy_export_accepts_input_ids_keyword():
-    from src.model.post_training.grpo import get_response_log_probs
+    from src.training.post_training.grpo import get_response_log_probs
 
     model = PositionLogitModel(vocab_size=7)
     input_ids = torch.tensor([[1, 2, 3, 4, 0]])
@@ -93,7 +93,7 @@ def test_left_padding_does_not_shift_rope_positions():
     Without an attention mask the model attends to the pads and numbers
     positions from the first pad, which shifts every rotary phase.
     """
-    from src.model.post_training.log_probs import get_response_log_probs
+    from src.training.post_training.log_probs import get_response_log_probs
 
     model = _tiny_rope_model()
     prompt = torch.tensor([[5, 6, 7]])
@@ -117,7 +117,7 @@ def test_left_padding_does_not_shift_rope_positions():
 
 
 def test_mixed_length_batch_matches_rows_scored_alone():
-    from src.model.post_training.log_probs import get_response_log_probs
+    from src.training.post_training.log_probs import get_response_log_probs
 
     model = _tiny_rope_model()
     prompts = [[5, 6, 7, 11], [12, 13]]

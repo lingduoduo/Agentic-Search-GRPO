@@ -43,7 +43,7 @@ from src.internal.search.context import (
     build_retrieval_context,
     resolve_follow_up,
 )
-from src.model.post_training.eval.stats import cluster_bootstrap_ci
+from src.training.post_training.eval.stats import cluster_bootstrap_ci
 
 DEFAULT_DATA = Path("data/eval/multi_turn_conversations.jsonl")
 DEFAULT_OUT = Path("data/eval/multi_turn_continuity.json")

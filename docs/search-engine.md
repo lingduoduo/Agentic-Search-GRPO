@@ -312,7 +312,7 @@ suggestion, not a verdict.
   the 160 from round one (8 per category), unchanged, plus 4 more each for
   books, jobs, news, resource, business, events, media, patent and
   social_media, added in v2. Both batches were written by subagents that never
-  saw the test labels. `python -m src.model.pre_training.categories.cli build
+  saw the test labels. `python -m src.training.pre_training.categories.cli build
   --examples data/category_examples.json --output data/category_index` encodes
   them into `data/category_index/index.npz`, which is not tracked in git.
   Rebuild `data/category_index` after upgrading: the defaults (2, 0.03) were

@@ -4,8 +4,8 @@ import ast
 from pathlib import Path
 
 
-PACKAGE = Path(__file__).resolve().parents[2] / "src/model/post_training/grpo"
-PACKAGE_NAME = "src.model.post_training.grpo"
+PACKAGE = Path(__file__).resolve().parents[2] / "src/training/post_training/grpo"
+PACKAGE_NAME = "src.training.post_training.grpo"
 
 
 def _internal_imports(module: str) -> set[str]:

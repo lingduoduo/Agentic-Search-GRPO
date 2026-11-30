@@ -19,8 +19,8 @@ from src.context import VerificationStatus
 from src.context import build_context_bundle
 from src.context import generate_answer
 from src.context.search import SearchResult
-from src.internal.llm.interfaces import LLMConfig
-from src.internal.llm.providers import OpenAICompatibleLLM
+from src.internal.core.language_model.interfaces import LLMConfig
+from src.internal.core.language_model.providers import OpenAICompatibleLLM
 
 from src.internal.mcp_server.api import mcp_server
 from src.internal.mcp_server.retrieval_client import authenticated_retrieve

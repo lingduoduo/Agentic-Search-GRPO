@@ -350,7 +350,7 @@ def _make_default_llm(multi_llm):
 
 
 def test_llm_socket_read_timeout_follows_policy():
-    from src.internal.llm import multi_llm
+    from src.internal.core.language_model import multi_llm
 
     with overridden({"llm": {"socket_read_timeout_seconds": 33}}):
         llm = _make_default_llm(multi_llm)
@@ -358,7 +358,7 @@ def test_llm_socket_read_timeout_follows_policy():
 
 
 def test_remote_server_manager_timeout_follows_policy():
-    from src.model.serving import OpenAIServerManager
+    from src.internal.core.language_model.serving import OpenAIServerManager
 
     with overridden({"llm": {"remote_total_timeout_seconds": 44}}):
         m = OpenAIServerManager(tokenizer=None, base_url="http://x", model="m")
@@ -366,7 +366,7 @@ def test_remote_server_manager_timeout_follows_policy():
 
 
 def test_local_generation_timeout_policy_and_explicit_none():
-    from src.model.serving import LocalServerManager
+    from src.internal.core.language_model.serving import LocalServerManager
 
     with overridden(
         {"llm": {"local_generation_timeout_seconds": 50, "local_heartbeat_seconds": 2}}

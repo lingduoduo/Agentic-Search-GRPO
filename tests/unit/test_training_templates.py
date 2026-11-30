@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 pytest.importorskip("torch")
-from src.model.post_training.data import (
+from src.training.post_training.data import (
     build_search_qa_messages,
     build_search_qa_prompt,
     build_search_rag_prompt,

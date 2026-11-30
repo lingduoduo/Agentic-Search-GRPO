@@ -36,8 +36,8 @@ from src.config import AppSettings
 from src.config import get_env_int
 from src.config import get_timeout_policies
 from src.config import load_app_settings
-from src.internal.llm.interfaces import LLMConfig
-from src.internal.llm.providers import OpenAICompatibleLLM
+from src.internal.core.language_model.interfaces import LLMConfig
+from src.internal.core.language_model.providers import OpenAICompatibleLLM
 from src.pkg.utils.embedding_gate import (
     follow_up_cos_min,
     gate_embedder,
@@ -1615,7 +1615,9 @@ def create_web_app(
         if resolved.search_agent_server_url:
             try:
                 from transformers import AutoTokenizer
-                from src.model.serving import build_server_manager
+                from src.internal.core.language_model.serving import (
+                    build_server_manager,
+                )
 
                 model = resolved.search_agent_model or "Qwen/Qwen2.5-1.5B-Instruct"
                 tokenizer = AutoTokenizer.from_pretrained(model, trust_remote_code=True)
@@ -1640,7 +1642,9 @@ def create_web_app(
         elif resolved.search_agent_model:
             try:
                 from transformers import AutoTokenizer
-                from src.model.serving import build_server_manager
+                from src.internal.core.language_model.serving import (
+                    build_server_manager,
+                )
 
                 tokenizer = AutoTokenizer.from_pretrained(
                     resolved.search_agent_model,

@@ -9,8 +9,8 @@ from typing import Any
 
 from src.config.app_configs import load_app_settings
 from src.internal.db.store import AgenticSearchStore
-from src.internal.llm.interfaces import LLMConfig
-from src.internal.llm.providers import OpenAICompatibleLLM
+from src.internal.core.language_model.interfaces import LLMConfig
+from src.internal.core.language_model.providers import OpenAICompatibleLLM
 from src.internal.memory import service
 from src.internal.memory.service import DEFAULT_MEMORY_USER_ID, maybe_build_encoder
 

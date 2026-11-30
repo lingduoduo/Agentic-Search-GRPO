@@ -34,15 +34,15 @@ import torch
 
 from src.agents.core.base import AgentLoopOutput
 from src.context.search import AgentContext, SearchResult
-from src.model.post_training.grpo.generation import _left_pad_rows
-from src.model.post_training.grpo.algorithms import (
+from src.training.post_training.grpo.generation import _left_pad_rows
+from src.training.post_training.grpo.algorithms import (
     GRPOAdvantageConfig,
     GRPORolloutSample,
     score_prompt_group,
 )
-from src.model.post_training.grpo.core_algos import compute_grpo_token_advantages
-from src.model.post_training.log_probs import get_response_log_probs
-from src.model.post_training.reward import (
+from src.training.post_training.grpo.core_algos import compute_grpo_token_advantages
+from src.training.post_training.log_probs import get_response_log_probs
+from src.training.post_training.reward import (
     SearchRewardConfig,
     SearchRewardFunction,
     token_f1_score,
@@ -309,7 +309,7 @@ def _fixture_metadata() -> dict[str, int]:
 
 def _build_trainer_fixture():
     """A causal-LM GRPO trainer over stub models, for the policy-update path."""
-    from src.model.post_training.grpo.training import (
+    from src.training.post_training.grpo.training import (
         LLMGRPOConfig,
         LLMGRPOTrainer,
         LLMRolloutResult,

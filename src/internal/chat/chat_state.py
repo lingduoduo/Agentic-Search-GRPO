@@ -17,8 +17,8 @@ from src.internal.db.memory import UserMemoryContext
 from src.internal.db.models import ChatMessage
 from src.internal.db.models import ChatSession
 from src.internal.db.models import Persona
-from src.internal.llm.interfaces import LLM
-from src.internal.llm.interfaces import LLMUserIdentity
+from src.internal.core.language_model.interfaces import LLM
+from src.internal.core.language_model.interfaces import LLMUserIdentity
 from src.internal.db.models import SlackContext
 from src.internal.servers.query_and_chat.models import SendMessageRequest
 from src.internal.chat.tool_models import ChatFile

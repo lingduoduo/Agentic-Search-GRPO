@@ -79,8 +79,8 @@ def _build_flow_classifier_llm():
     api_key = os.environ.get("GEN_AI_API_KEY") or os.environ.get("OPENAI_API_KEY")
     if not api_key:
         return None
-    from src.internal.llm.interfaces import LLMConfig
-    from src.internal.llm.providers import OpenAICompatibleLLM
+    from src.internal.core.language_model.interfaces import LLMConfig
+    from src.internal.core.language_model.providers import OpenAICompatibleLLM
 
     return OpenAICompatibleLLM(
         LLMConfig(

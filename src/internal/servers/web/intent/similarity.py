@@ -23,7 +23,7 @@ _ROUTE_VALUES = {strategy.value for strategy in RouteStrategy}
 
 def encode_texts(texts: list[str]):
     """Load the optional encoder implementation only when prediction needs it."""
-    from src.model.pre_training.intents.model import encode_texts as encode
+    from src.training.pre_training.intents.model import encode_texts as encode
 
     return encode(texts)
 
@@ -41,7 +41,7 @@ def load_intent_index(settings: AppSettings | None = None) -> object | None:
         if directory in _INTENT_INDEXES:
             return _INTENT_INDEXES[directory]
         try:
-            from src.model.pre_training.intents.model import (
+            from src.training.pre_training.intents.model import (
                 DEFAULT_ENCODER,
                 INDEX_FILENAME,
                 IntentIndex,

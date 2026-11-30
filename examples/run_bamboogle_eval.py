@@ -43,7 +43,7 @@ def build_server_manager_from_args(args: argparse.Namespace, tokenizer: Any) -> 
     Public because run_bamboogle_synthetic_grpo evaluates the same agent from
     the same flags.
     """
-    from src.model.serving import build_server_manager
+    from src.internal.core.language_model.serving import build_server_manager
 
     if args.local:
         return build_server_manager(
@@ -132,7 +132,10 @@ def _build_agent(args: argparse.Namespace, tokenizer: Any, server_manager: Any) 
 def _build_reward_fn(preset: str | None) -> Any:
     if preset is None:
         return None
-    from src.model.post_training.reward import SearchRewardConfig, SearchRewardFunction
+    from src.training.post_training.reward import (
+        SearchRewardConfig,
+        SearchRewardFunction,
+    )
 
     presets = {
         "sparse_final_only": SearchRewardConfig.sparse_final_only,
@@ -234,7 +237,7 @@ def main() -> None:
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token_id = tokenizer.eos_token_id
 
-    from src.model.post_training.eval.bamboogle import evaluate_bamboogle
+    from src.training.post_training.eval.bamboogle import evaluate_bamboogle
 
     server_manager = build_server_manager_from_args(args, tokenizer)
     agent = _build_agent(args, tokenizer, server_manager)

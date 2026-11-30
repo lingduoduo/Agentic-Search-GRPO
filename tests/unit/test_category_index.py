@@ -7,7 +7,7 @@ import json
 import numpy as np
 import pytest
 
-from src.model.pre_training.categories.model import (
+from src.training.pre_training.categories.model import (
     CategoryExample,
     CategoryIndex,
     build_category_index,

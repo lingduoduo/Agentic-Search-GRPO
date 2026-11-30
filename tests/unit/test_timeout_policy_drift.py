@@ -17,8 +17,8 @@ MIGRATED = [
     "src/agents/search/search.py",
     "src/agents/generation/single_turn.py",
     "src/internal/search/stages.py",
-    "src/internal/llm/multi_llm.py",
-    "src/model/serving.py",
+    "src/internal/core/language_model/multi_llm.py",
+    "src/internal/core/language_model/serving.py",
     "src/agents/search/agentic_rag.py",
     "src/context/models.py",
     "src/agents/tool/tool_calling.py",
@@ -57,7 +57,7 @@ ALLOWED = {
     # thread notice stop_event after generation finishes, not the
     # llm.local_heartbeat_seconds interval itself (already read from policy a
     # few lines above) and not any other schema key.
-    "src/model/serving.py:626 timeout",
+    "src/internal/core/language_model/serving.py:626 timeout",
 }
 
 

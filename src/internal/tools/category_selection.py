@@ -18,14 +18,14 @@ _LOCK = threading.Lock()
 
 def encode_texts(texts: list[str]):
     """Load the optional encoder implementation only when selection needs it."""
-    from src.model.pre_training.intents.model import encode_texts as encode
+    from src.training.pre_training.intents.model import encode_texts as encode
 
     return encode(texts)
 
 
 def _load(directory: Path):
-    from src.model.pre_training.categories.model import INDEX_FILENAME, CategoryIndex
-    from src.model.pre_training.intents.model import DEFAULT_ENCODER
+    from src.training.pre_training.categories.model import INDEX_FILENAME, CategoryIndex
+    from src.training.pre_training.intents.model import DEFAULT_ENCODER
 
     index = CategoryIndex.load(directory / INDEX_FILENAME)
     if index.encoder != DEFAULT_ENCODER:

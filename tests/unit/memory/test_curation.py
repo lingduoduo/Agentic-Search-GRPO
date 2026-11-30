@@ -2,7 +2,7 @@ import asyncio
 
 from src.internal.db.models import UserRecord
 from src.internal.db.store import AgenticSearchStore
-from src.internal.llm.model_response import (
+from src.internal.core.language_model.model_response import (
     ChatCompletionDeltaToolCall,
     Delta,
     FunctionCall,

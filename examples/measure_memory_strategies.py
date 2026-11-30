@@ -403,8 +403,8 @@ def _ollama_answer(base: str, model: str) -> AnswerFn:
 
 
 async def _main(args: argparse.Namespace) -> dict:
-    from src.internal.llm.interfaces import LLMConfig
-    from src.internal.llm.providers import OpenAICompatibleLLM
+    from src.internal.core.language_model.interfaces import LLMConfig
+    from src.internal.core.language_model.providers import OpenAICompatibleLLM
 
     summarizer = OpenAICompatibleLLM(
         LLMConfig(

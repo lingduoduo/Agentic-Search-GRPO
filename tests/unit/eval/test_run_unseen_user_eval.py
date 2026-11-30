@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from examples.run_unseen_user_eval import _build_parser
-from src.model.post_training.eval.cohort import CohortConfig
+from src.training.post_training.eval.cohort import CohortConfig
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -141,7 +141,7 @@ class _Blocker:
 sys.meta_path.insert(0, _Blocker())
 
 import examples.run_unseen_user_eval  # noqa: F401
-from src.model.post_training.eval import evaluate_unseen_users  # noqa: F401
+from src.training.post_training.eval import evaluate_unseen_users  # noqa: F401
 
 assert "torch" not in sys.modules
 print("eval is torch-free")

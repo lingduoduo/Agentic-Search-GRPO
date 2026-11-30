@@ -12,8 +12,8 @@ import pytest
 
 from src.context.retrieval.client import SearchClient, SearchClientConfig
 from src.internal.cache import serving
-from src.internal.llm.interfaces import LLMConfig
-from src.internal.llm.providers import OpenAICompatibleLLM
+from src.internal.core.language_model.interfaces import LLMConfig
+from src.internal.core.language_model.providers import OpenAICompatibleLLM
 from src.internal.observability import stage_metrics as sm
 
 
@@ -168,7 +168,7 @@ def test_openai_compatible_complete_without_usage_still_counts_the_call(
 
 
 def test_local_server_manager_generate_notes_token_lengths(request_scope):
-    from src.model.serving import LocalServerManager
+    from src.internal.core.language_model.serving import LocalServerManager
 
     manager = LocalServerManager.__new__(LocalServerManager)
     manager.model_path = "fake"

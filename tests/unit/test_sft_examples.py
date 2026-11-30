@@ -8,8 +8,8 @@ import pytest
 pytest.importorskip("torch")
 
 from src.internal.db import AgenticSearchStore
-from src.model.post_training.data import load_sft_examples
-from src.model.post_training.sft.trainer import SFTExample
+from src.training.post_training.data import load_sft_examples
+from src.training.post_training.sft.trainer import SFTExample
 
 
 def _seed_store(db_path: str, rows: list[dict]) -> None:

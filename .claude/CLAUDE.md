@@ -204,7 +204,7 @@ Retrieval (`src/internal/servers/retrieval/`):
 
 The QueryRouter's offline scikit-learn trainer lives beside it at
 `src/internal/retrieval/train_query_router.py` (it is not LLM post-training, so it is
-not under `src/model/post_training/`).
+not under `src/training/post_training/`).
 
 Web search (`src/internal/servers/web_search/`):
 - `google.py` — Google Custom Search API proxy (requires `GOOGLE_API_KEY` + `GOOGLE_CSE_ID`)
@@ -250,19 +250,20 @@ Typed dataclasses loaded from environment variables. Key env vars:
 - `AGENTIC_SEARCH_WEB_DB_PATH` (default `:memory:`)
 - `AGENTIC_SEARCH_TIMEOUTS_PATH` — partial TOML overriding `src/config/timeouts.toml` (timeouts/retries; see docs/configuration/timeouts.md)
 
-**Models** (`src/model/`)
-Split by when the training happens. `serving.py` is neither half — it is the
-backend that loads and runs a model, whatever produced it.
+**Training** (`src/training/`)
+Split by when the training happens. The serving backend that loads and runs a
+model, whatever produced it, is `src/internal/core/language_model/serving.py`,
+not part of `src/training/`.
 
 - `pre_training/categories/` — the nearest-example search-source category selector behind
-  `domains: ["auto"]`, built offline by `python -m src.model.pre_training.categories.cli build`
+  `domains: ["auto"]`, built offline by `python -m src.training.pre_training.categories.cli build`
   (also `tune`/`evaluate`/`leakage`, `tune-v2`/`evaluate-v2`); served via
   `src/internal/tools/category_selection.py`
 - `pre_training/intents/` — the nearest-canonical-example intent router, built offline
-  by `python -m src.model.pre_training.intents.cli build` and loaded read-only on the
+  by `python -m src.training.pre_training.intents.cli build` and loaded read-only on the
   request path
 
-**Post-training** (`src/model/post_training/`)
+**Post-training** (`src/training/post_training/`)
 Post-training and fine-tuning. Not part of the serving stack. Grouped by method,
 with the shared building blocks at the top level:
 - `data.py` — prompt/dataset construction, shared by SFT and RL
@@ -285,7 +286,7 @@ with the shared building blocks at the top level:
   that reason — folding it into `algorithms.py` made the judges unimportable
   without torch and silently dropped 17 tests from the torch-free CI job),
   `generation.py` (the rollout/generation manager and
-  trajectory/tensor assembly, moved here from `src/model/` so the serving layer
+  trajectory/tensor assembly, moved here out of the serving layer so it
   no longer depends on training), and `training.py` (all three trainers — bandit,
   HF causal-LM, live SearchAgentLoop — plus the local controller, checkpointing,
   and the durable train loop). The scalar group-relative advantage primitive
@@ -303,5 +304,5 @@ with the shared building blocks at the top level:
   and instruction following, every statistic clustered by user. The four
   modules import no torch themselves, and the harness runs with torch
   unavailable — importing the package still pulls torch in when installed,
-  via unrelated `src/model` package inits. Its cohort is simulated — the
+  via unrelated `src/training` package inits. Its cohort is simulated — the
   report is evidence about the pipeline, not about real users

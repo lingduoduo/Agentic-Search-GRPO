@@ -303,7 +303,7 @@ class _Resp:
 
 def _llm(monkeypatch, outcome, base_url="http://llm"):
     """A remote manager whose session.post raises ``outcome`` or returns it."""
-    from src.model.serving import OpenAIServerManager
+    from src.internal.core.language_model.serving import OpenAIServerManager
 
     calls = []
 

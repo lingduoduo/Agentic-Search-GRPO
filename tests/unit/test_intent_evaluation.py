@@ -5,9 +5,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from src.model.pre_training.intents import data as intent_index_data
-from src.model.pre_training.intents import evaluation as intent_index_eval
-from src.model.pre_training.intents.model import CanonicalExample, IntentIndex
+from src.training.pre_training.intents import data as intent_index_data
+from src.training.pre_training.intents import evaluation as intent_index_eval
+from src.training.pre_training.intents.model import CanonicalExample, IntentIndex
 
 # Orthogonal one-hot vectors in (search, chat, tool) component order, so
 # top-3-mean cosine similarity is exactly 0.0 or 1.0 for a clean match and any
@@ -234,7 +234,7 @@ def test_out_of_scope_separability_is_reported_on_held_out_probes_only(
 
 def test_the_probe_split_halves_are_disjoint_and_cover_every_probe(tmp_path):
     """A probe leaking into both halves would silently undo the split."""
-    from src.model.pre_training.intents.evaluation import split_out_of_scope_probes
+    from src.training.pre_training.intents.evaluation import split_out_of_scope_probes
 
     probes = tuple((p["id"], p["text"]) for p in _PROBES)
     split = split_out_of_scope_probes(probes)
@@ -444,7 +444,7 @@ def test_top_k_sweep_reports_every_configured_k_without_changing_the_shipped_rep
     # The probe side is the TUNING half only, since this sweep is a tuning
     # artifact -- derived here rather than hardcoded so the assertion tracks the
     # split instead of a value that changes whenever the split does.
-    from src.model.pre_training.intents.evaluation import split_out_of_scope_probes
+    from src.training.pre_training.intents.evaluation import split_out_of_scope_probes
 
     tuning_probes = split_out_of_scope_probes(
         tuple((probe["id"], probe["text"]) for probe in _PROBES)
@@ -670,14 +670,14 @@ _OUT_OF_SCOPE_AUC_FLOOR = 0.83
 @functools.lru_cache(maxsize=1)
 def _report():
     pytest.importorskip("sentence_transformers")
-    from src.model.pre_training.intents.model import DEFAULT_ENCODER
-    from src.model.pre_training.intents.evaluation import run_index_evaluation
-    from src.model.pre_training.intents.model import INDEX_FILENAME, IntentIndex
+    from src.training.pre_training.intents.model import DEFAULT_ENCODER
+    from src.training.pre_training.intents.evaluation import run_index_evaluation
+    from src.training.pre_training.intents.model import INDEX_FILENAME, IntentIndex
 
     index = DATA / "intent_index"
     if not (index / INDEX_FILENAME).exists():
         pytest.skip(
-            "run `python -m src.model.pre_training.intents.cli build --canonical "
+            "run `python -m src.training.pre_training.intents.cli build --canonical "
             f"data/intent_canonical.json --output {index}` to measure the bars"
         )
     on_disk_encoder = IntentIndex.load(index / INDEX_FILENAME).encoder
@@ -689,7 +689,7 @@ def _report():
         pytest.skip(
             f"data/intent_index was built with encoder {on_disk_encoder!r}, "
             f"but the current encoder is {DEFAULT_ENCODER!r}; run "
-            "`python -m src.model.pre_training.intents.cli build --canonical "
+            "`python -m src.training.pre_training.intents.cli build --canonical "
             f"data/intent_canonical.json --output {index}` to re-measure "
             "the bars"
         )
@@ -728,9 +728,9 @@ def test_every_module_has_enough_canonical_support_to_be_emitted():
     """
     from collections import Counter
 
-    from src.model.pre_training.intents.data import load_canonical_examples
-    from src.model.pre_training.intents.model import MIN_MODULE_SUPPORT
-    from src.model.pre_training.intents.model import INTENT_LABELS, modules_for_route
+    from src.training.pre_training.intents.data import load_canonical_examples
+    from src.training.pre_training.intents.model import MIN_MODULE_SUPPORT
+    from src.training.pre_training.intents.model import INTENT_LABELS, modules_for_route
 
     canonical_path = DATA / "intent_canonical.json"
     if not canonical_path.exists():
@@ -750,7 +750,7 @@ def test_the_report_covers_the_whole_bulk_set():
     encoder -- read it directly rather than through ``_report()``, for the
     same reason as the module-support test above.
     """
-    from src.model.pre_training.intents.data import load_intent_eval_queries
+    from src.training.pre_training.intents.data import load_intent_eval_queries
 
     queries_path = DATA / "intent_eval_queries.json"
     if not queries_path.exists():
@@ -777,7 +777,7 @@ def _index_or_skip():
     not to have been built with the current encoder -- and they must not pay
     for a full evaluation run.
     """
-    from src.model.pre_training.intents.model import INDEX_FILENAME
+    from src.training.pre_training.intents.model import INDEX_FILENAME
 
     index_dir = DATA / "intent_index"
     if not (index_dir / INDEX_FILENAME).exists():
@@ -805,7 +805,7 @@ def _fake_encoder(dim):
 def _patch_encoder(monkeypatch, dim):
     """Install the fake and give it an empty cache to fill."""
     sentence_transformers = pytest.importorskip("sentence_transformers")
-    from src.model.pre_training.intents import model as model_mod
+    from src.training.pre_training.intents import model as model_mod
 
     fake, state = _fake_encoder(dim)
     monkeypatch.setattr(sentence_transformers, "SentenceTransformer", fake)
@@ -828,7 +828,7 @@ def test_the_encoder_is_constructed_once_across_many_decisions(monkeypatch):
     This is the regression the old p95 ceiling actually guarded: ``_model``
     says "Loading costs seconds; encoding costs ms".
     """
-    from src.model.pre_training.intents.model import encode_texts
+    from src.training.pre_training.intents.model import encode_texts
 
     index = _index_or_skip()
     state = _patch_encoder(monkeypatch, index._vectors.shape[1])
@@ -840,7 +840,7 @@ def test_the_encoder_is_constructed_once_across_many_decisions(monkeypatch):
 
 def test_each_decision_encodes_exactly_once(monkeypatch):
     """One forward pass per decision, and one text per pass."""
-    from src.model.pre_training.intents.model import encode_texts
+    from src.training.pre_training.intents.model import encode_texts
 
     index = _index_or_skip()
     state = _patch_encoder(monkeypatch, index._vectors.shape[1])

@@ -8,12 +8,12 @@ from datetime import timezone
 
 from src.internal.chat.models import ChatMessageSimple
 from src.config.constants import MessageType
-from src.internal.llm.interfaces import LLM
-from src.internal.llm.models import AssistantMessage
-from src.internal.llm.models import ChatCompletionMessage
-from src.internal.llm.models import ReasoningEffort
-from src.internal.llm.models import SystemMessage
-from src.internal.llm.models import UserMessage
+from src.internal.core.language_model.interfaces import LLM
+from src.internal.core.language_model.models import AssistantMessage
+from src.internal.core.language_model.models import ChatCompletionMessage
+from src.internal.core.language_model.models import ReasoningEffort
+from src.internal.core.language_model.models import SystemMessage
+from src.internal.core.language_model.models import UserMessage
 from src.internal.prompts.query_expansion import KEYWORD_REPHRASE_SYSTEM_PROMPT
 from src.internal.prompts.query_expansion import KEYWORD_REPHRASE_USER_PROMPT
 from src.internal.prompts.query_expansion import REPHRASE_CONTEXT_PROMPT

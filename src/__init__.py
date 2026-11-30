@@ -79,260 +79,281 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
         "SearchRoundEvaluation",
     ),
     # training.sft (imports torch at module level)
-    "SFTExample": ("src.model.post_training.sft.trainer", "SFTExample"),
+    "SFTExample": ("src.training.post_training.sft.trainer", "SFTExample"),
     "build_search_sft_example": (
-        "src.model.post_training.sft.trainer",
+        "src.training.post_training.sft.trainer",
         "build_search_sft_example",
     ),
     # training.data
     "DEFAULT_TOOL_SYSTEM_PROMPT": (
-        "src.model.post_training.data",
+        "src.training.post_training.data",
         "DEFAULT_TOOL_SYSTEM_PROMPT",
     ),
-    "PromptBatch": ("src.model.post_training.data", "PromptBatch"),
-    "PromptOnlyDataset": ("src.model.post_training.data", "PromptOnlyDataset"),
-    "PromptSample": ("src.model.post_training.data", "PromptSample"),
-    "PromptTrainingExample": ("src.model.post_training.data", "PromptTrainingExample"),
+    "PromptBatch": ("src.training.post_training.data", "PromptBatch"),
+    "PromptOnlyDataset": ("src.training.post_training.data", "PromptOnlyDataset"),
+    "PromptSample": ("src.training.post_training.data", "PromptSample"),
+    "PromptTrainingExample": (
+        "src.training.post_training.data",
+        "PromptTrainingExample",
+    ),
     "build_prompt_dataloader": (
-        "src.model.post_training.data",
+        "src.training.post_training.data",
         "build_prompt_dataloader",
     ),
     "build_prompt_ids_from_messages": (
-        "src.model.post_training.data",
+        "src.training.post_training.data",
         "build_prompt_ids_from_messages",
     ),
-    "build_prompt_messages": ("src.model.post_training.data", "build_prompt_messages"),
+    "build_prompt_messages": (
+        "src.training.post_training.data",
+        "build_prompt_messages",
+    ),
     "build_search_rag_record": (
-        "src.model.post_training.data",
+        "src.training.post_training.data",
         "build_search_rag_record",
     ),
     "build_search_qa_messages": (
-        "src.model.post_training.data",
+        "src.training.post_training.data",
         "build_search_qa_messages",
     ),
     "build_search_qa_prompt": (
-        "src.model.post_training.data",
+        "src.training.post_training.data",
         "build_search_qa_prompt",
     ),
     "build_search_qa_record": (
-        "src.model.post_training.data",
+        "src.training.post_training.data",
         "build_search_qa_record",
     ),
-    "collate_prompt_batch": ("src.model.post_training.data", "collate_prompt_batch"),
-    "format_rag_reference": ("src.model.post_training.data", "format_rag_reference"),
+    "collate_prompt_batch": ("src.training.post_training.data", "collate_prompt_batch"),
+    "format_rag_reference": ("src.training.post_training.data", "format_rag_reference"),
     "make_search_rag_map_fn": (
-        "src.model.post_training.data",
+        "src.training.post_training.data",
         "make_search_rag_map_fn",
     ),
-    "make_search_qa_map_fn": ("src.model.post_training.data", "make_search_qa_map_fn"),
+    "make_search_qa_map_fn": (
+        "src.training.post_training.data",
+        "make_search_qa_map_fn",
+    ),
     "normalize_prompt_training_example": (
-        "src.model.post_training.data",
+        "src.training.post_training.data",
         "normalize_prompt_training_example",
     ),
     "normalize_question_text": (
-        "src.model.post_training.data",
+        "src.training.post_training.data",
         "normalize_question_text",
     ),
     "prompt_batch_to_search_batch": (
-        "src.model.post_training.data",
+        "src.training.post_training.data",
         "prompt_batch_to_search_batch",
     ),
     # training.grpo.algorithms
     "GRPOAdvantageConfig": (
-        "src.model.post_training.grpo.algorithms",
+        "src.training.post_training.grpo.algorithms",
         "GRPOAdvantageConfig",
     ),
     "GRPORolloutSample": (
-        "src.model.post_training.grpo.algorithms",
+        "src.training.post_training.grpo.algorithms",
         "GRPORolloutSample",
     ),
     "PromptGroupSamplingConfig": (
-        "src.model.post_training.grpo.algorithms",
+        "src.training.post_training.grpo.algorithms",
         "PromptGroupSamplingConfig",
     ),
     "ScoredGRPORollout": (
-        "src.model.post_training.grpo.algorithms",
+        "src.training.post_training.grpo.algorithms",
         "ScoredGRPORollout",
     ),
     "build_grpo_sampling_params": (
-        "src.model.post_training.grpo.algorithms",
+        "src.training.post_training.grpo.algorithms",
         "build_grpo_sampling_params",
     ),
     "compute_grpo_outcome_advantage": (
-        "src.model.post_training.grpo.algorithms",
+        "src.training.post_training.grpo.algorithms",
         "compute_grpo_outcome_advantage",
     ),
     "compute_grpo_token_advantages": (
-        "src.model.post_training.grpo.core_algos",
+        "src.training.post_training.grpo.core_algos",
         "compute_grpo_token_advantages",
     ),
     "sample_prompt_group": (
-        "src.model.post_training.grpo.algorithms",
+        "src.training.post_training.grpo.algorithms",
         "sample_prompt_group",
     ),
     "sample_prompt_batch": (
-        "src.model.post_training.grpo.algorithms",
+        "src.training.post_training.grpo.algorithms",
         "sample_prompt_batch",
     ),
     "score_prompt_group": (
-        "src.model.post_training.grpo.algorithms",
+        "src.training.post_training.grpo.algorithms",
         "score_prompt_group",
     ),
     "score_prompt_batch": (
-        "src.model.post_training.grpo.algorithms",
+        "src.training.post_training.grpo.algorithms",
         "score_prompt_batch",
     ),
     "OnPolicyGRPOConfig": (
-        "src.model.post_training.grpo.algorithms",
+        "src.training.post_training.grpo.algorithms",
         "OnPolicyGRPOConfig",
     ),
     "OnPolicyBatchStats": (
-        "src.model.post_training.grpo.algorithms",
+        "src.training.post_training.grpo.algorithms",
         "OnPolicyBatchStats",
     ),
     "filter_zero_advantage_groups": (
-        "src.model.post_training.grpo.algorithms",
+        "src.training.post_training.grpo.algorithms",
         "filter_zero_advantage_groups",
     ),
     "assemble_on_policy_batch": (
-        "src.model.post_training.grpo.algorithms",
+        "src.training.post_training.grpo.algorithms",
         "assemble_on_policy_batch",
     ),
     "compute_on_policy_batch_stats": (
-        "src.model.post_training.grpo.algorithms",
+        "src.training.post_training.grpo.algorithms",
         "compute_on_policy_batch_stats",
     ),
     # training.reward
-    "BatchJudgeFn": ("src.model.post_training.reward", "BatchJudgeFn"),
-    "JudgeFn": ("src.model.post_training.reward", "JudgeFn"),
-    "SearchRewardConfig": ("src.model.post_training.reward", "SearchRewardConfig"),
-    "SearchRewardFunction": ("src.model.post_training.reward", "SearchRewardFunction"),
+    "BatchJudgeFn": ("src.training.post_training.reward", "BatchJudgeFn"),
+    "JudgeFn": ("src.training.post_training.reward", "JudgeFn"),
+    "SearchRewardConfig": ("src.training.post_training.reward", "SearchRewardConfig"),
+    "SearchRewardFunction": (
+        "src.training.post_training.reward",
+        "SearchRewardFunction",
+    ),
     "normalize_answer_text": (
-        "src.model.post_training.reward",
+        "src.training.post_training.reward",
         "normalize_answer_text",
     ),
     "simple_sparse_correctness_reward": (
-        "src.model.post_training.reward",
+        "src.training.post_training.reward",
         "simple_sparse_correctness_reward",
     ),
     # model.intent
-    "INTENT_LABELS": ("src.model.pre_training.intents", "INTENT_LABELS"),
-    "IntentExample": ("src.model.pre_training.intents", "IntentExample"),
-    "IntentIndex": ("src.model.pre_training.intents", "IntentIndex"),
-    "load_intent_examples": ("src.model.pre_training.intents", "load_intent_examples"),
+    "INTENT_LABELS": ("src.training.pre_training.intents", "INTENT_LABELS"),
+    "IntentExample": ("src.training.pre_training.intents", "IntentExample"),
+    "IntentIndex": ("src.training.pre_training.intents", "IntentIndex"),
+    "load_intent_examples": (
+        "src.training.pre_training.intents",
+        "load_intent_examples",
+    ),
     # model.intent.metrics
     "IntentPredictionRecord": (
-        "src.model.pre_training.intents.metrics",
+        "src.training.pre_training.intents.metrics",
         "IntentPredictionRecord",
     ),
     # training.grpo.generation (SearchToolCall excluded — already exported from agents.search)
-    "ActorRolloutStep": ("src.model.post_training.grpo.generation", "ActorRolloutStep"),
+    "ActorRolloutStep": (
+        "src.training.post_training.grpo.generation",
+        "ActorRolloutStep",
+    ),
     "ContinuationDecision": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "ContinuationDecision",
     ),
     "FinalGenBatchOutput": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "FinalGenBatchOutput",
     ),
-    "GenerationConfig": ("src.model.post_training.grpo.generation", "GenerationConfig"),
+    "GenerationConfig": (
+        "src.training.post_training.grpo.generation",
+        "GenerationConfig",
+    ),
     "GRPOPromptGroupResult": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "GRPOPromptGroupResult",
     ),
     "GRPORolloutSafetyConfig": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "GRPORolloutSafetyConfig",
     ),
     "GRPOTrainingStepResult": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "GRPOTrainingStepResult",
     ),
     "GroupedRolloutBatch": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "GroupedRolloutBatch",
     ),
     "LLMGenerationManager": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "LLMGenerationManager",
     ),
     "PPOPolicyLossConfig": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "PPOPolicyLossConfig",
     ),
     "ReActContextTransition": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "ReActContextTransition",
     ),
     "ScoredGroupedRollout": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "ScoredGroupedRollout",
     ),
-    "SearchBatch": ("src.model.post_training.grpo.generation", "SearchBatch"),
-    "SearchDecision": ("src.model.post_training.grpo.generation", "SearchDecision"),
-    "SearchStep": ("src.model.post_training.grpo.generation", "SearchStep"),
+    "SearchBatch": ("src.training.post_training.grpo.generation", "SearchBatch"),
+    "SearchDecision": ("src.training.post_training.grpo.generation", "SearchDecision"),
+    "SearchStep": ("src.training.post_training.grpo.generation", "SearchStep"),
     "SearchTrajectoryLog": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "SearchTrajectoryLog",
     ),
     "apply_rollout_safety_penalties": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "apply_rollout_safety_penalties",
     ),
     "apply_safety_penalties_to_scored_rollouts": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "apply_safety_penalties_to_scored_rollouts",
     ),
     "assign_group_relative_advantages": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "assign_group_relative_advantages",
     ),
     "async_run_grpo_training_step": (
-        "src.model.post_training.grpo.training",
+        "src.training.post_training.grpo.training",
         "async_run_grpo_training_step",
     ),
     "async_run_prompt_rollout_group": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "async_run_prompt_rollout_group",
     ),
     "compute_trajectory_policy_loss": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "compute_trajectory_policy_loss",
     ),
     "compute_reinforce_policy_loss": (
-        "src.model.post_training.grpo.core_algos",
+        "src.training.post_training.grpo.core_algos",
         "compute_reinforce_policy_loss",
     ),
     "compute_reinforce_policy_loss_core": (
-        "src.model.post_training.grpo.core_algos",
+        "src.training.post_training.grpo.core_algos",
         "compute_reinforce_policy_loss_core",
     ),
     "format_group_rollout": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "format_group_rollout",
     ),
     "format_scored_group_rollout": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "format_scored_group_rollout",
     ),
     "format_search_trajectory_log": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "format_search_trajectory_log",
     ),
     "format_trajectory_batch": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "format_trajectory_batch",
     ),
     "save_training_batch_jsonl": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "save_training_batch_jsonl",
     ),
     "score_group_rollout": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "score_group_rollout",
     ),
     "trajectory_log_prob_pack": (
-        "src.model.post_training.grpo.generation",
+        "src.training.post_training.grpo.generation",
         "trajectory_log_prob_pack",
     ),
     # servers
@@ -461,26 +482,26 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
     "UserRecord": ("src.internal.db", "UserRecord"),
     # training.grpo.training
     "LocalGRPOController": (
-        "src.model.post_training.grpo.training",
+        "src.training.post_training.grpo.training",
         "LocalGRPOController",
     ),
-    "RolloutResult": ("src.model.post_training.grpo.training", "RolloutResult"),
+    "RolloutResult": ("src.training.post_training.grpo.training", "RolloutResult"),
     # training.ppo.reward_manager
     "PPORewardManager": (
-        "src.model.post_training.ppo.reward_manager",
+        "src.training.post_training.ppo.reward_manager",
         "PPORewardManager",
     ),
     "qa_exact_match_score": (
-        "src.model.post_training.ppo.reward_manager",
+        "src.training.post_training.ppo.reward_manager",
         "qa_exact_match_score",
     ),
     "select_reward_score_fn": (
-        "src.model.post_training.ppo.reward_manager",
+        "src.training.post_training.ppo.reward_manager",
         "select_reward_score_fn",
     ),
     # training.grpo.generation tensor helpers
-    "TensorConfig": ("src.model.post_training.grpo.generation", "TensorConfig"),
-    "TensorHelper": ("src.model.post_training.grpo.generation", "TensorHelper"),
+    "TensorConfig": ("src.training.post_training.grpo.generation", "TensorConfig"),
+    "TensorHelper": ("src.training.post_training.grpo.generation", "TensorHelper"),
 }
 
 __all__ = sorted(

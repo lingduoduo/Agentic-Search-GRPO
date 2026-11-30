@@ -10,7 +10,7 @@ import json
 
 import pytest
 
-from src.model.post_training.dpo.data import PreferenceExample, load_preference_pairs
+from src.training.post_training.dpo.data import PreferenceExample, load_preference_pairs
 
 
 def _write(tmp_path, lines):

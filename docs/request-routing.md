@@ -311,7 +311,7 @@ See [Configuration](configuration.md) for setup details.
 | Shared vocabulary and scoring defaults | `src/config/intent.py` |
 | Shared decision types and deterministic rules | `src/internal/servers/web/intent/types.py`, `rules.py` |
 | Lazy similarity adapter | `src/internal/servers/web/intent/similarity.py` |
-| Offline index and evaluation | `src/model/pre_training/intents/` |
+| Offline index and evaluation | `src/training/pre_training/intents/` |
 | Request capture and inspector metadata | `src/internal/servers/web/request_capture.py` |
 | Search, tool, and RAG loops | `src/agents/` |
 | Web provider services | `src/internal/servers/web_search/` |

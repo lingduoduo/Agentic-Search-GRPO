@@ -42,7 +42,7 @@ def _load_intent_prediction(index_dir: str, question: str) -> IntentPrediction |
     # Imported from the defining submodule, not the package: the package
     # __init__ re-exports bind their own reference at import time, so patching
     # `intent.model.encode_texts` would not reach a package-level alias.
-    from src.model.pre_training.intents.model import (
+    from src.training.pre_training.intents.model import (
         DEFAULT_ENCODER,
         INDEX_FILENAME,
         IntentIndex,
@@ -61,7 +61,7 @@ def _load_intent_prediction(index_dir: str, question: str) -> IntentPrediction |
             f"--intent_index at {index_dir} was built with encoder "
             f"{index.encoder!r}, but this CLI encodes queries with "
             f"{DEFAULT_ENCODER!r}. Rebuild the index with the current "
-            "encoder (`python -m src.model.pre_training.intents.cli build`) before "
+            "encoder (`python -m src.training.pre_training.intents.cli build`) before "
             "using --intent_index."
         )
     decision = index.decide(

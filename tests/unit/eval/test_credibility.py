@@ -10,14 +10,14 @@ from __future__ import annotations
 
 import pytest
 
-from src.model.post_training.eval.cohort import (
+from src.training.post_training.eval.cohort import (
     CohortConfig,
     generate_cohort,
     null_cohort_config,
 )
-from src.model.post_training.eval.instruction_following import CONSTRAINT_NAMES
-from src.model.post_training.eval.stats import paired_permutation_p
-from src.model.post_training.eval.unseen_users import (
+from src.training.post_training.eval.instruction_following import CONSTRAINT_NAMES
+from src.training.post_training.eval.stats import paired_permutation_p
+from src.training.post_training.eval.unseen_users import (
     BEHAVIOR_COMPONENTS,
     achieved_power,
     evaluate_unseen_users,

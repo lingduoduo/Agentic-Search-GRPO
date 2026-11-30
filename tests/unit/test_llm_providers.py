@@ -10,8 +10,8 @@ from unittest.mock import MagicMock, patch
 
 from src.context.models import LLMTimeoutError, ModelUnavailableError
 from src.context.structured_output import StructuredOutputRequest
-from src.internal.llm.interfaces import LLMConfig, ToolChoiceOptions
-from src.internal.llm.providers import (
+from src.internal.core.language_model.interfaces import LLMConfig, ToolChoiceOptions
+from src.internal.core.language_model.providers import (
     OpenAICompatibleLLM,
     _parse_sse_chunk,
 )

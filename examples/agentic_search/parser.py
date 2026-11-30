@@ -129,7 +129,7 @@ def _build_parser() -> argparse.ArgumentParser:
         type=str,
         default=None,
         help="Directory holding a canonical-example intent index (index.npz), "
-        "built with `python -m src.model.pre_training.intents.cli build`. Nothing is "
+        "built with `python -m src.training.pre_training.intents.cli build`. Nothing is "
         "trained; routing compares the question against curated examples.",
     )
     parser.add_argument(

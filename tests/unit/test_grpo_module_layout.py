@@ -103,8 +103,8 @@ TRAINER_EXPORTS = [
 def test_consolidated_training_module_owns_every_trainer_symbol(export_name: str):
     pytest.importorskip("torch", exc_type=ImportError)
 
-    grpo = import_module("src.model.post_training.grpo")
-    training = import_module("src.model.post_training.grpo.training")
+    grpo = import_module("src.training.post_training.grpo")
+    training = import_module("src.training.post_training.grpo.training")
 
     assert export_name in grpo.__all__
     assert getattr(grpo, export_name) is getattr(training, export_name)
@@ -112,7 +112,7 @@ def test_consolidated_training_module_owns_every_trainer_symbol(export_name: str
 
 def test_consolidated_training_module_preserves_trainer_hierarchy():
     pytest.importorskip("torch", exc_type=ImportError)
-    from src.model.post_training.grpo.training import (
+    from src.training.post_training.grpo.training import (
         LLMGRPOTrainer,
         SearchAgentGRPOTrainer,
     )
@@ -123,9 +123,9 @@ def test_consolidated_training_module_preserves_trainer_hierarchy():
 @pytest.mark.parametrize(
     "module_name",
     [
-        "src.model.post_training.grpo.grpo_trainer",
-        "src.model.post_training.grpo.llm_grpo_trainer",
-        "src.model.post_training.grpo.search_agent_grpo_trainer",
+        "src.training.post_training.grpo.grpo_trainer",
+        "src.training.post_training.grpo.llm_grpo_trainer",
+        "src.training.post_training.grpo.search_agent_grpo_trainer",
     ],
 )
 def test_replaced_trainer_modules_are_removed(module_name: str):
@@ -134,22 +134,22 @@ def test_replaced_trainer_modules_are_removed(module_name: str):
 
 def test_consolidated_training_module_owns_orchestration():
     pytest.importorskip("torch", exc_type=ImportError)
-    from src.model.post_training.grpo.training import (
+    from src.training.post_training.grpo.training import (
         LocalGRPOController,
         TrainLoopConfig,
         train_loop,
     )
 
-    assert LocalGRPOController.__module__ == "src.model.post_training.grpo.training"
-    assert TrainLoopConfig.__module__ == "src.model.post_training.grpo.training"
-    assert train_loop.__module__ == "src.model.post_training.grpo.training"
+    assert LocalGRPOController.__module__ == "src.training.post_training.grpo.training"
+    assert TrainLoopConfig.__module__ == "src.training.post_training.grpo.training"
+    assert train_loop.__module__ == "src.training.post_training.grpo.training"
 
 
 @pytest.mark.parametrize(
     "module_name",
     [
-        "src.model.post_training.grpo.controller",
-        "src.model.post_training.grpo.train_loop",
+        "src.training.post_training.grpo.controller",
+        "src.training.post_training.grpo.train_loop",
     ],
 )
 def test_replaced_training_modules_are_removed(module_name: str):
@@ -158,14 +158,14 @@ def test_replaced_training_modules_are_removed(module_name: str):
 
 def test_generation_owns_its_tensor_helpers():
     pytest.importorskip("torch", exc_type=ImportError)
-    from src.model.post_training.grpo.generation import TensorConfig, TensorHelper
+    from src.training.post_training.grpo.generation import TensorConfig, TensorHelper
 
-    assert TensorConfig.__module__ == "src.model.post_training.grpo.generation"
-    assert TensorHelper.__module__ == "src.model.post_training.grpo.generation"
+    assert TensorConfig.__module__ == "src.training.post_training.grpo.generation"
+    assert TensorHelper.__module__ == "src.training.post_training.grpo.generation"
 
 
 def test_replaced_tensor_helper_module_is_removed():
-    assert find_spec("src.model.post_training.grpo.tensor_helper") is None
+    assert find_spec("src.training.post_training.grpo.tensor_helper") is None
 
 
 @pytest.mark.parametrize(
@@ -191,8 +191,10 @@ def test_grpo_package_lazy_exports_resolve_to_the_consolidated_modules(
 ):
     pytest.importorskip("torch", exc_type=ImportError)
 
-    grpo = import_module("src.model.post_training.grpo")
-    implementation_module = import_module(f"src.model.post_training.grpo.{module_name}")
+    grpo = import_module("src.training.post_training.grpo")
+    implementation_module = import_module(
+        f"src.training.post_training.grpo.{module_name}"
+    )
 
     assert export_name in grpo.__all__
     assert getattr(grpo, export_name) is getattr(implementation_module, export_name)
@@ -202,18 +204,18 @@ def test_grpo_package_lazy_exports_resolve_to_the_consolidated_modules(
 def test_algorithms_module_owns_every_moved_public_symbol(export_name: str):
     pytest.importorskip("torch", exc_type=ImportError)
 
-    algorithms = import_module("src.model.post_training.grpo.algorithms")
+    algorithms = import_module("src.training.post_training.grpo.algorithms")
 
     value = getattr(algorithms, export_name)
-    assert value.__module__ == "src.model.post_training.grpo.algorithms"
+    assert value.__module__ == "src.training.post_training.grpo.algorithms"
 
 
 @pytest.mark.parametrize("export_name", GRPO_PACKAGE_ALGORITHM_EXPORTS)
 def test_grpo_package_algorithm_exports_resolve_by_identity(export_name: str):
     pytest.importorskip("torch", exc_type=ImportError)
 
-    grpo = import_module("src.model.post_training.grpo")
-    algorithms = import_module("src.model.post_training.grpo.algorithms")
+    grpo = import_module("src.training.post_training.grpo")
+    algorithms = import_module("src.training.post_training.grpo.algorithms")
 
     assert export_name in grpo.__all__
     assert getattr(grpo, export_name) is getattr(algorithms, export_name)
@@ -223,18 +225,18 @@ def test_grpo_package_algorithm_exports_resolve_by_identity(export_name: str):
 def test_core_algos_owns_every_tensor_level_loss(export_name: str):
     pytest.importorskip("torch", exc_type=ImportError)
 
-    core_algos = import_module("src.model.post_training.grpo.core_algos")
+    core_algos = import_module("src.training.post_training.grpo.core_algos")
 
     value = getattr(core_algos, export_name)
-    assert value.__module__ == "src.model.post_training.grpo.core_algos"
+    assert value.__module__ == "src.training.post_training.grpo.core_algos"
 
 
 @pytest.mark.parametrize("export_name", CORE_ALGO_EXPORTS)
 def test_grpo_package_core_algo_exports_resolve_by_identity(export_name: str):
     pytest.importorskip("torch", exc_type=ImportError)
 
-    grpo = import_module("src.model.post_training.grpo")
-    core_algos = import_module("src.model.post_training.grpo.core_algos")
+    grpo = import_module("src.training.post_training.grpo")
+    core_algos = import_module("src.training.post_training.grpo.core_algos")
 
     assert export_name in grpo.__all__
     assert getattr(grpo, export_name) is getattr(core_algos, export_name)
@@ -261,7 +263,7 @@ class _Blocker:
 
 sys.meta_path.insert(0, _Blocker())
 
-from src.model.post_training.grpo.algorithms import (
+from src.training.post_training.grpo.algorithms import (
     GoldAgreementJudge,
     LLMJudge,
     SimulatedPreferenceJudge,
@@ -289,7 +291,7 @@ def test_root_algorithm_exports_resolve_by_identity(export_name: str):
     pytest.importorskip("torch", exc_type=ImportError)
 
     root = import_module("src")
-    algorithms = import_module("src.model.post_training.grpo.algorithms")
+    algorithms = import_module("src.training.post_training.grpo.algorithms")
 
     assert export_name in root.__all__
     assert getattr(root, export_name) is getattr(algorithms, export_name)
@@ -299,8 +301,8 @@ def test_root_algorithm_exports_resolve_by_identity(export_name: str):
 def test_post_training_algorithm_exports_resolve_by_identity(export_name: str):
     pytest.importorskip("torch", exc_type=ImportError)
 
-    post_training = import_module("src.model.post_training")
-    algorithms = import_module("src.model.post_training.grpo.algorithms")
+    post_training = import_module("src.training.post_training")
+    algorithms = import_module("src.training.post_training.grpo.algorithms")
 
     assert getattr(post_training, export_name) is getattr(algorithms, export_name)
 
@@ -308,8 +310,8 @@ def test_post_training_algorithm_exports_resolve_by_identity(export_name: str):
 @pytest.mark.parametrize(
     ("export_name", "module_name"),
     [
-        ("TensorConfig", "src.model.post_training.grpo.generation"),
-        ("TensorHelper", "src.model.post_training.grpo.generation"),
+        ("TensorConfig", "src.training.post_training.grpo.generation"),
+        ("TensorHelper", "src.training.post_training.grpo.generation"),
     ],
 )
 def test_root_lazy_tensor_helper_exports_resolve_to_generation_by_identity(
@@ -333,7 +335,11 @@ def test_grpo_package_has_only_the_minimal_implementation_modules():
     dropped 17 tests from the torch-free CI job. Module count lost to that.
     """
     package_dir = (
-        Path(__file__).resolve().parents[2] / "src" / "model" / "post_training" / "grpo"
+        Path(__file__).resolve().parents[2]
+        / "src"
+        / "training"
+        / "post_training"
+        / "grpo"
     )
     assert {path.name for path in package_dir.glob("*.py")} == {
         "__init__.py",
@@ -347,10 +353,10 @@ def test_grpo_package_has_only_the_minimal_implementation_modules():
 @pytest.mark.parametrize(
     "module_name",
     [
-        "src.model.post_training.grpo.rollouts",
-        "src.model.post_training.grpo.judge",
-        "src.model.post_training.grpo.trainers",
-        "src.model.post_training.grpo.plot_rollouts",
+        "src.training.post_training.grpo.rollouts",
+        "src.training.post_training.grpo.judge",
+        "src.training.post_training.grpo.trainers",
+        "src.training.post_training.grpo.plot_rollouts",
     ],
 )
 def test_second_stage_replaced_modules_are_removed(module_name: str):
@@ -359,25 +365,26 @@ def test_second_stage_replaced_modules_are_removed(module_name: str):
 
 def test_representative_symbols_have_final_owners():
     pytest.importorskip("torch", exc_type=ImportError)
-    from src.model.post_training.grpo.algorithms import (
+    from src.training.post_training.grpo.algorithms import (
         GRPOAdvantageConfig,
         LLMJudge,
         score_prompt_group,
     )
-    from src.model.post_training.grpo.core_algos import compute_grpo_policy_loss
-    from src.model.post_training.grpo.training import (
+    from src.training.post_training.grpo.core_algos import compute_grpo_policy_loss
+    from src.training.post_training.grpo.training import (
         LLMGRPOTrainer,
         LocalGRPOController,
         SearchAgentGRPOTrainer,
     )
 
     for value in (GRPOAdvantageConfig, LLMJudge, score_prompt_group):
-        assert value.__module__ == "src.model.post_training.grpo.algorithms"
+        assert value.__module__ == "src.training.post_training.grpo.algorithms"
     assert (
-        compute_grpo_policy_loss.__module__ == "src.model.post_training.grpo.core_algos"
+        compute_grpo_policy_loss.__module__
+        == "src.training.post_training.grpo.core_algos"
     )
     for value in (LLMGRPOTrainer, LocalGRPOController, SearchAgentGRPOTrainer):
-        assert value.__module__ == "src.model.post_training.grpo.training"
+        assert value.__module__ == "src.training.post_training.grpo.training"
 
 
 def test_filesystem_layout_checks_run_without_torch():
@@ -425,7 +432,7 @@ def test_reward_imports_without_torch():
     was covered by this guard. Merging it with ``core_algos.py`` — which is
     tensor math and cannot be — into ``algorithms.py`` gives that up. The
     package ``__init__`` stays lazy, so importing
-    ``src.model.post_training.grpo`` still does not pull torch; only the
+    ``src.training.post_training.grpo`` still does not pull torch; only the
     submodule does.
     """
     import subprocess
@@ -442,8 +449,8 @@ class _Blocker:
 
 sys.meta_path.insert(0, _Blocker())
 
-import src.model.post_training.reward as reward
-import src.model.post_training.grpo as grpo
+import src.training.post_training.reward as reward
+import src.training.post_training.grpo as grpo
 
 assert reward.group_relative_advantages([1.0, 0.0]) == [0.5, -0.5]
 assert reward.grouped_relative_advantages([1.0, 0.0], ["g", "g"]) == [0.5, -0.5]
@@ -469,11 +476,11 @@ def test_training_owns_the_async_step_and_generation_does_not_import_training():
     """
     pytest.importorskip("torch", exc_type=ImportError)
 
-    from src.model.post_training.grpo import generation, training
+    from src.training.post_training.grpo import generation, training
 
     assert (
         training.async_run_grpo_training_step.__module__
-        == "src.model.post_training.grpo.training"
+        == "src.training.post_training.grpo.training"
     )
     assert not hasattr(generation, "async_run_grpo_training_step")
 
@@ -487,7 +494,7 @@ def test_outcome_advantage_name_resolves_to_exactly_one_function():
 
     Before this, `from ...grpo import compute_grpo_outcome_advantage` gave a
     torch tensor function while `from src import` (and `from
-    src.model.post_training import`) gave a list[float] one, with
+    src.training.post_training import`) gave a list[float] one, with
     incompatible signatures -- so a wrong import failed at call time, not
     import time. Now the torch function has its own name
     (`compute_grpo_token_advantages`), and the `grpo` package's own lazy-export
@@ -501,10 +508,10 @@ def test_outcome_advantage_name_resolves_to_exactly_one_function():
     pytest.importorskip("torch", exc_type=ImportError)
 
     import src as root
-    import src.model.post_training as post_training
-    from src.model.post_training.grpo import algorithms
+    import src.training.post_training as post_training
+    from src.training.post_training.grpo import algorithms
 
-    from src.model.post_training.grpo import core_algos
+    from src.training.post_training.grpo import core_algos
 
     assert hasattr(core_algos, "compute_grpo_token_advantages")
     assert not hasattr(algorithms, "compute_grpo_token_advantages")
@@ -517,7 +524,7 @@ def test_outcome_advantage_name_resolves_to_exactly_one_function():
         is algorithms.compute_grpo_outcome_advantage
     )
 
-    import src.model.post_training.grpo as grpo
+    import src.training.post_training.grpo as grpo
 
     with pytest.raises(AttributeError):
         grpo.compute_grpo_outcome_advantage
@@ -525,7 +532,7 @@ def test_outcome_advantage_name_resolves_to_exactly_one_function():
     # Python's import machinery turns a module `__getattr__` AttributeError
     # into an ImportError for the `from ... import ...` form specifically.
     with pytest.raises(ImportError):
-        from src.model.post_training.grpo import compute_grpo_outcome_advantage  # noqa: F401
+        from src.training.post_training.grpo import compute_grpo_outcome_advantage  # noqa: F401
 
 
 def test_unused_batch_retriever_protocol_is_gone():
@@ -534,6 +541,6 @@ def test_unused_batch_retriever_protocol_is_gone():
     docstring named it."""
     pytest.importorskip("torch", exc_type=ImportError)
 
-    from src.model.post_training.grpo import generation
+    from src.training.post_training.grpo import generation
 
     assert not hasattr(generation, "BatchRetriever")

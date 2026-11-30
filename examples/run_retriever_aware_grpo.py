@@ -139,17 +139,17 @@ async def _run(args: argparse.Namespace) -> None:
     import torch
 
     from src.agents.search import SearchAgentLoop, SearchAgentLoopConfig
-    from src.model.post_training.eval.action_eval import (
+    from src.training.post_training.eval.action_eval import (
         aggregate_action_metrics,
         compare_action_evals,
         format_comparison_table,
     )
-    from src.model.post_training.grpo.training import (
+    from src.training.post_training.grpo.training import (
         LLMGRPOConfig,
         SearchAgentGRPOTrainer,
     )
-    from src.model.post_training.grpo.training import TrainLoopConfig, train_loop
-    from src.model.post_training.reward import (
+    from src.training.post_training.grpo.training import TrainLoopConfig, train_loop
+    from src.training.post_training.reward import (
         SearchRewardConfig,
         SearchRewardFunction,
         simple_sparse_correctness_reward,

@@ -40,7 +40,7 @@ ENTRY_POINTS: dict[str, tuple[str, str]] = {
 RESOURCE_PATHS: list[tuple[str, str]] = [
     ("src.internal.retrieval.query_optimizer", "DEFAULT_ACRONYM_PATH"),
     ("src.internal.retrieval.domain_eval", "DEFAULT_LABELS_PATH"),
-    ("src.model.pre_training.categories.cli", "V2_TEST_LABELS"),
+    ("src.training.pre_training.categories.cli", "V2_TEST_LABELS"),
 ]
 
 # Like RESOURCE_PATHS, but the file need not exist: the license public key is
@@ -55,8 +55,8 @@ LAZY_EXPORT_PACKAGES = [
     "src.internal.document_index",
     "src.internal.observability",
     "src.pkg.utils",
-    "src.model.post_training.grpo",
-    "src.model.post_training.ppo",
+    "src.training.post_training.grpo",
+    "src.training.post_training.ppo",
 ]
 # Attribute holding the names each package's ``__getattr__`` serves lazily.
 # ``document_index`` has no ``__all__``, so its names come only from this map.
@@ -65,10 +65,10 @@ LAZY_EXPORT_MAPS = {
     "src.internal.document_index": "_BUILDER_EXPORTS",
     "src.internal.observability": "_LAZY",
     "src.pkg.utils": "_LAZY_EXPORTS",
-    "src.model.post_training.grpo": "_LAZY_EXPORTS",
-    "src.model.post_training.ppo": "_LAZY_EXPORTS",
+    "src.training.post_training.grpo": "_LAZY_EXPORTS",
+    "src.training.post_training.ppo": "_LAZY_EXPORTS",
 }
-TORCH_PACKAGES = {"src.model.post_training.grpo", "src.model.post_training.ppo"}
+TORCH_PACKAGES = {"src.training.post_training.grpo", "src.training.post_training.ppo"}
 
 # Specs, plans and archives are historical records and keep the old paths; the
 # test file and the roots file name the roots on purpose.

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.model.post_training.reward import (
+from src.training.post_training.reward import (
     SearchRewardConfig,
     SearchRewardFunction,
     group_relative_advantages,
@@ -94,7 +94,9 @@ def test_grouped_rejects_mismatched_lengths():
 
 @pytest.mark.parametrize("rewards", CASES)
 def test_matches_rollouts_compute_grpo_outcome_advantage(rewards: list[float]):
-    from src.model.post_training.grpo.algorithms import compute_grpo_outcome_advantage
+    from src.training.post_training.grpo.algorithms import (
+        compute_grpo_outcome_advantage,
+    )
 
     assert group_relative_advantages(rewards) == pytest.approx(
         compute_grpo_outcome_advantage(list(rewards))
@@ -120,7 +122,7 @@ def test_matches_reward_function_batch_advantages():
 @pytest.mark.parametrize("rewards", CASES)
 def test_matches_controller_assign_group_advantages(rewards: list[float]):
     pytest.importorskip("torch", exc_type=ImportError)
-    from src.model.post_training.grpo.training import (
+    from src.training.post_training.grpo.training import (
         LocalGRPOController,
         RolloutResult,
     )

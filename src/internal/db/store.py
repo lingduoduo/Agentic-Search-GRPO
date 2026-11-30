@@ -187,7 +187,7 @@ class AgenticSearchStore:
 
     **The guarantee has one hole, and it is deliberate.** Anything that reaches
     ``store._conn`` directly bypasses the lock entirely. Today that is
-    ``src/model/post_training/data.py`` (``load_feedback_examples`` and
+    ``src/training/post_training/data.py`` (``load_feedback_examples`` and
     ``load_sft_examples``) and a handful of analytics tests. Those run offline,
     single-threaded, never on the request path, so they are safe as written --
     but code added to the serving path must go through a public method, not the

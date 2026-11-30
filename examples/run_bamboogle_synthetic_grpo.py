@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from src.model.post_training.grpo.algorithms import (
+    from src.training.post_training.grpo.algorithms import (
         ScoredGRPORollout,
         SimulatedPreferenceJudge,
     )
@@ -38,7 +38,7 @@ def build_synthetic_record(
     scored: list[ScoredGRPORollout],
 ) -> dict[str, Any]:
     """Build one synthetic-preference JSONL record for a prompt group."""
-    from src.model.post_training.eval.bamboogle import contains_match, exact_match
+    from src.training.post_training.eval.bamboogle import contains_match, exact_match
 
     rollouts = []
     for s in scored:
@@ -76,12 +76,12 @@ def _build_loop_factory(args: argparse.Namespace, tokenizer: Any):
 
 
 async def _run(args: argparse.Namespace) -> None:
-    from src.model.post_training.eval.bamboogle import load_bamboogle
-    from src.model.post_training.grpo.algorithms import (
+    from src.training.post_training.eval.bamboogle import load_bamboogle
+    from src.training.post_training.grpo.algorithms import (
         sample_prompt_group,
         score_prompt_group,
     )
-    from src.model.post_training.grpo.algorithms import (
+    from src.training.post_training.grpo.algorithms import (
         SimulatedPreferenceJudge,
         judge_gold_agreement,
     )

@@ -15,7 +15,7 @@ from src.agents.core.base import AgentLoopOutput
 
 
 def _manager(**kw):
-    from src.model.serving import LocalServerManager
+    from src.internal.core.language_model.serving import LocalServerManager
 
     mgr = LocalServerManager.__new__(LocalServerManager)
     mgr.generation_timeout_seconds = kw.get("timeout", 120.0)
@@ -47,7 +47,7 @@ def test_truncation_is_keyed_per_request():
 
 
 def test_records_are_bounded_so_unpopped_entries_cannot_grow_forever():
-    from src.model.serving import _TRUNCATION_RECORD_LIMIT
+    from src.internal.core.language_model.serving import _TRUNCATION_RECORD_LIMIT
 
     mgr = _manager()
     for i in range(_TRUNCATION_RECORD_LIMIT + 50):
@@ -261,7 +261,7 @@ async def test_send_tool_message_reports_truncation(monkeypatch):
 @pytest.mark.asyncio
 async def test_generate_records_truncation_through_the_real_call_path():
     torch = pytest.importorskip("torch")
-    from src.model.serving import LocalServerManager
+    from src.internal.core.language_model.serving import LocalServerManager
 
     class _Tokenizer:
         pad_token_id = 0
@@ -298,7 +298,7 @@ async def test_generate_records_truncation_through_the_real_call_path():
 @pytest.mark.asyncio
 async def test_generate_records_nothing_when_it_finishes_in_time():
     torch = pytest.importorskip("torch")
-    from src.model.serving import LocalServerManager
+    from src.internal.core.language_model.serving import LocalServerManager
 
     class _Tokenizer:
         pad_token_id = 0

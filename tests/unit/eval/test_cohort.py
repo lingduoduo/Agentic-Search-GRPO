@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from src.model.post_training.eval.cohort import (
+from src.training.post_training.eval.cohort import (
     CohortConfig,
     EvalRecord,
     generate_cohort,

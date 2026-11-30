@@ -13,11 +13,11 @@ from src.context.structured_output import (
     StructuredOutputCapability,
     StructuredOutputRequest,
 )
-from src.internal.llm.constants import LlmProviderNames
-from src.internal.llm.interfaces import LLMConfig
-from src.internal.llm.multi_llm import LitellmLLM
-from src.internal.llm.models import UserMessage
-from src.internal.llm.providers import OpenAICompatibleLLM
+from src.internal.core.language_model.constants import LlmProviderNames
+from src.internal.core.language_model.interfaces import LLMConfig
+from src.internal.core.language_model.multi_llm import LitellmLLM
+from src.internal.core.language_model.models import UserMessage
+from src.internal.core.language_model.providers import OpenAICompatibleLLM
 from src.internal.servers.web import request_capture as rc
 
 
@@ -318,10 +318,12 @@ def test_litellm_wrapper_forwarding_respects_capability(
     fake_litellm.exceptions = fake_exceptions
     monkeypatch.setitem(sys.modules, "litellm", fake_litellm)
     monkeypatch.setitem(sys.modules, "litellm.exceptions", fake_exceptions)
-    fake_singleton = ModuleType("src.internal.llm.litellm_singleton")
+    fake_singleton = ModuleType("src.internal.core.language_model.litellm_singleton")
     fake_singleton.litellm = fake_litellm
     monkeypatch.setitem(
-        sys.modules, "src.internal.llm.litellm_singleton", fake_singleton
+        sys.modules,
+        "src.internal.core.language_model.litellm_singleton",
+        fake_singleton,
     )
 
     llm._completion(
