@@ -8,51 +8,52 @@ This guide explains the repository layout, agent families, request routing, and 
 
 ```
 src/
-├── app/http/                    # Standalone process entry points (argparse + app construction + uvicorn): search_server_common, retrieval_{demo,hybrid,server,rerank,decision}, web_search_{serp,google,browser}, mcp_app (+ its README and mcp.json.template)
-├── agents/                      # Agent loops (SearchAgentLoop, ToolAgentLoop, AgenticRAGLoop, …)
-├── context/                     # Retrieval-grounded context & prompt builders
-├── config/                      # Typed settings, timeouts, shared intent/contextvar modules
-├── internal/entity/             # Shared enums and DB constants (*_entity.py)
-├── training/                    # Split by *when* the training happens
-│   ├── pre_training/
-│   │   ├── categories/          # Nearest-example search-source category selector for `domains: ["auto"]` (built offline, e5 embeddings, read-only at serve time)
-│   │   └── intents/             # Nearest-canonical-example intent router (built offline, read-only at serve time)
-│   └── post_training/           # Not part of the serving stack
-│       ├── data.py              # Prompt/dataset construction, shared by SFT and RL
-│       ├── reward.py            # Reward functions + the group-relative advantage primitive (torch-free)
-│       ├── log_probs.py         # Response-token log-probs, shared by DPO and GRPO
-│       ├── sft/                 # Supervised fine-tuning
-│       ├── dpo/                 # Direct Preference Optimization (frozen reference, no reward model)
-│       ├── ppo/                 # Clipped-surrogate *base algorithm layer* — no trainer, no critic, no GAE
-│       ├── grpo/                # The GRPO stack built on ppo/ (training → generation → algorithms/core_algos)
-│       ├── qlearning/           # Standalone tabular Q-learning demo (numpy, no torch)
-│       └── eval/                # Benchmarks (Bamboogle, action-policy) + the unseen-user harness
-└── internal/
-    ├── chat/                    # Chat pipeline (LLM step, citations, emitter)
-    ├── configs/                 # Environment-based configuration (AppSettings) + timeouts.toml retry/timeout policies
-    ├── entity/                  # Dataclass records (record_entity, connector_entity) + shared enums
-    ├── exception/               # Shared exception handlers and error codes
-    ├── extension/               # Infrastructure: cache/, database/, file_store/, observability/, redis/, mcp_extension.py (the shared FastMCP instance)
-    ├── handler/                 # Route modules, <topic>_handler.py: admin_surface, analytics, billing, chat, enterprise_settings, evals, feature_hooks, license, oauth, query, query_history, reporting, retrieval_{eval,feedback,optimize}, scim, search, settings, standard_answer, tenants, token_rate_limits, tool, tools, user_group, users, web_search; MCP protocol endpoints in mcp_tools/ and mcp_resources/ (route factories, auth guards, response shaping)
-    ├── core/indexing/           # Document index (FAISS / BM25)
-    ├── service/                 # Route-free logic: auth/, access/, feature_flags/, hooks/, limits/, mcp/, oauth/, scim/, secondary_llm_flows/, tenants/ and the *_service.py modules (including sse_service.py, the one SSE framer) (the SQLite `AgenticSearchStore` is store_service.py; records live in entity/record_entity.py)
-    ├── task/                    # Background jobs (hook_lifecycle_task.py)
-    ├── core/language_model/     # LLM provider integrations + the model-serving backend (serving.py)
-    ├── middleware/              # License enforcement, tier gate, tenant tracking, rate limiting, admin/loopback guards (auth_middleware.py)
-    ├── core/memory/             # Conversation-memory store, curation & working memory (token-budgeted history + summaries)
-    ├── prompts/                 # Prompt templates
-    ├── resilience/              # Circuit breakers (SerpAPI, browser search, HTTP reranker, remote LLM servers)
-    ├── core/retrievers/         # Retrieval core: service, fusion, query transforms, routers; the standalone servers' engines (tfidf, local_hybrid, sentence_transformer_reranker) and web_search/ provider engines (SerpAPI, Google, browser)
-    ├── routing/                 # Routing layer: per-query router (heuristic default, optional logical/semantic strategies)
-    ├── search/                  # SearchPipeline stages (context, retrieve, rank) + query processing
-    ├── core/tools/              # Internal tool registry; search-source categories + auto selection (`search.py`, `category_selection.py`)
-    ├── utils/                   # License, encryption, telemetry utilities
-    └── servers/
-        └── web/                 # FastAPI app assembly
+├── app/http/                    # Process entry points: build the app, mount routers, run uvicorn — web_app (+ web_static_assets), search_server_common, retrieval_{demo,hybrid,server,rerank,decision}, web_search_{serp,google,browser}, mcp_app (+ mcp_README.md and mcp.json.template)
+├── config/                      # All configuration: typed dataclasses loaded from env, timeouts.toml retry/timeout policies, shared intent/contextvar modules
+├── internal/
+│   ├── handler/                 # HTTP/MCP endpoints only, <topic>_handler.py (admin_surface, analytics, billing, chat, memory, scim, search, users, …): parse request, call a service, shape response
+│   │   ├── mcp_tools/           # MCP tool registrations
+│   │   └── mcp_resources/       # MCP resource registrations
+│   ├── service/                 # Business logic called by handlers: *_service.py modules (store_service.py is the SQLite `AgenticSearchStore`; sse_service.py is the one SSE framer) plus access/, auth/, feature_flags/, hooks/, limits/, mcp/, oauth/, scim/, secondary_llm_flows/, tenants/
+│   ├── schema/                  # Pydantic request/response models (*_schema.py)
+│   ├── entity/                  # Enums, constants, plain domain dataclasses and records (*_entity.py)
+│   ├── router/                  # Registers every handler on the web app (web_router.py) + the startup route-auth check (route_auth_check.py)
+│   ├── middleware/              # License enforcement, tier gate, tenant tracking, rate limiting, latency logging, admin/loopback guards (auth_middleware.py)
+│   ├── extension/               # External-system wiring: cache/, database/, file_store/, observability/, redis/, mcp_extension.py (the shared FastMCP instance)
+│   ├── exception/               # Exception types + error codes
+│   ├── task/                    # Background tasks and lifecycle jobs (*_task.py)
+│   └── core/                    # The AI engine, no HTTP
+│       ├── agent/               # Agent loops (SearchAgentLoop, ToolAgentLoop, AgenticRAGLoop, …): components/, core/, generation/, search/, tool/
+│       ├── rag/                 # Retrieval-grounded answer pipelines, context & prompt builders: preprocessing/, retrieval/, session/
+│       ├── retrievers/          # Retrieval core: service, fusion, query transforms, routers; the standalone servers' engines; backends/ and web_search/ provider engines (SerpAPI, Google, browser)
+│       ├── indexing/            # Document index (chunking, embedding, FAISS / BM25, index_builder) + hierarchy/
+│       ├── tools/               # Internal tool registry; search-source categories + auto selection; public_data/ keyless tools
+│       ├── memory/              # Conversation-memory store, curation & working memory (token-budgeted history + summaries)
+│       ├── language_model/      # LLM provider integrations + the model-serving backend (serving.py)
+│       ├── prompts/             # Prompt templates
+│       ├── routing/             # Per-query router (heuristic default, optional logical/semantic strategies) + intent/
+│       └── chat/                # Chat pipeline (LLM step, citations, emitter, chat state)
+├── pkg/                         # Generic helpers with no project knowledge
+│   ├── resilience/              # Circuit breakers (SerpAPI, browser search, HTTP reranker, remote LLM servers)
+│   └── utils/                   # License, encryption, telemetry, text utilities
+└── training/                    # Offline, split by *when* the training happens (not part of serving)
+    ├── pre_training/
+    │   ├── categories/          # Nearest-example search-source category selector for `domains: ["auto"]` (built offline, e5 embeddings, read-only at serve time)
+    │   └── intents/             # Nearest-canonical-example intent router (built offline, read-only at serve time)
+    └── post_training/           # Not part of the serving stack
+        ├── data.py              # Prompt/dataset construction, shared by SFT and RL
+        ├── reward.py            # Reward functions + the group-relative advantage primitive (torch-free)
+        ├── log_probs.py         # Response-token log-probs, shared by DPO and GRPO
+        ├── sft/                 # Supervised fine-tuning
+        ├── dpo/                 # Direct Preference Optimization (frozen reference, no reward model)
+        ├── ppo/                 # Clipped-surrogate *base algorithm layer* — no trainer, no critic, no GAE
+        ├── grpo/                # The GRPO stack built on ppo/ (training → generation → algorithms/core_algos)
+        ├── qlearning/           # Standalone tabular Q-learning demo (numpy, no torch)
+        └── eval/                # Benchmarks (Bamboogle, action-policy) + the unseen-user harness
 bin/                             # Shell helpers (eval, training data generation)
 deploy/prometheus/               # Prometheus alert rules + promtool tests
 docker/                          # docker-compose stack + build-context contract (the image's Dockerfile is at the root)
-tests/                           # Unit and integration test suites
+tests/                           # Unit, regression and integration test suites
 examples/                        # Runnable CLI examples
 ```
 

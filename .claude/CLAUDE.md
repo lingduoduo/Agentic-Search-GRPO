@@ -222,8 +222,10 @@ src/
 ```
 
 `core/rag/` holds the two retrieve-prompt-answer pipelines side by side (merging them is
-a follow-up). Layers depend downward: `app` -> `router`/`handler` -> `service` -> `core`;
-`core` never imports a handler or service.
+a follow-up). Layers depend downward: `core`, `entity`, `extension`, `schema`, `service`
+and `task` never import `handler`, `router` or `app`; `handler` never imports `app`; only
+`src/app/http/*` and `src/internal/router/*` compose handlers. Some `core` modules still
+import `service` (known debt, e.g. `core/chat/chat_state.py`, `core/rag/query_transform.py`).
 
 **MCP**: the server app is `src/app/http/mcp_app.py`; tools and resources register from
 `src/internal/handler/mcp_tools/` and `mcp_resources/` onto the FastMCP instance in
@@ -259,7 +261,7 @@ FastAPI app that exposes `POST /api/agent`. On each request it:
 3. Persists chat state to `AgenticSearchStore` (SQLite via `src/internal/service/store_service.py`)
 4. Returns streaming JSON with citations and source cards
 
-The backend also mounts a large set of admin/enterprise routers (auth, SCIM, billing, connectors, OAuth, etc.) all registered in `create_web_app()`.
+The backend also mounts a large set of admin/enterprise routers (auth, SCIM, billing, connectors, OAuth, etc.), all registered in `src/internal/router/web_router.py`.
 
 **3. Frontend** (separate repo: [Agentic-Search-UI](https://github.com/lingduoduo/Agentic-Search-UI))
 React 19 + Vite + TypeScript. No component library — custom components only. Proxies `/api/*` to the FastAPI server on port 7860 in dev mode.
