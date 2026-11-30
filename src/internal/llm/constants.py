@@ -51,45 +51,6 @@ WELL_KNOWN_PROVIDER_NAMES = [
 ]
 
 
-# Model family name mappings for display name generation
-# Used by Bedrock display name generator
-BEDROCK_MODEL_NAME_MAPPINGS: dict[str, str] = {
-    "claude": "Claude",
-    "llama": "Llama",
-    "mistral": "Mistral",
-    "mixtral": "Mixtral",
-    "titan": "Titan",
-    "nova": "Nova",
-    "jamba": "Jamba",
-    "command": "Command",
-    "deepseek": "DeepSeek",
-}
-
-# Used by Ollama display name generator
-OLLAMA_MODEL_NAME_MAPPINGS: dict[str, str] = {
-    "llama": "Llama",
-    "qwen": "Qwen",
-    "mistral": "Mistral",
-    "deepseek": "DeepSeek",
-    "gemma": "Gemma",
-    "phi": "Phi",
-    "codellama": "Code Llama",
-    "starcoder": "StarCoder",
-    "wizardcoder": "WizardCoder",
-    "vicuna": "Vicuna",
-    "orca": "Orca",
-    "dolphin": "Dolphin",
-    "nous": "Nous",
-    "neural": "Neural",
-    "mixtral": "Mixtral",
-    "falcon": "Falcon",
-    "yi": "Yi",
-    "command": "Command",
-    "zephyr": "Zephyr",
-    "openchat": "OpenChat",
-    "solar": "Solar",
-}
-
 # Bedrock model token limits (AWS doesn't expose this via API)
 # Note: Many Bedrock model IDs include context length suffix (e.g., ":200k")
 # which is parsed first. This mapping is for models without suffixes.
