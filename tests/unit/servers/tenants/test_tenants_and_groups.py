@@ -8,7 +8,7 @@ from src.internal.auth import generate_user_jwt_token
 from src.config import AppSettings
 from src.config import AuthSettings
 from src.internal.db import AgenticSearchStore
-from src.internal.db.models import UserRecord
+from src.internal.entity.record_entity import UserRecord
 from src.internal.servers.tenants.access import generate_data_plane_token
 from src.internal.servers.tenants.access import verify_data_plane_token
 from src.internal.servers.tenants.models import AnonymousUserPath
@@ -124,7 +124,7 @@ def test_delete_group_returns_false_when_not_found(tmp_path):
 
 
 def test_remove_user_from_group_is_idempotent(tmp_path):
-    from src.internal.db.models import GroupRecord
+    from src.internal.entity.record_entity import GroupRecord
 
     store = AgenticSearchStore(tmp_path / "db.sqlite3")
     store.upsert_user(UserRecord(id="u1"))

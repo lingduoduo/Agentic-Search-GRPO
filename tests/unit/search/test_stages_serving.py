@@ -10,7 +10,7 @@ import pytest
 
 from src.internal.core.rag import ChatMessage
 from src.internal.core.rag.search_state import SearchResult
-from src.internal.cache import serving
+from src.internal.extension.cache import serving
 from src.internal.core.rag.session.models import CandidateSet
 from src.internal.core.rag.session.stages import (
     RerankHTTPRankingStage,

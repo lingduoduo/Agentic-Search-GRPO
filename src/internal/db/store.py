@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from src.internal.db.models import (
+from src.internal.entity.record_entity import (
     ChatMessageRecord,
     ChatSessionRecord,
     DatasetDocumentRecord,

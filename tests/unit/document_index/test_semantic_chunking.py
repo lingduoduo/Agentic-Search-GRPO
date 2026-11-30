@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.internal.connectors.models import Document
+from src.internal.entity.connector_entity import Document
 from src.internal.core.indexing import chunking
 from src.internal.core.indexing.embedding import deterministic_embedding_fn
 from src.internal.core.indexing.models import (

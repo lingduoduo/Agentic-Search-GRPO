@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 
 from src.internal.auth import generate_user_jwt_token
 from src.internal.db import AgenticSearchStore, UserRecord
-from src.internal.servers.redis import redis_pool
+from src.internal.extension.redis import redis_pool
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 from tests.unit.servers.web._ws_fakes import FakeRedis
 

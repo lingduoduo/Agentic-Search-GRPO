@@ -37,7 +37,7 @@ from src.internal.servers.enterprise_settings.store import store_settings
 from src.internal.servers.enterprise_settings.store import upload_logo
 from src.pkg.utils.tier import get_tier
 from src.pkg.utils.tier import tier_at_least
-from src.internal.servers._auth import make_require_admin
+from src.internal.middleware.auth_middleware import make_require_admin
 
 logger = logging.getLogger(__name__)
 

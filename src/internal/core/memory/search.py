@@ -8,7 +8,7 @@ import re
 from collections import Counter
 from typing import Any, Callable
 
-from src.internal.db.models import UserMemoryRecord
+from src.internal.entity.record_entity import UserMemoryRecord
 from src.internal.core.retrievers.fusion import rrf_rank
 
 logger = logging.getLogger(__name__)

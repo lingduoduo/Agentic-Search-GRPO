@@ -3,8 +3,8 @@ import copy
 
 import pytest
 
-from src.internal.cache import serving
-from src.internal.cache.ttl_cache import TTLCache
+from src.internal.extension.cache import serving
+from src.internal.extension.cache.ttl_cache import TTLCache
 from src.internal.core.tools.search import SearchPage, make_web_cascade_search
 
 

@@ -7,10 +7,10 @@ import asyncio
 import copy
 
 import pytest
-from src.internal.observability.prometheus import REGISTRY
+from src.internal.extension.observability.prometheus import REGISTRY
 
-from src.internal.cache import serving
-from src.internal.cache.ttl_cache import TTLCache
+from src.internal.extension.cache import serving
+from src.internal.extension.cache.ttl_cache import TTLCache
 from src.internal.core.tools.search import (
     SERPAPI_CIRCUIT_OPEN_ERROR,
     SearchPage,

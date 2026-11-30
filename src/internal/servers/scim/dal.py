@@ -125,7 +125,7 @@ class ScimDAL:
         )
 
     def add_user(self, user: ScimUser) -> None:
-        from src.internal.db.models import UserRecord
+        from src.internal.entity.record_entity import UserRecord
 
         self._store.upsert_user(
             UserRecord(id=user.id, email=user.email, name=user.personal_name)
@@ -139,7 +139,7 @@ class ScimDAL:
         is_active: bool | None = None,
         personal_name: str | None = None,
     ) -> None:
-        from src.internal.db.models import UserRecord
+        from src.internal.entity.record_entity import UserRecord
 
         self._store.upsert_user(
             UserRecord(
@@ -261,12 +261,12 @@ class ScimDAL:
         return self._store.get_scim_group_mapping(group_id)
 
     def add_group(self, group: ScimGroup) -> None:
-        from src.internal.db.models import GroupRecord
+        from src.internal.entity.record_entity import GroupRecord
 
         self._store.upsert_group(GroupRecord(id=group.id, name=group.name))
 
     def create_group(self, name: str) -> ScimGroup:
-        from src.internal.db.models import GroupRecord
+        from src.internal.entity.record_entity import GroupRecord
         import uuid
 
         group_id = str(uuid.uuid4())
@@ -274,7 +274,7 @@ class ScimDAL:
         return ScimGroup(id=group_id, name=name)
 
     def update_group(self, group: ScimGroup, name: str | None = None) -> None:
-        from src.internal.db.models import GroupRecord
+        from src.internal.entity.record_entity import GroupRecord
 
         rec = self._store.get_group(group.id)
         current_members = rec.user_ids if rec else []
@@ -286,7 +286,7 @@ class ScimDAL:
         self._store.delete_group(group.id)
 
     def set_group_members(self, group_id: str, user_ids: list[str]) -> None:
-        from src.internal.db.models import GroupRecord
+        from src.internal.entity.record_entity import GroupRecord
 
         rec = self._store.get_group(group_id)
         name = rec.name if rec else group_id

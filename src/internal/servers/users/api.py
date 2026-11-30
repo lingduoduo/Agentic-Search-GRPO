@@ -38,8 +38,8 @@ from src.internal.auth import (
 )
 from src.config import AppSettings
 from src.internal.db import AgenticSearchStore
-from src.internal.db.models import UserRecord
-from src.internal.servers._auth import is_admin_user
+from src.internal.entity.record_entity import UserRecord
+from src.internal.middleware.auth_middleware import is_admin_user
 
 _COOKIE_NAME = "fastapiusersauth"
 _TOKEN_TTL = 86400 * 7  # 7 days

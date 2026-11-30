@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.internal.observability.prometheus import (
+from src.internal.extension.observability.prometheus import (
     REGISTRY,
     UNMATCHED_ROUTE,
     observe_request,
@@ -12,7 +12,7 @@ from src.internal.observability.prometheus import (
     observe_stale_serve,
     render_latest,
 )
-from src.internal.observability.stage_metrics import RequestStageMetrics
+from src.internal.extension.observability.stage_metrics import RequestStageMetrics
 
 
 def _value(name: str, labels: dict[str, str]) -> float:
@@ -138,7 +138,7 @@ def test_observe_stale_serve_rejects_an_unknown_source():
 
 
 def _breaker_sample(name: str, breaker: str) -> float | None:
-    from src.internal.observability.prometheus import REGISTRY
+    from src.internal.extension.observability.prometheus import REGISTRY
 
     return REGISTRY.get_sample_value(name, {"breaker": breaker})
 
@@ -178,7 +178,7 @@ def test_a_closed_breaker_exports_zero():
 
 
 def test_remote_llm_breakers_collapse_to_their_family_without_urls():
-    from src.internal.observability.prometheus import REGISTRY
+    from src.internal.extension.observability.prometheus import REGISTRY
     from src.pkg.resilience.circuit_breaker import get_breaker
 
     _open("remote_llm:http://gpu-a:8080")

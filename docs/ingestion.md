@@ -14,7 +14,7 @@ see [Retrieval](retrieval.md).
 
 ## Connectors
 
-`src/internal/connectors/models.py` defines the shared document models
+`src/internal/entity/connector_entity.py` defines the shared document models
 (`Document`, `SlimDocument`, etc.) used by connector integrations; the
 connector *implementations* that produced them — and the connector/document
 management endpoints and their ingestion tables — have since been removed.

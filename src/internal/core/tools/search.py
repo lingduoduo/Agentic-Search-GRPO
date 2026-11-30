@@ -21,8 +21,8 @@ from src.internal.core.rag.retrieval.client import (
     SearchClientConfig,
     aiohttp,
 )
-from src.internal.cache.serving import serving_cache
-from src.internal.observability.prometheus import observe_stale_serve
+from src.internal.extension.cache.serving import serving_cache
+from src.internal.extension.observability.prometheus import observe_stale_serve
 from src.config.timeouts import get_timeout_policies
 from src.internal.core.retrievers.fusion import rrf_rank
 from src.pkg.resilience.circuit_breaker import (

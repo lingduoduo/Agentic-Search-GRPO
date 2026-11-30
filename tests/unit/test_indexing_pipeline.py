@@ -7,7 +7,7 @@ import json
 import numpy as np
 import pytest
 
-from src.internal.connectors import Document
+from src.internal.entity.connector_entity import Document
 from src.internal.core.indexing.index_builder import (
     ChunkingConfig,
     EmbeddingConfig,

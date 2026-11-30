@@ -1,4 +1,4 @@
-from src.internal.connectors.models import Document
+from src.internal.entity.connector_entity import Document
 from src.internal.core.indexing import chunking
 from src.internal.core.indexing.models import ChunkingConfig
 

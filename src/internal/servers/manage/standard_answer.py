@@ -18,7 +18,7 @@ from src.internal.servers.manage.models import StandardAnswer
 from src.internal.servers.manage.models import StandardAnswerCategory
 from src.internal.servers.manage.models import StandardAnswerCategoryCreationRequest
 from src.internal.servers.manage.models import StandardAnswerCreationRequest
-from src.internal.servers._auth import make_require_admin
+from src.internal.middleware.auth_middleware import make_require_admin
 
 
 def create_manage_router(

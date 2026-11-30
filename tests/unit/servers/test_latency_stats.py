@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
 
-from src.internal.servers.middleware.latency_logging import (
+from src.internal.middleware.latency_logging import (
     RouteLatencyStats,
     add_latency_logging_middleware,
 )
@@ -219,7 +219,7 @@ def test_debug_endpoint_reports_the_recorded_routes(monkeypatch):
 def test_debug_endpoint_is_empty_before_any_request(monkeypatch):
     from src.internal.servers.web import debug_router as debug_module
 
-    from src.internal.observability.stage_metrics import StageLatencyStats
+    from src.internal.extension.observability.stage_metrics import StageLatencyStats
 
     monkeypatch.setattr(debug_module, "ROUTE_LATENCY", RouteLatencyStats())
     monkeypatch.setattr(debug_module, "STAGE_LATENCY", StageLatencyStats())
@@ -238,7 +238,7 @@ def test_debug_endpoint_is_empty_before_any_request(monkeypatch):
 
 
 def _prom_requests(method: str, route: str, status: str) -> float:
-    from src.internal.observability.prometheus import REGISTRY
+    from src.internal.extension.observability.prometheus import REGISTRY
 
     return (
         REGISTRY.get_sample_value(

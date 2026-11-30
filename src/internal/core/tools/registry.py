@@ -46,7 +46,7 @@ from typing import (
 )
 from uuid import UUID
 
-from src.internal.observability.prometheus import observe_tool_attempt
+from src.internal.extension.observability.prometheus import observe_tool_attempt
 
 from src.internal.core.tools.api import (
     ApiToolNotFoundError,

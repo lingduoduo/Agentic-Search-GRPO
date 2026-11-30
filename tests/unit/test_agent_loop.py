@@ -2935,7 +2935,7 @@ def test_handle_no_action_below_limit_reprompts_continue():
 
 
 def _agent_metric_snapshot(agent, outcome):
-    from src.internal.observability.prometheus import REGISTRY
+    from src.internal.extension.observability.prometheus import REGISTRY
 
     return tuple(
         REGISTRY.get_sample_value(name, {"agent": agent, "outcome": outcome}) or 0

@@ -214,7 +214,7 @@ def test_ready_503_when_store_ping_hangs_past_the_probe_timeout(tmp_path, monkey
 
 
 def _ready_metric(name, labels=None):
-    from src.internal.observability.prometheus import REGISTRY
+    from src.internal.extension.observability.prometheus import REGISTRY
 
     return REGISTRY.get_sample_value(name, labels or {})
 
@@ -245,7 +245,7 @@ def test_a_failed_check_is_recorded_per_check(tmp_path, monkeypatch):
 
 
 def test_observe_readiness_rejects_an_unknown_check():
-    from src.internal.observability.prometheus import observe_readiness
+    from src.internal.extension.observability.prometheus import observe_readiness
 
     with pytest.raises(ValueError):
         observe_readiness(True, {"dns": True})

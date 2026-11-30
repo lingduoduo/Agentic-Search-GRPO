@@ -43,7 +43,7 @@ from src.pkg.utils.license import get_license_status
 from src.pkg.utils.license import verify_license_signature
 from src.pkg.utils.license_expiry import get_expiry_warning_stage
 from src.pkg.utils.license_expiry import get_grace_period_end
-from src.internal.servers._auth import make_require_admin
+from src.internal.middleware.auth_middleware import make_require_admin
 
 logger = logging.getLogger(__name__)
 

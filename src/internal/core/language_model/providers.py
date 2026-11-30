@@ -23,7 +23,7 @@ from src.internal.core.rag.models import (
     LLMTimeoutError,
     ModelUnavailableError,
 )
-from src.internal.observability.stage_metrics import note_generation
+from src.internal.extension.observability.stage_metrics import note_generation
 from src.internal.core.rag.structured_output import (
     SchemaUnsupportedError,
     StructuredCompletionMetadata,

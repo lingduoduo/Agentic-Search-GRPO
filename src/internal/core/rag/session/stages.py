@@ -12,7 +12,7 @@ import httpx
 from src.internal.core.rag import ChatMessage, ContextDocument
 from src.internal.core.rag.retrieval.client import SearchClient
 from src.internal.core.rag.search_state import SearchResult
-from src.internal.cache.serving import serving_cache
+from src.internal.extension.cache.serving import serving_cache
 from src.config.timeouts import get_timeout_policies
 from src.pkg.resilience.circuit_breaker import get_breaker, is_failure_status
 from src.internal.core.retrievers.acl import acl_allows

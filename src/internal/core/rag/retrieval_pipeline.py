@@ -7,7 +7,7 @@ import time
 from collections.abc import Callable
 
 from src.config.timeouts import get_timeout_policies
-from src.internal.observability.stage_metrics import mark_answer_generation
+from src.internal.extension.observability.stage_metrics import mark_answer_generation
 
 from src.internal.core.rag.models import AnswerGenerationRequest
 from src.internal.core.rag.models import AnswerGenerationResult
@@ -441,7 +441,7 @@ async def answer_with_retrieval(
 ) -> AnswerGenerationResult:
     from src.internal.core.rag.safety import evidence_from_context
     from src.internal.core.rag.tool_evidence import collect_tool_evidence
-    from src.internal.observability.tracer import get_tracer
+    from src.internal.extension.observability.tracer import get_tracer
 
     tracer = get_tracer()
     tool_statuses: list[tuple[str, str]] = []

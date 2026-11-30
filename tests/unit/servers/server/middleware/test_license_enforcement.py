@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.internal.servers.middleware.license_enforcement import _load_payload
+from src.internal.middleware.license_enforcement import _load_payload
 
 
 class TestIsPathAllowedForTier:
@@ -53,7 +53,7 @@ class TestLicenseEnforcementMiddlewareIntegration:
         from src.internal.auth import generate_user_jwt_token
         from src.config import AppSettings, AuthSettings
         from src.internal.db import AgenticSearchStore
-        from src.internal.db.models import UserRecord
+        from src.internal.entity.record_entity import UserRecord
         from src.internal.servers.web.app import (
             SearchExperienceSettings,
             create_web_app,

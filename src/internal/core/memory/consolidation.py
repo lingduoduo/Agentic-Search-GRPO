@@ -16,7 +16,7 @@ import os
 from collections import Counter
 from typing import Any
 
-from src.internal.db.models import UserMemoryRecord
+from src.internal.entity.record_entity import UserMemoryRecord
 from src.internal.core.memory.capture import is_near_duplicate
 from src.internal.core.memory.categories import (
     CATEGORIES,

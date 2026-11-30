@@ -8,12 +8,12 @@ from src.internal.auth import generate_user_jwt_token
 from src.config import AppSettings
 from src.config import AuthSettings
 from src.internal.db import AgenticSearchStore
-from src.internal.db.models import HookRecord
-from src.internal.db.models import UserRecord
-from src.internal.servers.middleware.tenant_tracking import (
+from src.internal.entity.record_entity import HookRecord
+from src.internal.entity.record_entity import UserRecord
+from src.internal.middleware.tenant_tracking import (
     add_api_server_tenant_id_middleware,
 )
-from src.internal.servers.middleware.tier_gate import add_tier_gate_middleware
+from src.internal.middleware.tier_gate import add_tier_gate_middleware
 from src.internal.servers.web.app import SearchExperienceSettings
 from src.internal.servers.web.app import create_web_app
 

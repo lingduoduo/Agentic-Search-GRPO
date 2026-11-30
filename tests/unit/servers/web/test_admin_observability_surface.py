@@ -8,8 +8,8 @@ from src.config import AuthSettings
 from src.internal.db import AgenticSearchStore
 from src.internal.db import GroupRecord
 from src.internal.db import UserRecord
-from src.internal.db.models import HookRecord
-from src.internal.observability import build_admin_surface_summary
+from src.internal.entity.record_entity import HookRecord
+from src.internal.extension.observability import build_admin_surface_summary
 from src.internal.servers.web.app import SearchExperienceSettings
 from src.internal.servers.web.app import create_web_app
 

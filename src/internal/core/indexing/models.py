@@ -21,8 +21,8 @@ from typing import Any, Protocol
 
 import numpy as np
 
-from src.internal.connectors.models import ConnectorFailure
-from src.internal.connectors.models import Document
+from src.internal.entity.connector_entity import ConnectorFailure
+from src.internal.entity.connector_entity import Document
 
 MAX_METADATA_PERCENTAGE = 0.25
 CHUNK_MIN_CONTENT = 16

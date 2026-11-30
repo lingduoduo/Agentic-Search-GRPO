@@ -53,7 +53,7 @@ RESOURCE_PARENT_DIRS: list[tuple[str, str]] = [
 LAZY_EXPORT_PACKAGES = [
     "src",
     "src.internal.core.indexing",
-    "src.internal.observability",
+    "src.internal.extension.observability",
     "src.pkg.utils",
     "src.training.post_training.grpo",
     "src.training.post_training.ppo",
@@ -63,7 +63,7 @@ LAZY_EXPORT_PACKAGES = [
 LAZY_EXPORT_MAPS = {
     "src": "_LAZY_EXPORTS",
     "src.internal.core.indexing": "_BUILDER_EXPORTS",
-    "src.internal.observability": "_LAZY",
+    "src.internal.extension.observability": "_LAZY",
     "src.pkg.utils": "_LAZY_EXPORTS",
     "src.training.post_training.grpo": "_LAZY_EXPORTS",
     "src.training.post_training.ppo": "_LAZY_EXPORTS",

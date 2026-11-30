@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from pathlib import Path
 
-from src.internal.connectors.models import Document
+from src.internal.entity.connector_entity import Document
 from src.internal.core.indexing._common import (
     IndexingHeartbeatInterface,
     _raise_if_indexing_stopped,

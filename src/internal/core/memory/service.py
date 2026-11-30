@@ -8,7 +8,7 @@ import logging
 import os
 from typing import Any, Callable
 
-from src.internal.db.models import (
+from src.internal.entity.record_entity import (
     ChatMessageRecord,
     UserMemoryRecord,
     UserProfileEntryRecord,

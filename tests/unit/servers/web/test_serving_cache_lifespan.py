@@ -7,7 +7,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from src.internal.cache import serving
+from src.internal.extension.cache import serving
 from src.config.app_configs import load_app_settings
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 

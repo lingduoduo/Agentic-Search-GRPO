@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.internal.cache.interface import (
+from src.internal.extension.cache.interface import (
     TTL_KEY_NOT_FOUND,
     TTL_NO_EXPIRY,
     InMemoryCache,

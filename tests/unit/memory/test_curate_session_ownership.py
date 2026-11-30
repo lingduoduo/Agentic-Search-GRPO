@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import asyncio
 
-from src.internal.db.models import UserRecord
+from src.internal.entity.record_entity import UserRecord
 from src.internal.db.store import AgenticSearchStore
 from src.internal.core.memory import service
 

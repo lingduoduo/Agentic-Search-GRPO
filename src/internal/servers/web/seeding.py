@@ -20,7 +20,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from src.internal.db import AgenticSearchStore
-from src.internal.db.models import UserRecord
+from src.internal.entity.record_entity import UserRecord
 
 logger = logging.getLogger(__name__)
 

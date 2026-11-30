@@ -18,7 +18,7 @@ from src.config import AppSettings
 from src.internal.db import AgenticSearchStore
 from src.internal.servers.token_rate_limits.models import TokenRateLimitArgs
 from src.internal.servers.token_rate_limits.models import TokenRateLimitDisplay
-from src.internal.servers._auth import make_require_admin
+from src.internal.middleware.auth_middleware import make_require_admin
 
 
 def create_token_rate_limits_router(

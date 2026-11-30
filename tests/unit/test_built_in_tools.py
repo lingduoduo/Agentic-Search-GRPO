@@ -32,7 +32,7 @@ def test_tool_safety_is_tool_effect():
 
 
 def test_admin_surface_counts_citeable_tools_from_the_registry(monkeypatch):
-    import src.internal.observability.admin_surface as surface
+    import src.internal.extension.observability.admin_surface as surface
     from src.internal.core.tools import (
         FunctionTool,
         ResultKind,

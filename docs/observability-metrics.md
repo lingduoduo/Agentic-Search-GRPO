@@ -13,7 +13,7 @@ and tool timeout percentage.
   ([configuration](configuration.md)). The route is unauthenticated, so
   restrict it at the network layer.
 - Metrics are **process-local** and live on a dedicated registry
-  (`src/internal/observability/prometheus.py`). There is no multiprocess mode;
+  (`src/internal/extension/observability/prometheus.py`). There is no multiprocess mode;
   the image runs one uvicorn worker. Run one serving worker per process and let
   Prometheus aggregate across replicas with `sum(...)`.
 - Counters and histograms are cumulative from process start. Always query them

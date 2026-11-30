@@ -257,7 +257,7 @@ async def test_async_function_tool():
 
 
 def _attempt_snapshot():
-    from src.internal.observability.prometheus import REGISTRY
+    from src.internal.extension.observability.prometheus import REGISTRY
 
     return tuple(
         REGISTRY.get_sample_value(

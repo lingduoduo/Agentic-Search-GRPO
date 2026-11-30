@@ -16,14 +16,14 @@ from fastapi import Request
 
 from src.internal.core.rag.models import ModelUnavailableError
 from src.internal.auth import AuthenticatedUser
-from src.internal.cache.interface import get_cache_backend
+from src.internal.extension.cache.interface import get_cache_backend
 from src.internal.core.memory.working import (
     MAX_HISTORY_MESSAGES,
     forget_session,
     load_working_memory,
     schedule_compression,
 )
-from src.internal.servers._auth import caller_may_use_session
+from src.internal.middleware.auth_middleware import caller_may_use_session
 from src.internal.servers.sse import sse_frame
 from src.internal.servers.sse import sse_response
 from src.internal.db import AgenticSearchStore

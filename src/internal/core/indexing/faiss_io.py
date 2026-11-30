@@ -51,7 +51,7 @@ def load_corpus(corpus_path: str) -> _Corpus:
 
 def load_corpus_from_connector(connector: Any) -> _Corpus:
     """Build a _Corpus from any LoadConnector, skipping HierarchyNodes."""
-    from src.internal.connectors.models import Document
+    from src.internal.entity.connector_entity import Document
 
     rows: list[dict] = []
     for batch in connector.load_from_state():
@@ -65,7 +65,7 @@ def load_corpus_from_connector(connector: Any) -> _Corpus:
 
 def dump_connector_to_jsonl(connector: Any, path: "Path | str") -> None:
     """Write connector documents to a JSONL file suitable for BM25/pyserini indexing."""
-    from src.internal.connectors.models import Document
+    from src.internal.entity.connector_entity import Document
 
     dest = Path(path)
     with dest.open("w", encoding="utf-8") as fh:

@@ -56,10 +56,10 @@ from src.internal.core.agent.core.state import (
 from src.internal.core.agent.core.state import UserRequest as UserRequest
 from src.internal.core.agent.tool import ToolAgentLoop as ToolAgentLoop
 from src.internal.core.agent.tool import ToolAgentLoopConfig as ToolAgentLoopConfig
-from src.internal.connectors import ConnectorFailure as ConnectorFailure
-from src.internal.connectors import Document as Document
-from src.internal.connectors import HierarchyNode as HierarchyNode
-from src.internal.connectors import SlimDocument as SlimDocument
+from src.internal.entity.connector_entity import ConnectorFailure as ConnectorFailure
+from src.internal.entity.connector_entity import Document as Document
+from src.internal.entity.connector_entity import HierarchyNode as HierarchyNode
+from src.internal.entity.connector_entity import SlimDocument as SlimDocument
 from src.internal.core.rag.retrieval.client import SearchClient as SearchClient
 from src.internal.core.rag.retrieval.client import (
     SearchClientConfig as SearchClientConfig,

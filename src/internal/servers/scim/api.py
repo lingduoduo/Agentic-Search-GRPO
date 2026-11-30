@@ -28,7 +28,7 @@ from src.internal.servers.scim.auth import ScimAuthError
 from src.internal.servers.scim.auth import generate_scim_token
 from src.internal.auth import AuthenticatedUser
 from src.config import AppSettings
-from src.internal.servers._auth import make_require_admin
+from src.internal.middleware.auth_middleware import make_require_admin
 from src.internal.servers.scim.auth import make_verify_scim_token
 from src.internal.servers.scim.dal import ScimDAL
 from src.internal.servers.scim.filtering import parse_scim_filter

@@ -7,8 +7,8 @@ from pydantic import BaseModel
 
 from src.internal.servers.query_history.models import MessageType
 from src.internal.core.indexing.models import SearchDoc
-from src.internal.file_store.models import ChatFileType
-from src.internal.file_store.models import InMemoryChatFile
+from src.internal.extension.file_store.models import ChatFileType
+from src.internal.extension.file_store.models import InMemoryChatFile
 from src.internal.servers.query_and_chat.streaming_models import MessageResponseIDInfo
 from src.internal.servers.query_and_chat.streaming_models import (
     MultiModelMessageResponseIDInfo,
@@ -118,7 +118,7 @@ class ChatLoadedFile(InMemoryChatFile):
         only on first access. ``content_text`` and ``token_count`` are passed
         eagerly because they're cheap (DB lookup + cached plaintext store hit).
         """
-        from src.internal.file_store.models import install_lazy_content_loader
+        from src.internal.extension.file_store.models import install_lazy_content_loader
 
         inst = cls(
             file_id=file_id,

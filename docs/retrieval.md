@@ -290,7 +290,7 @@ metadata equality test.
 ### Serving cache
 
 The web app keeps one process-local TTL cache
-(`src/internal/cache/serving.py`) in front of the three request-path calls
+(`src/internal/extension/cache/serving.py`) in front of the three request-path calls
 that dominate latency. No Redis is involved; it is configured by the web
 app's lifespan from `AGENTIC_SEARCH_SEARCH_CACHE_TTL` (default `300` s, `0`
 disables) and cleared on shutdown, so a CLI or test process that never starts

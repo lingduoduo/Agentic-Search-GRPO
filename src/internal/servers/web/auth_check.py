@@ -116,9 +116,12 @@ EE_PUBLIC_ENDPOINT_SPECS = PUBLIC_ENDPOINT_SPECS + [
 # Module plus qualified name prevents a random `_require_admin` from being
 # mistaken for the real guard. Keep this small and review additions as auth code.
 _AUTH_DEPENDENCIES = {
-    ("src.internal.servers._auth", "make_require_admin.<locals>._require_admin"),
+    (
+        "src.internal.middleware.auth_middleware",
+        "make_require_admin.<locals>._require_admin",
+    ),
     # Same-host callers only: the in-process retrieval routes are internal.
-    ("src.internal.servers._auth", "require_loopback_client"),
+    ("src.internal.middleware.auth_middleware", "require_loopback_client"),
     ("src.internal.servers.scim.api", "create_scim_router.<locals>._auth"),
     (
         "src.internal.servers.user_group.api",
@@ -128,7 +131,7 @@ _AUTH_DEPENDENCIES = {
 _INLINE_GUARDS = _AUTH_DEPENDENCIES | {
     ("src.internal.servers.users.api", "_require_auth"),
     ("src.internal.servers.users.api", "_require_admin_role"),
-    ("src.internal.servers._auth", "caller_may_use_session"),
+    ("src.internal.middleware.auth_middleware", "caller_may_use_session"),
     (
         "src.internal.servers.query_and_chat.chat_backend",
         "create_chat_router.<locals>._session_or_404",

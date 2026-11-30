@@ -257,11 +257,11 @@ def _capture_tool_agent(monkeypatch):
 
 
 def test_send_tool_flag_off_hands_runner_last_forty(monkeypatch):
-    from src.internal.cache.interface import InMemoryCache
+    from src.internal.extension.cache.interface import InMemoryCache
     from src.internal.core.memory.working import SessionMemoryState, save_state
 
     cache = InMemoryCache()
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", cache)
+    monkeypatch.setattr("src.internal.extension.cache.interface._default_cache", cache)
     app = _make_app_with_memory()
     session_id, records = _seed_long(app.state._store)
     save_state(
@@ -281,7 +281,7 @@ def test_send_tool_flag_off_hands_runner_last_forty(monkeypatch):
 
 
 def test_send_tool_flag_on_prepends_stored_summary(monkeypatch):
-    from src.internal.cache.interface import InMemoryCache
+    from src.internal.extension.cache.interface import InMemoryCache
     from src.internal.core.memory.working import (
         SUMMARY_PREFIX,
         SessionMemoryState,
@@ -289,7 +289,7 @@ def test_send_tool_flag_on_prepends_stored_summary(monkeypatch):
     )
 
     cache = InMemoryCache()
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", cache)
+    monkeypatch.setattr("src.internal.extension.cache.interface._default_cache", cache)
     monkeypatch.setattr(
         "src.internal.servers.query_and_chat.tool_backend.schedule_compression",
         lambda wm, **kw: None,
@@ -313,10 +313,12 @@ def test_send_tool_flag_on_prepends_stored_summary(monkeypatch):
 
 
 def test_send_tool_schedules_compression(monkeypatch):
-    from src.internal.cache.interface import InMemoryCache
+    from src.internal.extension.cache.interface import InMemoryCache
     from src.internal.servers.query_and_chat import tool_backend
 
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", InMemoryCache())
+    monkeypatch.setattr(
+        "src.internal.extension.cache.interface._default_cache", InMemoryCache()
+    )
     sentinel = object()
     app = _make_app_with_memory(
         llm=sentinel, memory_compression=True, memory_auto_curate=True
@@ -347,10 +349,12 @@ def test_send_tool_schedules_compression(monkeypatch):
 
 
 def test_send_tool_schedules_compression_with_signed_in_user(monkeypatch):
-    from src.internal.cache.interface import InMemoryCache
+    from src.internal.extension.cache.interface import InMemoryCache
     from src.internal.servers.query_and_chat import tool_backend
 
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", InMemoryCache())
+    monkeypatch.setattr(
+        "src.internal.extension.cache.interface._default_cache", InMemoryCache()
+    )
     sentinel = object()
     app = _make_app_with_memory(
         llm=sentinel, memory_compression=True, memory_auto_curate=True
@@ -426,10 +430,12 @@ def test_send_tool_passes_the_token_budget(monkeypatch):
 def test_send_tool_compresses_only_when_direct_compression_is_on(
     monkeypatch, compression
 ):
-    from src.internal.cache.interface import InMemoryCache
+    from src.internal.extension.cache.interface import InMemoryCache
     from src.internal.servers.query_and_chat import tool_backend
 
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", InMemoryCache())
+    monkeypatch.setattr(
+        "src.internal.extension.cache.interface._default_cache", InMemoryCache()
+    )
     app = _make_app_with_memory(
         llm=_SummaryLLM(), memory_compression=compression, memory_history_tokens=2500
     )

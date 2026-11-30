@@ -33,10 +33,10 @@ from pydantic import SecretStr
 from src.internal.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.internal.db import AgenticSearchStore
-from src.internal.db.models import HookRecord
+from src.internal.entity.record_entity import HookRecord
 from src.internal.hooks.executor import HookFailStrategy
 from src.internal.hooks.executor import HookPoint
-from src.internal.servers._auth import make_require_admin
+from src.internal.middleware.auth_middleware import make_require_admin
 
 logger = logging.getLogger(__name__)
 

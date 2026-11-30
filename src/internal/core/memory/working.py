@@ -22,8 +22,8 @@ from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass, replace
 
 from src.internal.core.rag.models import ChatMessage
-from src.internal.cache.interface import CacheBackend, get_cache_backend
-from src.internal.db.models import ChatMessageRecord
+from src.internal.extension.cache.interface import CacheBackend, get_cache_backend
+from src.internal.entity.record_entity import ChatMessageRecord
 from src.internal.core.memory.service import curate_span
 
 logger = logging.getLogger(__name__)

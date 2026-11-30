@@ -8,11 +8,11 @@ import asyncio
 
 import aiohttp
 import pytest
-from src.internal.observability.prometheus import REGISTRY
+from src.internal.extension.observability.prometheus import REGISTRY
 
 from src.internal.core.rag.retrieval.client import SearchClient, SearchClientConfig
-from src.internal.cache import serving
-from src.internal.cache.ttl_cache import TTLCache
+from src.internal.extension.cache import serving
+from src.internal.extension.cache.ttl_cache import TTLCache
 
 
 class _FakeResponse:

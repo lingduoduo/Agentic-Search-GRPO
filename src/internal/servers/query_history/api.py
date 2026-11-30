@@ -25,7 +25,7 @@ from src.internal.servers.query_history.models import ChatSessionMinimal
 from src.internal.servers.query_history.models import ChatSessionSnapshot
 from src.internal.servers.query_history.models import PaginatedReturn
 from src.internal.servers.query_history.models import QuestionAnswerPairSnapshot
-from src.internal.servers._auth import make_require_admin
+from src.internal.middleware.auth_middleware import make_require_admin
 
 logger = logging.getLogger(__name__)
 

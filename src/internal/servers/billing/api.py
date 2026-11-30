@@ -44,7 +44,7 @@ from src.internal.servers.billing.service import (
 from src.internal.servers.billing.service import end_trial as _end_trial
 from src.internal.servers.billing.service import get_billing_information as _get_billing
 from src.internal.servers.billing.service import update_seat_count as _update_seats
-from src.internal.servers._auth import make_require_admin
+from src.internal.middleware.auth_middleware import make_require_admin
 
 logger = logging.getLogger(__name__)
 

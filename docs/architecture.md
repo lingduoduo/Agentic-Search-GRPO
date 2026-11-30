@@ -29,20 +29,20 @@ src/
 └── internal/
     ├── access/                  # Access control & ACL helpers
     ├── auth/                    # Authentication & authorization
-    ├── cache/                   # Cache backends (chat session state) + the process-local serving TTL cache
     ├── chat/                    # Chat pipeline (LLM step, citations, emitter)
     ├── configs/                 # Environment-based configuration (AppSettings) + timeouts.toml retry/timeout policies
-    ├── connectors/              # Connector data models (connector classes removed)
-    ├── db/                      # SQLite store (AgenticSearchStore)
+    ├── entity/                  # Dataclass records (record_entity, connector_entity) + shared enums
+    ├── exception/               # Shared exception handlers and error codes
+    ├── extension/               # Infrastructure: cache/, database/, file_store/, observability/, redis/
+    ├── db/                      # SQLite store (AgenticSearchStore); records live in entity/record_entity.py
     ├── core/indexing/           # Document index (FAISS / BM25)
     ├── feature_flags/           # Feature-flag providers (env, PostHog, composite)
     ├── feedback/                # Retrieval feedback capture
-    ├── file_store/              # In-memory chat file handling
     ├── hooks/                   # Outbound webhook execution
     ├── core/language_model/     # LLM provider integrations + the model-serving backend (serving.py)
     ├── mcp_server/              # MCP server (tools, resources, auth)
+    ├── middleware/              # License enforcement, tier gate, tenant tracking, rate limiting, admin/loopback guards (auth_middleware.py)
     ├── core/memory/             # Conversation-memory store, curation & working memory (token-budgeted history + summaries)
-    ├── observability/           # Admin surface summary & health score, tracer, stage + agent metrics, Prometheus export
     ├── prompts/                 # Prompt templates
     ├── resilience/              # Circuit breakers (SerpAPI, browser search, HTTP reranker, remote LLM servers)
     ├── core/retrievers/         # Retrieval core: service, fusion, query transforms, routers
@@ -52,23 +52,19 @@ src/
     ├── utils/                   # License, encryption, telemetry utilities
     └── servers/
         ├── app.py               # Shared helpers for the standalone search servers
-        ├── _auth.py             # Shared admin-only dependency factory
         ├── sse.py               # The one SSE framer: anti-buffering headers + idle keepalive
         ├── admin_surface/       # Admin summary endpoint
         ├── analytics/           # Usage analytics API
         ├── billing/             # Stripe billing proxy
-        ├── error_handling/      # Shared exception handlers
         ├── enterprise_settings/ # Enterprise configuration endpoints
         ├── evals/               # Evaluation endpoints
         ├── features/            # Feature-flag endpoints
         ├── license/             # License validation & seat management
         ├── limits/              # Usage limit enforcement
         ├── manage/              # Administrative management endpoints
-        ├── middleware/          # License enforcement, tier gate, tenant tracking
         ├── oauth/               # OAuth 2.0 connector authorization
         ├── query_and_chat/      # Search and chat endpoints
         ├── query_history/       # Query history & export
-        ├── redis/               # Redis connection helpers
         ├── reporting/           # Usage report ZIP generation
         ├── retrieval/           # Dense/sparse/rerank server entry points
         ├── scim/                # SCIM 2.0 user & group provisioning

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.internal.db.models import UserRecord
+from src.internal.entity.record_entity import UserRecord
 from src.internal.db.store import AgenticSearchStore
 from src.internal.hooks.lifecycle import LifecycleHooks, TurnContext
 from src.internal.core.memory.capture import (

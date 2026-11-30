@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.internal.cache.ttl_cache import TTLCache
+from src.internal.extension.cache.ttl_cache import TTLCache
 
 
 class _Clock:

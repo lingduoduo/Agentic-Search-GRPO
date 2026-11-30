@@ -16,9 +16,12 @@ from pydantic import BaseModel, Field, field_validator
 from src.internal.core.retrievers.query_transform_factory import (
     build_query_transform_pipeline_from_env,
 )
-from src.internal.observability.metric_taxonomy import flatten_metrics, group_metrics
-from src.internal.observability.stage_metrics import STAGE_LATENCY
-from src.internal.servers.middleware.latency_logging import ROUTE_LATENCY
+from src.internal.extension.observability.metric_taxonomy import (
+    flatten_metrics,
+    group_metrics,
+)
+from src.internal.extension.observability.stage_metrics import STAGE_LATENCY
+from src.internal.middleware.latency_logging import ROUTE_LATENCY
 
 _MODES = {"sparse", "dense", "hybrid", "graph"}
 

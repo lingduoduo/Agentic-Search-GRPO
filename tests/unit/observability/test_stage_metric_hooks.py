@@ -11,10 +11,10 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from src.internal.core.rag.retrieval.client import SearchClient, SearchClientConfig
-from src.internal.cache import serving
+from src.internal.extension.cache import serving
 from src.internal.core.language_model.interfaces import LLMConfig
 from src.internal.core.language_model.providers import OpenAICompatibleLLM
-from src.internal.observability import stage_metrics as sm
+from src.internal.extension.observability import stage_metrics as sm
 
 
 class _FakeResponse:

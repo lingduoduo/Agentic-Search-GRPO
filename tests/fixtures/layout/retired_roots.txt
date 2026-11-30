@@ -21,3 +21,13 @@ src.internal.retrieval
 src.internal.document_index
 src.internal.tools
 src.internal.memory
+src.internal.db.engine
+src.internal.db.models
+src.internal.connectors
+src.internal.cache
+src.internal.observability
+src.internal.file_store
+src.internal.servers.redis
+src.internal.servers.error_handling
+src.internal.servers.middleware
+src.internal.servers._auth

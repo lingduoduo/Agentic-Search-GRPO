@@ -58,7 +58,7 @@ from src.internal.core.agent.core.state import (
     TaskStatus,
     ToolExecutionResult,
 )
-from src.internal.observability.agent_metrics import (
+from src.internal.extension.observability.agent_metrics import (
     record_decision_round,
     track_agent_run,
 )

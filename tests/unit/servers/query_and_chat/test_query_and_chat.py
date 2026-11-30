@@ -11,7 +11,7 @@ from src.internal.auth import generate_user_jwt_token
 from src.config import AppSettings
 from src.config import AuthSettings
 from src.internal.db import AgenticSearchStore
-from src.internal.db.models import UserRecord
+from src.internal.entity.record_entity import UserRecord
 from src.internal.core.rag.search_state import SearchResult
 from src.internal.servers.query_and_chat.models import SearchDocWithContent
 from src.internal.servers.query_and_chat.models import SendSearchQueryRequest

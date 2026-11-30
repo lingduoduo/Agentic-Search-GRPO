@@ -205,7 +205,7 @@ def test_agent_endpoint_persists_pipeline_stage_summary(monkeypatch, tmp_path):
 def test_agent_endpoint_persists_stage_metrics_apart_from_pipeline_stages(
     monkeypatch, tmp_path
 ):
-    from src.internal.observability import stage_metrics as sm
+    from src.internal.extension.observability import stage_metrics as sm
 
     async def fake_run_auto_routed(query, **kwargs):
         # Stand in for the choke points: one retrieval, one generation.
@@ -222,7 +222,7 @@ def test_agent_endpoint_persists_stage_metrics_apart_from_pipeline_stages(
     )
     stats = sm.StageLatencyStats()
     monkeypatch.setattr("src.internal.servers.web.app.STAGE_LATENCY", stats)
-    from src.internal.observability.prometheus import REGISTRY as PROM
+    from src.internal.extension.observability.prometheus import REGISTRY as PROM
 
     def _stage_count(stage):
         return (
@@ -1732,7 +1732,7 @@ def _seed_long_session(store, n=45):
 
 
 def test_run_agent_prepends_stored_summary_when_flag_on(monkeypatch, tmp_path):
-    from src.internal.cache.interface import InMemoryCache
+    from src.internal.extension.cache.interface import InMemoryCache
     from src.internal.core.memory.working import (
         SUMMARY_PREFIX,
         SessionMemoryState,
@@ -1740,7 +1740,7 @@ def test_run_agent_prepends_stored_summary_when_flag_on(monkeypatch, tmp_path):
     )
 
     cache = InMemoryCache()
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", cache)
+    monkeypatch.setattr("src.internal.extension.cache.interface._default_cache", cache)
     # Never let a developer's OPENAI_API_KEY turn this into a live call.
     monkeypatch.setattr(
         "src.internal.servers.web.app.schedule_compression", lambda wm, **kw: None
@@ -1781,11 +1781,11 @@ def test_run_agent_prepends_stored_summary_when_flag_on(monkeypatch, tmp_path):
 
 
 def test_run_agent_flag_off_ignores_stored_summary(monkeypatch, tmp_path):
-    from src.internal.cache.interface import InMemoryCache
+    from src.internal.extension.cache.interface import InMemoryCache
     from src.internal.core.memory.working import SessionMemoryState, save_state
 
     cache = InMemoryCache()
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", cache)
+    monkeypatch.setattr("src.internal.extension.cache.interface._default_cache", cache)
     captured: list = []
 
     async def fake_answer(question, *, llm=None, chat_history=None, **kw):
@@ -1821,10 +1821,10 @@ def test_run_agent_flag_off_ignores_stored_summary(monkeypatch, tmp_path):
 
 
 def test_run_agent_schedules_compression_after_reply(monkeypatch, tmp_path):
-    from src.internal.cache.interface import InMemoryCache
+    from src.internal.extension.cache.interface import InMemoryCache
 
     cache = InMemoryCache()
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", cache)
+    monkeypatch.setattr("src.internal.extension.cache.interface._default_cache", cache)
     scheduled: list = []
 
     def fake_schedule(wm, **kw):
@@ -1951,12 +1951,12 @@ async def _await(task):
 def test_run_agent_default_settings_compress_past_the_token_budget(
     monkeypatch, tmp_path
 ):
-    from src.internal.cache.interface import InMemoryCache
+    from src.internal.extension.cache.interface import InMemoryCache
     from src.internal.core.memory.working import load_state
     import src.internal.servers.web.app as app_module
 
     cache = InMemoryCache()
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", cache)
+    monkeypatch.setattr("src.internal.extension.cache.interface._default_cache", cache)
     captured: list = []
 
     async def fake_answer(question, *, llm=None, chat_history=None, **kw):

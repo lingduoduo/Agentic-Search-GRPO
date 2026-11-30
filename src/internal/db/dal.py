@@ -23,7 +23,7 @@ from contextlib import contextmanager
 
 from sqlalchemy.orm import Session
 
-from src.internal.db.engine.sql_engine import get_session_with_tenant
+from src.internal.extension.database.database_extension import get_session_with_tenant
 
 
 class DAL:

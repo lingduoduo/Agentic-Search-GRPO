@@ -41,12 +41,12 @@ from pydantic import BaseModel, Field
 
 from src.config import AppSettings
 from src.internal.db import AgenticSearchStore
-from src.internal.db.models import (
+from src.internal.entity.record_entity import (
     DatasetDocumentRecord,
     DatasetRecord,
     DatasetUploadRecord,
 )
-from src.internal.servers._auth import make_require_admin
+from src.internal.middleware.auth_middleware import make_require_admin
 from src.internal.servers.retrieval import corpus_registry
 from src.internal.servers.tools.api import Paginator
 from src.internal.servers.web.dataset_files import (

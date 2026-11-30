@@ -4,8 +4,8 @@ from enum import Enum
 
 from pydantic import BaseModel
 
-from src.internal.db.models import ChatMessageRecord
-from src.internal.db.models import ChatSessionRecord
+from src.internal.entity.record_entity import ChatMessageRecord
+from src.internal.entity.record_entity import ChatSessionRecord
 
 
 class MessageType(str, Enum):

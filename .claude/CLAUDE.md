@@ -241,7 +241,7 @@ React 19 + Vite + TypeScript. No component library — custom components only. P
 Low-level chunking, embedding, FAISS index building, sparse BM25, and hybrid retrieval. Used by the retrieval servers and the offline index-build CLI.
 
 **Indexing** (`src/internal/core/indexing/index_builder`)
-Index construction is an offline step: the `index_builder` CLI reads a corpus and writes the searchable sparse/dense indexes. (The former async worker fleet and `servers/indexing` pipeline were Onyx heritage and have been removed.) `src/internal/connectors/models.py` holds the shared `Document`/`ConnectorFailure` data models.
+Index construction is an offline step: the `index_builder` CLI reads a corpus and writes the searchable sparse/dense indexes. (The former async worker fleet and `servers/indexing` pipeline were Onyx heritage and have been removed.) `src/internal/entity/connector_entity.py` holds the shared `Document`/`ConnectorFailure` data models.
 
 **Configuration** (`src/config/`)
 Typed dataclasses loaded from environment variables. Key env vars:

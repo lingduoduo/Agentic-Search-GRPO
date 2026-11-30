@@ -47,7 +47,7 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from src.internal.cache.interface import InMemoryCache
+from src.internal.extension.cache.interface import InMemoryCache
 from src.internal.db.store import AgenticSearchStore
 from src.internal.core.memory.working import compress_session, load_working_memory
 

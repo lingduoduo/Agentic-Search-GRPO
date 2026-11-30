@@ -28,10 +28,10 @@ from importlib import import_module
 from urllib.parse import urlparse, urlunparse
 
 from src.internal.core.rag.search_state import SearchResult
-from src.internal.cache.serving import serving_cache
+from src.internal.extension.cache.serving import serving_cache
 from src.config.timeouts import get_timeout_policies
-from src.internal.observability.prometheus import observe_stale_serve
-from src.internal.observability.stage_metrics import note_retrieval
+from src.internal.extension.observability.prometheus import observe_stale_serve
+from src.internal.extension.observability.stage_metrics import note_retrieval
 
 logger = logging.getLogger(__name__)
 

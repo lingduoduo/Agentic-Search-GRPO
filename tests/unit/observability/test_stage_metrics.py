@@ -8,7 +8,7 @@ import threading
 
 import pytest
 
-from src.internal.observability import stage_metrics as sm
+from src.internal.extension.observability import stage_metrics as sm
 
 _EMPTY_LLM = {"calls": 0, "ms": 0.0, "prompt_tokens": 0, "completion_tokens": 0}
 

@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel
 
-from src.internal.cache.interface import CacheBackend
+from src.internal.extension.cache.interface import CacheBackend
 from src.internal.core.chat.citation_processor import CitationMapping
 from src.internal.core.chat.models import ChatLoadedFile
 from src.internal.core.chat.models import ChatMessageSimple
@@ -14,12 +14,12 @@ from src.internal.core.chat.models import FileToolMetadata
 from src.internal.core.chat.models import SearchParams
 from src.internal.core.indexing.models import SearchDoc
 from src.internal.db.memory import UserMemoryContext
-from src.internal.db.models import ChatMessage
-from src.internal.db.models import ChatSession
-from src.internal.db.models import Persona
+from src.internal.entity.record_entity import ChatMessage
+from src.internal.entity.record_entity import ChatSession
+from src.internal.entity.record_entity import Persona
 from src.internal.core.language_model.interfaces import LLM
 from src.internal.core.language_model.interfaces import LLMUserIdentity
-from src.internal.db.models import SlackContext
+from src.internal.entity.record_entity import SlackContext
 from src.internal.servers.query_and_chat.models import SendMessageRequest
 from src.internal.core.chat.tool_models import ChatFile
 from src.internal.core.chat.tool_models import ToolCallInfo

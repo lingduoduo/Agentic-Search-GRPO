@@ -21,7 +21,7 @@ from fastapi.responses import JSONResponse
 from src.internal.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.internal.servers.oauth import OAUTH_PROVIDERS, get_oauth_provider
-from src.internal.servers._auth import make_require_admin
+from src.internal.middleware.auth_middleware import make_require_admin
 
 logger = logging.getLogger(__name__)
 

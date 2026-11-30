@@ -20,7 +20,7 @@ from collections.abc import Callable
 from fastapi import WebSocket
 from fastapi import WebSocketDisconnect
 
-from src.internal.servers.redis.redis_pool import retrieve_ws_token_data
+from src.internal.extension.redis.redis_pool import retrieve_ws_token_data
 
 logger = logging.getLogger(__name__)
 

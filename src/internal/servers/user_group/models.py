@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel
 
-from src.internal.db.models import GroupRecord
+from src.internal.entity.record_entity import GroupRecord
 
 
 class UserGroupView(BaseModel):

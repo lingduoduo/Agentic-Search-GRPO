@@ -16,7 +16,7 @@ from src.config import AppSettings, load_app_settings
 
 from src.internal.core.retrievers.backends.base import RetrievalResult
 from src.internal.core.retrievers.service import RetrievalService
-from src.internal.servers._auth import make_require_admin
+from src.internal.middleware.auth_middleware import make_require_admin
 
 logger = logging.getLogger(__name__)
 

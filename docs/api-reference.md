@@ -187,7 +187,7 @@ curl -s http://localhost:7860/api/sessions/{session_id}
 **A session can only be read or continued by the caller who owns it.** Reading
 `/api/sessions/{id}`, continuing an existing session through `/api/agent`, and the
 `/chat/*` session endpoints all gate on `caller_may_use_session`
-(`src/internal/servers/_auth.py`).
+(`src/internal/middleware/auth_middleware.py`).
 
 **A caller who does not own the session gets `404`, not `403`** — deliberately. A
 `403` would confirm the id exists, which is the one bit an id-guessing caller does

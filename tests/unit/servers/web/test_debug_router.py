@@ -330,7 +330,7 @@ def test_eval_results_groups_retrieval_apart_from_generation(tmp_path, monkeypat
 
 def test_latency_endpoint_reports_stages_beside_routes(monkeypatch):
     import src.internal.servers.web.debug_router as mod
-    from src.internal.observability import stage_metrics as sm
+    from src.internal.extension.observability import stage_metrics as sm
 
     stats = sm.StageLatencyStats()
     monkeypatch.setattr(mod, "STAGE_LATENCY", stats)

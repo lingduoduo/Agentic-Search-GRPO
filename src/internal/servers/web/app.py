@@ -27,7 +27,7 @@ from dotenv import load_dotenv
 from pydantic import BaseModel, Field, ValidationError
 
 from src.internal.auth import AuthenticatedUser
-from src.internal.servers._auth import (
+from src.internal.middleware.auth_middleware import (
     caller_may_use_session,
     make_require_admin,
     require_loopback_client,
@@ -96,16 +96,16 @@ from src.internal.servers.evals.api import create_evals_router
 from src.internal.servers.features.hooks.api import create_hooks_router
 from src.internal.servers.license.api import create_license_router
 from src.internal.servers.manage.standard_answer import create_manage_router
-from src.internal.servers.middleware.latency_logging import (
+from src.internal.middleware.latency_logging import (
     add_latency_logging_middleware,
 )
-from src.internal.servers.middleware.license_enforcement import (
+from src.internal.middleware.license_enforcement import (
     add_license_enforcement_middleware,
 )
-from src.internal.servers.middleware.tenant_tracking import (
+from src.internal.middleware.tenant_tracking import (
     add_api_server_tenant_id_middleware,
 )
-from src.internal.servers.middleware.tier_gate import add_tier_gate_middleware
+from src.internal.middleware.tier_gate import add_tier_gate_middleware
 from src.internal.servers.oauth.api import create_oauth_router
 from src.internal.servers.query_and_chat.chat_backend import create_chat_router
 from src.internal.servers.query_and_chat.query_backend import (
@@ -119,9 +119,9 @@ from src.internal.servers.scim.api import register_scim_exception_handlers
 from src.internal.servers.web.seeding import seed_db
 from src.internal.core.tools.knowledge_base import seed_tools, tool_knowledge_base
 from src.internal.core.tools.registry import tool_registry
-from src.internal.servers.redis.redis_pool import WS_TOKEN_TTL_SECONDS
-from src.internal.servers.redis.redis_pool import WsTokenRateLimitExceeded
-from src.internal.servers.redis.redis_pool import store_ws_token
+from src.internal.extension.redis.redis_pool import WS_TOKEN_TTL_SECONDS
+from src.internal.extension.redis.redis_pool import WsTokenRateLimitExceeded
+from src.internal.extension.redis.redis_pool import store_ws_token
 from src.internal.servers.web.run_driver import AgentRunDriver
 from src.internal.servers.web.ws_channel import WS_CLOSE_UNAUTHENTICATED
 from src.internal.servers.web.ws_channel import RunHandle
@@ -168,19 +168,22 @@ from src.internal.servers.web.tool_agent_runner import (
     ToolCallView,
     _run_tool_agent,
 )
-from src.internal.cache.interface import get_cache_backend
-from src.internal.cache.serving import configure_serving_cache, reset_serving_cache
+from src.internal.extension.cache.interface import get_cache_backend
+from src.internal.extension.cache.serving import (
+    configure_serving_cache,
+    reset_serving_cache,
+)
 from src.internal.core.memory.working import (
     DEFAULT_HISTORY_TOKENS,
     MAX_HISTORY_MESSAGES,
     load_working_memory,
     schedule_compression,
 )
-from src.internal.observability import stage_metrics as _stage_metrics
-from src.internal.observability.stage_metrics import STAGE_LATENCY
-from src.internal.observability.prometheus import observe_readiness
-from src.internal.observability.prometheus import observe_stages
-from src.internal.observability.prometheus import render_latest
+from src.internal.extension.observability import stage_metrics as _stage_metrics
+from src.internal.extension.observability.stage_metrics import STAGE_LATENCY
+from src.internal.extension.observability.prometheus import observe_readiness
+from src.internal.extension.observability.prometheus import observe_stages
+from src.internal.extension.observability.prometheus import render_latest
 from src.internal.servers.web.readiness import _check_retrieval, check_readiness
 
 logger = logging.getLogger(__name__)

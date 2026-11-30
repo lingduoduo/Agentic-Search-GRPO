@@ -9,7 +9,7 @@ import types
 
 import pytest
 
-from src.internal.cache.interface import InMemoryCache
+from src.internal.extension.cache.interface import InMemoryCache
 from src.internal.db import AgenticSearchStore
 from src.internal.core.memory import working
 from src.internal.core.memory.working import (

@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from src.config import load_app_settings
 from src.internal.db.store import AgenticSearchStore
-from src.internal.observability import stage_metrics as sm
+from src.internal.extension.observability import stage_metrics as sm
 from src.internal.servers.web.metrics_router import create_metrics_router
 
 

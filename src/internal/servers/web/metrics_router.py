@@ -15,10 +15,10 @@ from fastapi import APIRouter, Depends
 from src.internal.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.internal.db import AgenticSearchStore
-from src.internal.observability.stage_metrics import STAGE_LATENCY
+from src.internal.extension.observability.stage_metrics import STAGE_LATENCY
 from src.pkg.resilience.circuit_breaker import breaker_snapshots
-from src.internal.servers._auth import make_require_admin
-from src.internal.servers.middleware.latency_logging import ROUTE_LATENCY
+from src.internal.middleware.auth_middleware import make_require_admin
+from src.internal.middleware.latency_logging import ROUTE_LATENCY
 
 
 def create_metrics_router(db: AgenticSearchStore, settings: AppSettings) -> APIRouter:

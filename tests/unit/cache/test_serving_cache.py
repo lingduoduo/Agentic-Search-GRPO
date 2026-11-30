@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.internal.cache import serving
+from src.internal.extension.cache import serving
 
 
 @pytest.fixture(autouse=True)

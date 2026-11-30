@@ -24,7 +24,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src.internal.db.models import UserRecord
+from src.internal.entity.record_entity import UserRecord
 from src.internal.db.store import AgenticSearchStore
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 
@@ -109,7 +109,7 @@ def test_the_guard_is_shared_between_both_session_surfaces(client_and_store):
     check ended up in only one. It now lives in `servers/_auth.py`, and both
     import it from there.
     """
-    from src.internal.servers._auth import caller_may_use_session
+    from src.internal.middleware.auth_middleware import caller_may_use_session
     from src.internal.servers.query_and_chat import chat_backend
     from src.internal.servers.web import app as web_app
 

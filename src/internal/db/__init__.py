@@ -1,6 +1,6 @@
 """Local metadata persistence for Agentic Search."""
 
-from src.internal.db.models import (
+from src.internal.entity.record_entity import (
     ChatMessageRecord,
     ChatSessionRecord,
     GroupRecord,

@@ -8,9 +8,9 @@ from fastapi import Depends
 from src.internal.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.internal.db import AgenticSearchStore
-from src.internal.observability import AdminSurfaceSummary
-from src.internal.observability import build_admin_surface_summary
-from src.internal.servers._auth import make_require_admin
+from src.internal.extension.observability import AdminSurfaceSummary
+from src.internal.extension.observability import build_admin_surface_summary
+from src.internal.middleware.auth_middleware import make_require_admin
 
 
 def create_admin_surface_router(

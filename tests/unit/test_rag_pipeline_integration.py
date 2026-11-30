@@ -168,7 +168,7 @@ async def test_pipeline_trace_contains_only_safe_summary_metadata(monkeypatch):
         lambda *a, **k: _async(_context()),
     )
     monkeypatch.setattr(
-        "src.internal.observability.tracer.get_tracer", lambda: Tracer()
+        "src.internal.extension.observability.tracer.get_tracer", lambda: Tracer()
     )
 
     await answer_with_retrieval(

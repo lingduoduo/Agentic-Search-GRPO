@@ -14,7 +14,7 @@ from typing import Any
 
 import numpy as np
 
-from src.internal.connectors.models import ConnectorFailure, Document
+from src.internal.entity.connector_entity import ConnectorFailure, Document
 from src.internal.core.indexing._common import (
     IndexingHeartbeatInterface,
     _raise_if_indexing_stopped,

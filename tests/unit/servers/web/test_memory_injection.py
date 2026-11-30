@@ -22,7 +22,7 @@ from src.internal.core.rag.models import (
     SearchFilters,
 )
 from src.internal.auth import generate_user_jwt_token
-from src.internal.db.models import UserRecord
+from src.internal.entity.record_entity import UserRecord
 from src.internal.db.store import AgenticSearchStore
 from src.internal.servers.web import app as web_app
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
