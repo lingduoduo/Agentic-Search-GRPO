@@ -13,7 +13,7 @@ callable by the tool agent, invocable from the Dev Console.
 
 Two hazards this deliberately guards against:
 
-* **Export loop.** ``mcp_server.tools.dynamic`` mirrors the registry back out to
+* **Export loop.** ``handler.mcp_tools.dynamic`` mirrors the registry back out to
   MCP. Entries registered here carry ``source="mcp"`` so that mirror skips them
   instead of re-exporting a server's own tools to itself.
 * **Recursion.** A server may expose a tool that runs an agent

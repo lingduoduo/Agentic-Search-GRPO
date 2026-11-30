@@ -196,8 +196,8 @@ The system has three layers that run as separate processes:
 **1. Retrieval servers**
 Multiple interchangeable backends behind the same `/retrieve` API.
 
-Retrieval (entry points `src/app/http/retrieval_*.py`; their routers are
-`src/internal/handler/retrieval_{eval,optimize,feedback}_handler.py`):
+Retrieval (entry points `src/app/http/retrieval_*.py`; `retrieval_server.py` mounts the
+routers in `src/internal/handler/retrieval_{eval,optimize}_handler.py`):
 - `retrieval_demo.py` — TF-IDF over a local corpus.jsonl, no Java required
 - `retrieval_hybrid.py` — RRF-fused dense (e5) + sparse TF-IDF; Java-free, FAISS-free
 - `retrieval_server.py` — full `RetrievalService` (BM25 / dense via FAISS / hybrid, env-configured via `RETRIEVAL_BACKEND`) with per-mode + admin endpoints

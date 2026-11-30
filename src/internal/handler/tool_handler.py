@@ -1,6 +1,6 @@
 """Tool-agent API router — the tool engine's own conversational surface.
 
-Parallels search_backend/chat_backend. Endpoints:
+Parallels search_handler/chat_handler. Endpoints:
   POST /tool/send-tool-message  — run ToolAgentLoop, stream progress + tool calls
   GET  /tool/tool-history       — past sessions for the caller (session proxy)
 """

@@ -7,7 +7,7 @@ conversations -- facts planted at known positions, then one probe per fact --
 through the repo's own ``load_working_memory`` and ``compress_session``, and
 scores each answer exactly.
 
-Replay follows production's order (``chat_backend.send_chat_message``): load
+Replay follows production's order (``chat_handler.send_chat_message``): load
 working memory, add the user turn, compress the pending span, answer. So a
 summary is always built from earlier turns, and a message that fell out of the
 window since the last compression is in neither the tail nor the summary for
