@@ -1,0 +1,3 @@
+# Dotted module roots that no longer exist after the layout move, one per line.
+# test_no_retired_paths fails if any tracked file still names one. Blank lines
+# and lines starting with '#' are ignored.
