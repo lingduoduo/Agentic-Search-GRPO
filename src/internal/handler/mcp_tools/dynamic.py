@@ -1,6 +1,6 @@
 """Bridge: expose all tools from the global ToolRegistry as FastMCP tools.
 
-Import-time effect: imports this module (from mcp_app.py) registers every tool that
+Import-time effect: importing this module (the mcp_tools package does) registers every tool that
 is already in ``tool_registry`` as an MCP tool.
 
 Runtime effect: call ``sync_tool_to_mcp(name)`` after registering a new tool
@@ -15,9 +15,7 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-# Deferred imports to avoid circular dependency:
-# mcp_app.py creates mcp_server first, then imports this module.
-from src.app.http.mcp_app import mcp_server  # noqa: E402
+from src.internal.extension.mcp_extension import mcp_server  # noqa: E402
 from src.internal.core.tools.registry import tool_registry  # noqa: E402
 
 

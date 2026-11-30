@@ -19,7 +19,7 @@ from typing import Any, Callable
 from urllib.parse import urlsplit
 
 from src.internal.service.mcp import document_parser_runtime
-from src.app.http.mcp_app import mcp_server
+from src.internal.extension.mcp_extension import mcp_server
 
 # Request/response bounds. The encoded cap is the largest padded base64 string
 # that can represent MAX_INPUT_BYTES and is checked before decoding allocates.

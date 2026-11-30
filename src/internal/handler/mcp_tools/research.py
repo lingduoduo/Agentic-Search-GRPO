@@ -18,7 +18,7 @@ from typing import Any
 from src.internal.core.language_model.interfaces import LLMConfig
 from src.internal.core.language_model.providers import OpenAICompatibleLLM
 from src.internal.service.secondary_llm_flows.query_expansion import expand_keywords
-from src.app.http.mcp_app import mcp_server
+from src.internal.extension.mcp_extension import mcp_server
 from src.internal.service.mcp.retrieval_client import AuthenticatedRetrievalError
 from src.internal.service.mcp.retrieval_client import authenticated_retrieve
 

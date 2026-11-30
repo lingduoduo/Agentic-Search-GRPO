@@ -32,7 +32,7 @@ src/
     ├── configs/                 # Environment-based configuration (AppSettings) + timeouts.toml retry/timeout policies
     ├── entity/                  # Dataclass records (record_entity, connector_entity) + shared enums
     ├── exception/               # Shared exception handlers and error codes
-    ├── extension/               # Infrastructure: cache/, database/, file_store/, observability/, redis/
+    ├── extension/               # Infrastructure: cache/, database/, file_store/, observability/, redis/, mcp_extension.py (the shared FastMCP instance)
     ├── handler/                 # Route modules, <topic>_handler.py: admin_surface, analytics, billing, chat, enterprise_settings, evals, feature_hooks, license, oauth, query, query_history, reporting, retrieval_{eval,feedback,optimize}, scim, search, settings, standard_answer, tenants, token_rate_limits, tool, tools, user_group, users, web_search; MCP protocol endpoints in mcp_tools/ and mcp_resources/ (route factories, auth guards, response shaping)
     ├── core/indexing/           # Document index (FAISS / BM25)
     ├── service/                 # Route-free logic: auth/, access/, feature_flags/, hooks/, limits/, mcp/, oauth/, scim/, secondary_llm_flows/, tenants/ and the *_service.py modules (including sse_service.py, the one SSE framer) (the SQLite `AgenticSearchStore` is store_service.py; records live in entity/record_entity.py)

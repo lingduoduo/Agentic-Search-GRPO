@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 
-from src.app.http.mcp_app import mcp_server
+from src.internal.extension.mcp_extension import mcp_server
 
 logger = logging.getLogger(__name__)
 

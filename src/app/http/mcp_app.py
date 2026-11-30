@@ -10,25 +10,18 @@ from fastapi import Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.responses import Response
-from fastmcp import FastMCP
 from starlette.datastructures import MutableHeaders
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.types import Receive
 from starlette.types import Scope
 from starlette.types import Send
 
-from src.internal.service.mcp.auth import AgenticSearchTokenVerifier
+from src.internal.extension.mcp_extension import mcp_server
 from src.internal.service.mcp.utils import shutdown_http_client
 
 logger = logging.getLogger(__name__)
 
-mcp_server = FastMCP(
-    name="Agentic Search MCP Server",
-    version="1.0.0",
-    auth=AgenticSearchTokenVerifier(),
-)
-
-# Import tools and resources AFTER mcp_server is created to avoid circular imports
+# Importing the handler packages registers the resources and tools on mcp_server.
 from src.internal.handler.mcp_resources import document_sets  # noqa: E402, F401
 from src.internal.handler.mcp_resources import indexed_sources  # noqa: E402, F401
 from src.internal.handler.mcp_tools import search  # noqa: E402, F401
