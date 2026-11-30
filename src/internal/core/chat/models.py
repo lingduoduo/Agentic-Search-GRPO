@@ -5,17 +5,17 @@ from uuid import UUID
 
 from pydantic import BaseModel
 
-from src.internal.servers.query_history.models import MessageType
+from src.internal.schema.query_history_schema import MessageType
 from src.internal.core.indexing.models import SearchDoc
 from src.internal.extension.file_store.models import ChatFileType
 from src.internal.extension.file_store.models import InMemoryChatFile
-from src.internal.servers.query_and_chat.streaming_models import MessageResponseIDInfo
-from src.internal.servers.query_and_chat.streaming_models import (
+from src.internal.schema.query_and_chat_streaming_schema import MessageResponseIDInfo
+from src.internal.schema.query_and_chat_streaming_schema import (
     MultiModelMessageResponseIDInfo,
 )
-from src.internal.servers.query_and_chat.streaming_models import CitationInfo
-from src.internal.servers.query_and_chat.streaming_models import GeneratedImage
-from src.internal.servers.query_and_chat.streaming_models import Packet
+from src.internal.schema.query_and_chat_streaming_schema import CitationInfo
+from src.internal.schema.query_and_chat_streaming_schema import GeneratedImage
+from src.internal.schema.query_and_chat_streaming_schema import Packet
 from src.internal.core.chat.tool_models import SearchToolUsage
 from src.internal.core.chat.tool_models import ToolCallKickoff
 from src.internal.core.chat.tool_models import ToolResultType

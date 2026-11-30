@@ -20,7 +20,7 @@ from src.internal.core.chat.models import ChatMessageSimple
 from src.internal.core.chat.models import FileToolMetadata
 from src.internal.core.chat.models import ToolCallSimple
 from src.config.constants import DEFAULT_PERSONA_ID
-from src.internal.servers.query_history.models import MessageType
+from src.internal.schema.query_history_schema import MessageType
 from src.internal.core.indexing.models import SearchDoc
 from src.internal.entity.record_entity import ChatMessage
 from src.internal.entity.record_entity import ChatSession
@@ -29,10 +29,10 @@ from src.internal.entity.record_entity import User
 from src.internal.core.indexing.models import SearchDoc as DbSearchDoc
 from src.internal.extension.file_store.models import ChatFileType
 from src.internal.extension.file_store.models import FileDescriptor
-from src.internal.servers.query_and_chat.models import (
+from src.internal.schema.query_and_chat_schema import (
     SendMessageRequest as ChatSessionCreationRequest,
 )
-from src.internal.servers.query_and_chat.streaming_models import CitationInfo
+from src.internal.schema.query_and_chat_streaming_schema import CitationInfo
 from src.internal.core.chat.tool_models import ChatFile
 from src.internal.core.chat.tool_models import ToolCallKickoff
 from src.internal.core.prompts.chat_prompts import ADDITIONAL_CONTEXT_PROMPT

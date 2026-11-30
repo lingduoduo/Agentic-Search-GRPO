@@ -197,7 +197,7 @@ async def test_run_tool_agent_surfaces_truncation_in_extra(monkeypatch):
 
 
 def test_tool_agent_response_model_carries_truncated():
-    from src.internal.servers.query_and_chat.models import ToolAgentMessageResponse
+    from src.internal.schema.query_and_chat_schema import ToolAgentMessageResponse
 
     assert ToolAgentMessageResponse(session_id="s", answer="a").truncated is False
     assert (
@@ -210,7 +210,7 @@ def test_tool_agent_response_model_carries_truncated():
 async def test_send_tool_message_reports_truncation(monkeypatch):
     from src.internal.service.store_service import AgenticSearchStore
     from src.internal.servers.query_and_chat import tool_backend
-    from src.internal.servers.query_and_chat.models import SendToolMessageRequest
+    from src.internal.schema.query_and_chat_schema import SendToolMessageRequest
 
     store = AgenticSearchStore(":memory:")
     router = tool_backend.create_tool_router(

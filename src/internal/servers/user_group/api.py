@@ -26,12 +26,12 @@ from src.internal.servers.users.api import resolve_active_user
 from src.config import AppSettings
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import GroupRecord
-from src.internal.servers.user_group.models import AddUsersToGroupRequest
-from src.internal.servers.user_group.models import RemoveUsersFromGroupRequest
-from src.internal.servers.user_group.models import UserGroupCreate
-from src.internal.servers.user_group.models import UserGroupRename
-from src.internal.servers.user_group.models import UserGroupUpdate
-from src.internal.servers.user_group.models import UserGroupView
+from src.internal.schema.user_group_schema import AddUsersToGroupRequest
+from src.internal.schema.user_group_schema import RemoveUsersFromGroupRequest
+from src.internal.schema.user_group_schema import UserGroupCreate
+from src.internal.schema.user_group_schema import UserGroupRename
+from src.internal.schema.user_group_schema import UserGroupUpdate
+from src.internal.schema.user_group_schema import UserGroupView
 from src.internal.middleware.auth_middleware import make_require_admin
 
 logger = logging.getLogger(__name__)

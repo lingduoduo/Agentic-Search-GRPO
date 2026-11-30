@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from src.internal.servers.scim.models import SCIM_ENTERPRISE_USER_SCHEMA
-from src.internal.servers.scim.models import SCIM_USER_SCHEMA
+from src.internal.schema.scim_schema import SCIM_ENTERPRISE_USER_SCHEMA
+from src.internal.schema.scim_schema import SCIM_USER_SCHEMA
 from src.internal.service.scim.providers.base import COMMON_IGNORED_PATCH_PATHS
 from src.internal.service.scim.providers.base import ScimProvider
 

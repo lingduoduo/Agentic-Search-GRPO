@@ -200,7 +200,7 @@ class TestCreateCustomerPortalSession:
 class TestGetBillingInformation:
     @pytest.mark.asyncio
     async def test_returns_billing_info_when_subscribed(self) -> None:
-        from src.internal.servers.billing.models import BillingInformationResponse
+        from src.internal.schema.billing_schema import BillingInformationResponse
         from src.internal.service.billing_service import get_billing_information
 
         with patch(
@@ -219,7 +219,7 @@ class TestGetBillingInformation:
 
     @pytest.mark.asyncio
     async def test_returns_not_subscribed_when_subscribed_false(self) -> None:
-        from src.internal.servers.billing.models import SubscriptionStatusResponse
+        from src.internal.schema.billing_schema import SubscriptionStatusResponse
         from src.internal.service.billing_service import get_billing_information
 
         with patch(

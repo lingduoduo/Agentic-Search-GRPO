@@ -20,11 +20,11 @@ from fastapi.responses import StreamingResponse
 from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.internal.service.store_service import AgenticSearchStore
-from src.internal.servers.query_history.models import AuditSummary
-from src.internal.servers.query_history.models import ChatSessionMinimal
-from src.internal.servers.query_history.models import ChatSessionSnapshot
-from src.internal.servers.query_history.models import PaginatedReturn
-from src.internal.servers.query_history.models import QuestionAnswerPairSnapshot
+from src.internal.schema.query_history_schema import AuditSummary
+from src.internal.schema.query_history_schema import ChatSessionMinimal
+from src.internal.schema.query_history_schema import ChatSessionSnapshot
+from src.internal.schema.query_history_schema import PaginatedReturn
+from src.internal.schema.query_history_schema import QuestionAnswerPairSnapshot
 from src.internal.middleware.auth_middleware import make_require_admin
 
 logger = logging.getLogger(__name__)

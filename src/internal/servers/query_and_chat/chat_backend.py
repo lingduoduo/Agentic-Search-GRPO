@@ -27,16 +27,16 @@ from src.internal.middleware.auth_middleware import caller_may_use_session
 from src.internal.servers.sse import sse_frame
 from src.internal.servers.sse import sse_response
 from src.internal.service.store_service import AgenticSearchStore
-from src.internal.servers.query_and_chat.models import ChatFeedbackRequest
-from src.internal.servers.query_and_chat.models import ChatMessageDetail
-from src.internal.servers.query_and_chat.models import ChatMessageResponse
-from src.internal.servers.query_and_chat.models import ChatRenameRequest
-from src.internal.servers.query_and_chat.models import ChatSessionCreationRequest
-from src.internal.servers.query_and_chat.models import ChatSessionDetailResponse
-from src.internal.servers.query_and_chat.models import ChatSessionDetails
-from src.internal.servers.query_and_chat.models import ChatSessionsResponse
-from src.internal.servers.query_and_chat.models import RenameChatSessionResponse
-from src.internal.servers.query_and_chat.models import SendChatMessageRequest
+from src.internal.schema.query_and_chat_schema import ChatFeedbackRequest
+from src.internal.schema.query_and_chat_schema import ChatMessageDetail
+from src.internal.schema.query_and_chat_schema import ChatMessageResponse
+from src.internal.schema.query_and_chat_schema import ChatRenameRequest
+from src.internal.schema.query_and_chat_schema import ChatSessionCreationRequest
+from src.internal.schema.query_and_chat_schema import ChatSessionDetailResponse
+from src.internal.schema.query_and_chat_schema import ChatSessionDetails
+from src.internal.schema.query_and_chat_schema import ChatSessionsResponse
+from src.internal.schema.query_and_chat_schema import RenameChatSessionResponse
+from src.internal.schema.query_and_chat_schema import SendChatMessageRequest
 from src.internal.servers.users.api import resolve_active_user
 
 logger = logging.getLogger(__name__)

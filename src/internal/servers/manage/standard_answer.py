@@ -14,10 +14,10 @@ from fastapi.responses import Response
 from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.internal.service.store_service import AgenticSearchStore
-from src.internal.servers.manage.models import StandardAnswer
-from src.internal.servers.manage.models import StandardAnswerCategory
-from src.internal.servers.manage.models import StandardAnswerCategoryCreationRequest
-from src.internal.servers.manage.models import StandardAnswerCreationRequest
+from src.internal.schema.manage_schema import StandardAnswer
+from src.internal.schema.manage_schema import StandardAnswerCategory
+from src.internal.schema.manage_schema import StandardAnswerCategoryCreationRequest
+from src.internal.schema.manage_schema import StandardAnswerCreationRequest
 from src.internal.middleware.auth_middleware import make_require_admin
 
 

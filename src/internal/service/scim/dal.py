@@ -10,7 +10,7 @@ from __future__ import annotations
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.service.scim.filtering import ScimFilter
 from src.internal.service.scim.filtering import ScimFilterOperator
-from src.internal.servers.scim.models import ScimMappingFields
+from src.internal.schema.scim_schema import ScimMappingFields
 from src.internal.service.scim.providers.base import ScimGroup
 from src.internal.service.scim.providers.base import ScimUser
 

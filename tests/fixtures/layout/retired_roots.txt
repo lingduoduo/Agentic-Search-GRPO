@@ -68,3 +68,16 @@ src.internal.servers.oauth.confluence_cloud
 src.internal.servers.oauth.google_drive
 src.internal.servers.oauth.slack
 src.internal.servers.oauth.provider
+src.internal.servers.billing.models
+src.internal.servers.enterprise_settings.models
+src.internal.servers.license.models
+src.internal.servers.manage.models
+src.internal.servers.query_and_chat.models
+src.internal.servers.query_and_chat.streaming_models
+src.internal.servers.query_history.models
+src.internal.servers.reporting.models
+src.internal.servers.scim.models
+src.internal.servers.tenants.models
+src.internal.servers.token_rate_limits.models
+src.internal.servers.user_group.models
+src.internal.servers.web_search.models

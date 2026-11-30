@@ -25,16 +25,16 @@ from pydantic import BaseModel
 from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.pkg.utils.license import load_stored_license
-from src.internal.servers.billing.models import BillingInformationResponse
-from src.internal.servers.billing.models import CreateCheckoutSessionRequest
-from src.internal.servers.billing.models import CreateCheckoutSessionResponse
-from src.internal.servers.billing.models import CreateCustomerPortalSessionRequest
-from src.internal.servers.billing.models import CreateCustomerPortalSessionResponse
-from src.internal.servers.billing.models import EndTrialResponse
-from src.internal.servers.billing.models import SeatUpdateRequest
-from src.internal.servers.billing.models import SeatUpdateResponse
-from src.internal.servers.billing.models import StripePublishableKeyResponse
-from src.internal.servers.billing.models import SubscriptionStatusResponse
+from src.internal.schema.billing_schema import BillingInformationResponse
+from src.internal.schema.billing_schema import CreateCheckoutSessionRequest
+from src.internal.schema.billing_schema import CreateCheckoutSessionResponse
+from src.internal.schema.billing_schema import CreateCustomerPortalSessionRequest
+from src.internal.schema.billing_schema import CreateCustomerPortalSessionResponse
+from src.internal.schema.billing_schema import EndTrialResponse
+from src.internal.schema.billing_schema import SeatUpdateRequest
+from src.internal.schema.billing_schema import SeatUpdateResponse
+from src.internal.schema.billing_schema import StripePublishableKeyResponse
+from src.internal.schema.billing_schema import SubscriptionStatusResponse
 from src.internal.service.billing_service import (
     create_checkout_session as _create_checkout,
 )

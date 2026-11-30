@@ -14,18 +14,18 @@ from dataclasses import dataclass
 
 from pydantic import ValidationError
 
-from src.internal.servers.scim.models import SCIM_ENTERPRISE_USER_SCHEMA
-from src.internal.servers.scim.models import SCIM_USER_SCHEMA
-from src.internal.servers.scim.models import ScimEmail
-from src.internal.servers.scim.models import ScimEnterpriseExtension
-from src.internal.servers.scim.models import ScimGroupMember
-from src.internal.servers.scim.models import ScimGroupResource
-from src.internal.servers.scim.models import ScimManagerRef
-from src.internal.servers.scim.models import ScimMappingFields
-from src.internal.servers.scim.models import ScimMeta
-from src.internal.servers.scim.models import ScimName
-from src.internal.servers.scim.models import ScimUserGroupRef
-from src.internal.servers.scim.models import ScimUserResource
+from src.internal.schema.scim_schema import SCIM_ENTERPRISE_USER_SCHEMA
+from src.internal.schema.scim_schema import SCIM_USER_SCHEMA
+from src.internal.schema.scim_schema import ScimEmail
+from src.internal.schema.scim_schema import ScimEnterpriseExtension
+from src.internal.schema.scim_schema import ScimGroupMember
+from src.internal.schema.scim_schema import ScimGroupResource
+from src.internal.schema.scim_schema import ScimManagerRef
+from src.internal.schema.scim_schema import ScimMappingFields
+from src.internal.schema.scim_schema import ScimMeta
+from src.internal.schema.scim_schema import ScimName
+from src.internal.schema.scim_schema import ScimUserGroupRef
+from src.internal.schema.scim_schema import ScimUserResource
 
 logger = logging.getLogger(__name__)
 

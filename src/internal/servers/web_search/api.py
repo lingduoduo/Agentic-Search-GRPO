@@ -17,16 +17,16 @@ from src.internal.core.tools.search import google_custom_search
 from src.internal.core.tools.search import retrieval_search
 from src.internal.core.tools.search import serpapi_search
 
-from src.internal.servers.web_search.models import WebContentProviderConfig
-from src.internal.servers.web_search.models import WebContentProviderTestRequest
-from src.internal.servers.web_search.models import WebContentProviderType
-from src.internal.servers.web_search.models import WebContentProviderUpsertRequest
-from src.internal.servers.web_search.models import WebContentProviderView
-from src.internal.servers.web_search.models import WebSearchProviderConfig
-from src.internal.servers.web_search.models import WebSearchProviderTestRequest
-from src.internal.servers.web_search.models import WebSearchProviderType
-from src.internal.servers.web_search.models import WebSearchProviderUpsertRequest
-from src.internal.servers.web_search.models import WebSearchProviderView
+from src.internal.schema.web_search_schema import WebContentProviderConfig
+from src.internal.schema.web_search_schema import WebContentProviderTestRequest
+from src.internal.schema.web_search_schema import WebContentProviderType
+from src.internal.schema.web_search_schema import WebContentProviderUpsertRequest
+from src.internal.schema.web_search_schema import WebContentProviderView
+from src.internal.schema.web_search_schema import WebSearchProviderConfig
+from src.internal.schema.web_search_schema import WebSearchProviderTestRequest
+from src.internal.schema.web_search_schema import WebSearchProviderType
+from src.internal.schema.web_search_schema import WebSearchProviderUpsertRequest
+from src.internal.schema.web_search_schema import WebSearchProviderView
 
 
 @dataclass

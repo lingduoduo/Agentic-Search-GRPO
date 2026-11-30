@@ -1,8 +1,8 @@
 import threading
 from queue import Queue
 
-from src.internal.servers.query_and_chat.models import Placement
-from src.internal.servers.query_and_chat.streaming_models import Packet
+from src.internal.schema.query_and_chat_schema import Placement
+from src.internal.schema.query_and_chat_streaming_schema import Packet
 
 
 class Emitter:

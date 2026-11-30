@@ -25,7 +25,7 @@ from src.internal.core.memory.working import (
 from src.internal.middleware.auth_middleware import caller_may_use_session
 from src.internal.servers.sse import sse_frame
 from src.internal.servers.sse import sse_response
-from src.internal.servers.query_and_chat.models import (
+from src.internal.schema.query_and_chat_schema import (
     SendToolMessageRequest,
     ToolAgentMessageResponse,
     ToolHistoryResponse,

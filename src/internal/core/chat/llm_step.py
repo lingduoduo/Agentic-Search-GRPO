@@ -23,7 +23,7 @@ from src.internal.core.chat.citation_processor import DynamicCitationProcessor
 from src.internal.core.chat.emitter import Emitter
 from src.internal.core.chat.models import ChatMessageSimple
 from src.internal.core.chat.models import LlmStepResult
-from src.internal.servers.query_history.models import MessageType
+from src.internal.schema.query_history_schema import MessageType
 from src.internal.core.indexing.models import SearchDoc
 from src.internal.extension.file_store.models import ChatFileType
 from src.internal.core.language_model.interfaces import LanguageModelInput
@@ -42,9 +42,9 @@ from src.internal.core.language_model.models import TextContentPart
 from src.internal.core.language_model.models import ToolCall
 from src.internal.core.language_model.models import ToolMessage
 from src.internal.core.language_model.models import UserMessage
-from src.internal.servers.query_and_chat.models import Placement
-from src.internal.servers.query_and_chat.streaming_models import CitationInfo
-from src.internal.servers.query_and_chat.streaming_models import Packet
+from src.internal.schema.query_and_chat_schema import Placement
+from src.internal.schema.query_and_chat_streaming_schema import CitationInfo
+from src.internal.schema.query_and_chat_streaming_schema import Packet
 from src.internal.core.chat.tool_models import ToolCallKickoff
 
 

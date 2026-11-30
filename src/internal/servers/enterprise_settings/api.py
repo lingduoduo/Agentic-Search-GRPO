@@ -27,8 +27,8 @@ from fastapi import UploadFile
 from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.config import Tier
-from src.internal.servers.enterprise_settings.models import AnalyticsScriptUpload
-from src.internal.servers.enterprise_settings.models import EnterpriseSettings
+from src.internal.schema.enterprise_settings_schema import AnalyticsScriptUpload
+from src.internal.schema.enterprise_settings_schema import EnterpriseSettings
 from src.internal.service.enterprise_settings_service import get_logo_bytes
 from src.internal.service.enterprise_settings_service import load_analytics_script
 from src.internal.service.enterprise_settings_service import load_settings

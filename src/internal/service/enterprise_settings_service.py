@@ -22,8 +22,8 @@ from pathlib import Path
 
 from fastapi import HTTPException, UploadFile
 
-from src.internal.servers.enterprise_settings.models import AnalyticsScriptUpload
-from src.internal.servers.enterprise_settings.models import EnterpriseSettings
+from src.internal.schema.enterprise_settings_schema import AnalyticsScriptUpload
+from src.internal.schema.enterprise_settings_schema import EnterpriseSettings
 
 logger = logging.getLogger(__name__)
 

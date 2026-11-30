@@ -13,10 +13,10 @@ from src.config import AuthSettings
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import UserRecord
 from src.internal.core.rag.search_state import SearchResult
-from src.internal.servers.query_and_chat.models import SearchDocWithContent
-from src.internal.servers.query_and_chat.models import SendSearchQueryRequest
-from src.internal.servers.query_and_chat.streaming_models import SearchErrorPacket
-from src.internal.servers.query_and_chat.streaming_models import SearchQueriesPacket
+from src.internal.schema.query_and_chat_schema import SearchDocWithContent
+from src.internal.schema.query_and_chat_schema import SendSearchQueryRequest
+from src.internal.schema.query_and_chat_streaming_schema import SearchErrorPacket
+from src.internal.schema.query_and_chat_streaming_schema import SearchQueriesPacket
 from src.internal.service.token_limit_service import check_message_rate_limit
 from src.internal.service.token_limit_service import reset_rate_limit
 from src.internal.servers.web.app import SearchExperienceSettings

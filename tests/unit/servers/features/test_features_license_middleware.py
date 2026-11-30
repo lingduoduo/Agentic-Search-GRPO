@@ -187,12 +187,12 @@ def test_hooks_require_admin(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# license/models
+# schema/license_schema.py
 # ---------------------------------------------------------------------------
 
 
 def test_license_status_response_defaults():
-    from src.internal.servers.license.models import LicenseStatusResponse
+    from src.internal.schema.license_schema import LicenseStatusResponse
     from src.pkg.utils.license_expiry import ExpiryWarningStage
 
     resp = LicenseStatusResponse(has_license=False)

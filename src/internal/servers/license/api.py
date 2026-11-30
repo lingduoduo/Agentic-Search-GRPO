@@ -33,11 +33,11 @@ from fastapi import UploadFile
 
 from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
-from src.internal.servers.license.models import LicenseResponse
-from src.internal.servers.license.models import LicenseSource
-from src.internal.servers.license.models import LicenseStatusResponse
-from src.internal.servers.license.models import LicenseUploadResponse
-from src.internal.servers.license.models import SeatUsageResponse
+from src.internal.schema.license_schema import LicenseResponse
+from src.internal.schema.license_schema import LicenseSource
+from src.internal.schema.license_schema import LicenseStatusResponse
+from src.internal.schema.license_schema import LicenseUploadResponse
+from src.internal.schema.license_schema import SeatUsageResponse
 from src.pkg.utils.license import LicensePayload
 from src.pkg.utils.license import get_license_status
 from src.pkg.utils.license import verify_license_signature

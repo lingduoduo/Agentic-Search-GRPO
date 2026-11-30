@@ -4,13 +4,13 @@ Pre-built at import time — these never change at runtime. Separated from
 api.py to keep the endpoint module focused on request handling.
 """
 
-from src.internal.servers.scim.models import SCIM_ENTERPRISE_USER_SCHEMA
-from src.internal.servers.scim.models import SCIM_GROUP_SCHEMA
-from src.internal.servers.scim.models import SCIM_USER_SCHEMA
-from src.internal.servers.scim.models import ScimResourceType
-from src.internal.servers.scim.models import ScimSchemaAttribute
-from src.internal.servers.scim.models import ScimSchemaDefinition
-from src.internal.servers.scim.models import ScimServiceProviderConfig
+from src.internal.schema.scim_schema import SCIM_ENTERPRISE_USER_SCHEMA
+from src.internal.schema.scim_schema import SCIM_GROUP_SCHEMA
+from src.internal.schema.scim_schema import SCIM_USER_SCHEMA
+from src.internal.schema.scim_schema import ScimResourceType
+from src.internal.schema.scim_schema import ScimSchemaAttribute
+from src.internal.schema.scim_schema import ScimSchemaDefinition
+from src.internal.schema.scim_schema import ScimServiceProviderConfig
 
 SERVICE_PROVIDER_CONFIG = ScimServiceProviderConfig()
 

@@ -20,7 +20,7 @@ from src.internal.entity.record_entity import Persona
 from src.internal.core.language_model.interfaces import LLM
 from src.internal.core.language_model.interfaces import LLMUserIdentity
 from src.internal.entity.record_entity import SlackContext
-from src.internal.servers.query_and_chat.models import SendMessageRequest
+from src.internal.schema.query_and_chat_schema import SendMessageRequest
 from src.internal.core.chat.tool_models import ChatFile
 from src.internal.core.chat.tool_models import ToolCallInfo
 

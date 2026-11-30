@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel
 
-from src.internal.servers.query_history.models import SessionType as FlowType
+from src.internal.schema.query_history_schema import SessionType as FlowType
 
 
 class ChatMessageSkeleton(BaseModel):

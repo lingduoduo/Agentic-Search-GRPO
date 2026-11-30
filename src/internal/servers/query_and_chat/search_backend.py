@@ -30,16 +30,16 @@ from src.internal.service.store_service import AgenticSearchStore
 from src.internal.core.rag.session.process_search_query import SearchQueryResult
 from src.internal.core.rag.session.process_search_query import run_expanded_search
 from src.internal.service.secondary_llm_flows import classify_is_search_flow
-from src.internal.servers.query_and_chat.models import SearchDocWithContent
-from src.internal.servers.query_and_chat.models import SearchFlowClassificationRequest
-from src.internal.servers.query_and_chat.models import SearchFlowClassificationResponse
-from src.internal.servers.query_and_chat.models import SearchFullResponse
-from src.internal.servers.query_and_chat.models import SearchHistoryResponse
-from src.internal.servers.query_and_chat.models import SearchQueryResponse
-from src.internal.servers.query_and_chat.models import SendSearchQueryRequest
-from src.internal.servers.query_and_chat.streaming_models import SearchDocsPacket
-from src.internal.servers.query_and_chat.streaming_models import SearchErrorPacket
-from src.internal.servers.query_and_chat.streaming_models import SearchQueriesPacket
+from src.internal.schema.query_and_chat_schema import SearchDocWithContent
+from src.internal.schema.query_and_chat_schema import SearchFlowClassificationRequest
+from src.internal.schema.query_and_chat_schema import SearchFlowClassificationResponse
+from src.internal.schema.query_and_chat_schema import SearchFullResponse
+from src.internal.schema.query_and_chat_schema import SearchHistoryResponse
+from src.internal.schema.query_and_chat_schema import SearchQueryResponse
+from src.internal.schema.query_and_chat_schema import SendSearchQueryRequest
+from src.internal.schema.query_and_chat_streaming_schema import SearchDocsPacket
+from src.internal.schema.query_and_chat_streaming_schema import SearchErrorPacket
+from src.internal.schema.query_and_chat_streaming_schema import SearchQueriesPacket
 from src.internal.servers.users.api import resolve_active_user
 
 logger = logging.getLogger(__name__)

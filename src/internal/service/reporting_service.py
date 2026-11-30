@@ -15,9 +15,9 @@ from datetime import datetime
 from datetime import timezone
 
 from src.internal.service.store_service import AgenticSearchStore
-from src.internal.servers.reporting.models import ChatMessageSkeleton
-from src.internal.servers.reporting.models import FlowType
-from src.internal.servers.reporting.models import UsageReportMetadata
+from src.internal.schema.reporting_schema import ChatMessageSkeleton
+from src.internal.schema.reporting_schema import FlowType
+from src.internal.schema.reporting_schema import UsageReportMetadata
 
 
 def _generate_chat_messages_csv(

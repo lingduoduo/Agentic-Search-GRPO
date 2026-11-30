@@ -479,21 +479,21 @@ class UpsertUserCredentialsRequest(BaseModel):
 # Query-history models (re-exported from src for convenience)
 # ---------------------------------------------------------------------------
 
-from src.internal.servers.query_history.models import ChatSessionMinimal  # noqa: E402
-from src.internal.servers.query_history.models import ChatSessionSnapshot  # noqa: E402
+from src.internal.schema.query_history_schema import ChatSessionMinimal  # noqa: E402
+from src.internal.schema.query_history_schema import ChatSessionSnapshot  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Reporting models
 # ---------------------------------------------------------------------------
 
-from src.internal.servers.reporting.models import UsageReportMetadata  # noqa: E402
+from src.internal.schema.reporting_schema import UsageReportMetadata  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # License models
 # ---------------------------------------------------------------------------
 
-from src.internal.servers.license.models import LicenseSource  # noqa: E402
-from src.internal.servers.license.models import PlanType  # noqa: E402
+from src.internal.schema.license_schema import LicenseSource  # noqa: E402
+from src.internal.schema.license_schema import PlanType  # noqa: E402
 
 
 class LicenseMetadata(BaseModel):

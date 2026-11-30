@@ -11,9 +11,9 @@ from src.config import AppSettings
 from src.config import AuthSettings
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import UserRecord
-from src.internal.servers.enterprise_settings.models import AnalyticsScriptUpload
-from src.internal.servers.enterprise_settings.models import EnterpriseSettings
-from src.internal.servers.enterprise_settings.models import NavigationItem
+from src.internal.schema.enterprise_settings_schema import AnalyticsScriptUpload
+from src.internal.schema.enterprise_settings_schema import EnterpriseSettings
+from src.internal.schema.enterprise_settings_schema import NavigationItem
 from src.internal.service.enterprise_settings_service import load_runtime_settings
 from src.internal.service.enterprise_settings_service import load_settings
 from src.internal.service.enterprise_settings_service import store_settings
@@ -44,7 +44,7 @@ def _make_client(tmp_path, *, monkeypatch=None, data_dir=None):
 
 
 # ---------------------------------------------------------------------------
-# enterprise_settings/models.py
+# schema/enterprise_settings_schema.py
 # ---------------------------------------------------------------------------
 
 

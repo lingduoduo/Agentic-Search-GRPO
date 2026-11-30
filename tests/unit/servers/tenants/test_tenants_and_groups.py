@@ -11,9 +11,9 @@ from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import UserRecord
 from src.internal.service.tenants.access import generate_data_plane_token
 from src.internal.service.tenants.access import verify_data_plane_token
-from src.internal.servers.tenants.models import AnonymousUserPath
-from src.internal.servers.tenants.models import RequestInviteRequest
-from src.internal.servers.tenants.models import TierUpdateRequest
+from src.internal.schema.tenants_schema import AnonymousUserPath
+from src.internal.schema.tenants_schema import RequestInviteRequest
+from src.internal.schema.tenants_schema import TierUpdateRequest
 from src.internal.servers.web.app import SearchExperienceSettings
 from src.internal.servers.web.app import create_web_app
 
@@ -69,7 +69,7 @@ def test_data_plane_token_expires(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# tenants/models.py
+# schema/tenants_schema.py
 # ---------------------------------------------------------------------------
 
 

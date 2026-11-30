@@ -19,13 +19,13 @@ from typing import Literal
 import httpx
 from fastapi import HTTPException
 
-from src.internal.servers.billing.models import BillingInformationResponse
-from src.internal.servers.billing.models import CreateCheckoutSessionResponse
-from src.internal.servers.billing.models import CreateCustomerPortalSessionResponse
-from src.internal.servers.billing.models import EndTrialResponse
-from src.internal.servers.billing.models import SeatUpdateResponse
-from src.internal.servers.billing.models import StripePortalFlowType
-from src.internal.servers.billing.models import SubscriptionStatusResponse
+from src.internal.schema.billing_schema import BillingInformationResponse
+from src.internal.schema.billing_schema import CreateCheckoutSessionResponse
+from src.internal.schema.billing_schema import CreateCustomerPortalSessionResponse
+from src.internal.schema.billing_schema import EndTrialResponse
+from src.internal.schema.billing_schema import SeatUpdateResponse
+from src.internal.schema.billing_schema import StripePortalFlowType
+from src.internal.schema.billing_schema import SubscriptionStatusResponse
 
 logger = logging.getLogger(__name__)
 

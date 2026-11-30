@@ -20,14 +20,14 @@ from dataclasses import dataclass
 from dataclasses import field
 from typing import Any
 
-from src.internal.servers.scim.models import SCIM_ENTERPRISE_USER_SCHEMA
-from src.internal.servers.scim.models import ScimGroupMember
-from src.internal.servers.scim.models import ScimGroupResource
-from src.internal.servers.scim.models import ScimPatchOperation
-from src.internal.servers.scim.models import ScimPatchOperationType
-from src.internal.servers.scim.models import ScimPatchResourceValue
-from src.internal.servers.scim.models import ScimPatchValue
-from src.internal.servers.scim.models import ScimUserResource
+from src.internal.schema.scim_schema import SCIM_ENTERPRISE_USER_SCHEMA
+from src.internal.schema.scim_schema import ScimGroupMember
+from src.internal.schema.scim_schema import ScimGroupResource
+from src.internal.schema.scim_schema import ScimPatchOperation
+from src.internal.schema.scim_schema import ScimPatchOperationType
+from src.internal.schema.scim_schema import ScimPatchResourceValue
+from src.internal.schema.scim_schema import ScimPatchValue
+from src.internal.schema.scim_schema import ScimUserResource
 
 logger = logging.getLogger(__name__)
 
