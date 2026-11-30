@@ -13,7 +13,7 @@ from src.internal.core.indexing.decision_retriever import (
     DecisionRetriever,
     DecisionRetrieverConfig,
 )
-from src.internal.servers.app import (
+from src.app.http.search_server_common import (
     add_host_port_args,
     create_base_app,
     load_environment,

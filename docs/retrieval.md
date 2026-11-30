@@ -255,13 +255,13 @@ ChunkingConfig(semantic_chunking=True, semantic_breakpoint_percentile=90.0)
 > transformation, and routing — applies to the `RetrievalService` stack
 > (`server.py` and the web backend), **not** to `demo.py`/`hybrid.py`.
 
-**Web search servers** (`src/internal/servers/web_search/`):
+**Web search servers** (`src/app/http/web_search_*.py`; provider engines in `src/internal/core/retrievers/web_search/`):
 
 | Module | Description |
 |--------|-------------|
-| `google.py` | Google Custom Search proxy |
-| `serp.py` | SerpAPI proxy |
-| `browser.py` | playwright-cli browser automation; no API key, ~30–50s/query. Host-only: needs a `playwright-cli` binary on `PATH` (not the `playwright` pip wheel, not in the image) and refuses to start without one |
+| `web_search_google.py` | Google Custom Search proxy |
+| `web_search_serp.py` | SerpAPI proxy |
+| `web_search_browser.py` | playwright-cli browser automation; no API key, ~30–50s/query. Host-only: needs a `playwright-cli` binary on `PATH` (not the `playwright` pip wheel, not in the image) and refuses to start without one |
 
 **Start a retrieval server:**
 
@@ -338,10 +338,10 @@ python3 -m src.internal.core.indexing.index_builder \
 **Web search servers:**
 
 ```bash
-python3 -m src.internal.servers.web_search.serp \
+python3 -m src.app.http.web_search_serp \
   --search_url "https://serpapi.com/search" --topk 3 --serp_api_key "$SERP_API_KEY"
 
-python3 -m src.internal.servers.web_search.google \
+python3 -m src.app.http.web_search_google \
   --api_key "$GOOGLE_API_KEY" --topk 5 --cse_id "$GOOGLE_CSE_ID" --snippet_only
 ```
 

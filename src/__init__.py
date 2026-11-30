@@ -379,19 +379,28 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
     ),
     # servers
     "OnlineSearchConfig": (
-        "src.internal.servers.web_search.google",
+        "src.internal.core.retrievers.web_search.google",
         "OnlineSearchConfig",
     ),
     "OnlineSearchEngine": (
-        "src.internal.servers.web_search.google",
+        "src.internal.core.retrievers.web_search.google",
         "OnlineSearchEngine",
     ),
-    "SerpSearchConfig": ("src.internal.servers.web_search.serp", "SerpSearchConfig"),
-    "SerpSearchEngine": ("src.internal.servers.web_search.serp", "SerpSearchEngine"),
+    "SerpSearchConfig": (
+        "src.internal.core.retrievers.web_search.serp",
+        "SerpSearchConfig",
+    ),
+    "SerpSearchEngine": (
+        "src.internal.core.retrievers.web_search.serp",
+        "SerpSearchEngine",
+    ),
     "RerankerConfig": ("src.internal.servers.retrieval.rerank", "RerankerConfig"),
-    "create_base_app": ("src.internal.servers.app", "create_base_app"),
-    "create_search_app": ("src.internal.servers.app", "create_search_app"),
-    "format_document": ("src.internal.servers.app", "format_document"),
+    "create_base_app": ("src.app.http.search_server_common", "create_base_app"),
+    "create_search_app": ("src.app.http.search_server_common", "create_search_app"),
+    "format_document": (
+        "src.internal.core.retrievers.web_search.document_format",
+        "format_document",
+    ),
     # backend.document_index.index_builder
     "IndexBuilder": ("src.internal.core.indexing.index_builder", "IndexBuilder"),
     "IndexBuilderConfig": (

@@ -67,7 +67,7 @@ SEARCH_URL="http://localhost:${SERP_PORT}/retrieve"
 
 # Start SerpAPI retrieval server in background
 echo ">> Starting SerpAPI retrieval server on port ${SERP_PORT}..."
-python3 -m src.internal.servers.web_search.serp --port "$SERP_PORT" &
+python3 -m src.app.http.web_search_serp --port "$SERP_PORT" &
 SERP_PID=$!
 trap 'echo ">> Stopping retrieval server (pid $SERP_PID)..."; kill "$SERP_PID" 2>/dev/null; wait "$SERP_PID" 2>/dev/null || true' EXIT
 

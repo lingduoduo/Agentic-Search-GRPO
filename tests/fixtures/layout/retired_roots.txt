@@ -97,3 +97,5 @@ src.internal.servers.license
 src.internal.servers.users
 src.internal.servers.features
 src.internal.servers.scim
+src.internal.servers.app
+src.internal.servers.web_search

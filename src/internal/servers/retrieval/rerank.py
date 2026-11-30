@@ -14,7 +14,7 @@ import numpy as np
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
-from src.internal.servers.app import (
+from src.app.http.search_server_common import (
     add_host_port_args,
     create_base_app,
     run_uvicorn_app,

@@ -155,7 +155,7 @@ failed live lookup is answered from a stale serving-cache entry, marked
 To run the fallback leg:
 
 ```bash
-python3 -m src.internal.servers.web_search.browser --port 8003
+python3 -m src.app.http.web_search_browser --port 8003
 # then, on the web backend:
 AGENTIC_SEARCH_BROWSER_SEARCH_URL=http://localhost:8003/retrieve
 ```

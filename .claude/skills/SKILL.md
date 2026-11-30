@@ -141,8 +141,8 @@ export SERP_API_KEY=...      # SerpAPI (alternative)
 Start the web search server:
 
 ```bash
-python3 -m src.internal.servers.web_search.google   # Google Custom Search
-python3 -m src.internal.servers.web_search.serp     # SerpAPI
+python3 -m src.app.http.web_search_google   # Google Custom Search
+python3 -m src.app.http.web_search_serp     # SerpAPI
 ```
 
 ## When to Use Each Mode

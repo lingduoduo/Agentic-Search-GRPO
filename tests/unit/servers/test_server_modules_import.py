@@ -1,4 +1,4 @@
-"""Every module under src/internal/servers/ and src/internal/handler/ must import.
+"""Every module under src/internal/servers/, src/internal/handler/ and src/app/ must import.
 
 An un-importable module can sit in the tree indefinitely: nothing imports it, so
 nothing notices. That is how a 922-line eval cluster survived with a hard
@@ -21,7 +21,9 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 _SERVERS_ROOT = _REPO_ROOT / "src/internal/servers"
 # Route modules split out of servers/ keep the same guard where they now live.
 _HANDLER_ROOT = _REPO_ROOT / "src/internal/handler"
-_PROBED = ("src.internal.servers", "src.internal.handler")
+# Standalone process entry points moved out of servers/ likewise.
+_APP_ROOT = _REPO_ROOT / "src/app"
+_PROBED = ("src.internal.servers", "src.internal.handler", "src.app")
 
 # Runs in a fresh interpreter: import every module, report the ones that fail.
 # BaseException, not Exception -- a module that calls sys.exit() at import time
@@ -58,6 +60,7 @@ def _run_probe() -> tuple[int, list[str]]:
             str(_REPO_ROOT),
             str(_SERVERS_ROOT),
             str(_HANDLER_ROOT),
+            str(_APP_ROOT),
         ],
         capture_output=True,
         text=True,
@@ -74,7 +77,8 @@ def test_every_server_module_imports():
 
     # Guard the guard: a broken path would make the assertion below vacuous.
     assert count > 50, (
-        f"only {count} modules discovered under {_SERVERS_ROOT}, {_HANDLER_ROOT}"
+        f"only {count} modules discovered under "
+        f"{_SERVERS_ROOT}, {_HANDLER_ROOT}, {_APP_ROOT}"
     )
     assert failures == [], "modules that do not import:\n  " + "\n  ".join(failures)
 

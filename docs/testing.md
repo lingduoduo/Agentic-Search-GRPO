@@ -100,7 +100,7 @@ install it. Without it the server refuses to start rather than serving empty
 results.
 
 ```bash
-python3 -m src.internal.servers.web_search.browser --port 8003
+python3 -m src.app.http.web_search_browser --port 8003
 curl -s --max-time 30 -X POST http://127.0.0.1:8003/retrieve \
   -H 'Content-Type: application/json' \
   -d '{"queries":["what is FAISS"]}' | python3 -m json.tool

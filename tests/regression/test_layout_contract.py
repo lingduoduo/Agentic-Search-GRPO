@@ -30,9 +30,9 @@ ENTRY_POINTS: dict[str, tuple[str, str]] = {
     "hybrid": ("src.internal.servers.retrieval.hybrid", "create_app"),
     "server": ("src.internal.servers.retrieval.server", "create_app"),
     "rerank": ("src.internal.servers.retrieval.rerank", "create_app"),
-    "serp": ("src.internal.servers.web_search.serp", "create_app"),
-    "google": ("src.internal.servers.web_search.google", "create_app"),
-    "browser": ("src.internal.servers.web_search.browser", "create_app"),
+    "serp": ("src.app.http.web_search_serp", "create_app"),
+    "google": ("src.app.http.web_search_google", "create_app"),
+    "browser": ("src.app.http.web_search_browser", "create_app"),
     "mcp": ("src.internal.mcp_server.api", "mcp_app"),
 }
 
@@ -110,18 +110,18 @@ def _factory_args(name: str, monkeypatch) -> tuple[tuple, dict]:
         monkeypatch.setattr(rerank, "get_reranker", lambda config: MagicMock())
         return (rerank.RerankerConfig(),), {}
     if name == "serp":
-        from src.internal.servers.web_search.serp import SerpSearchConfig
+        from src.internal.core.retrievers.web_search.serp import SerpSearchConfig
 
         return (SerpSearchConfig(serp_api_key="k"),), {}
     if name == "google":
-        from src.internal.servers.web_search import google
-        from src.internal.servers.web_search.google import OnlineSearchConfig
+        from src.internal.core.retrievers.web_search import google
+        from src.internal.core.retrievers.web_search.google import OnlineSearchConfig
 
         # The client library is optional; the app must build without it.
         monkeypatch.setattr(google, "_require_google_build", lambda: MagicMock())
         return (OnlineSearchConfig(api_key="k", cse_id="c"),), {}
     if name == "browser":
-        from src.internal.servers.web_search.browser import BrowserSearchConfig
+        from src.internal.core.retrievers.web_search.browser import BrowserSearchConfig
 
         return (BrowserSearchConfig(),), {}
     return (), {}

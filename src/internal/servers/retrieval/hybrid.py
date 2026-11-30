@@ -13,7 +13,7 @@ from collections.abc import Callable
 import numpy as np
 
 from src.internal.core.indexing.hybrid_retriever import combine_retrieval_results
-from src.internal.servers.app import (
+from src.app.http.search_server_common import (
     add_host_port_args,
     create_base_app,
     load_environment,

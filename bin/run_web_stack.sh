@@ -42,7 +42,7 @@ SEARCH_AGENT_DEVICE="${SEARCH_AGENT_DEVICE:-mps}"
 TOOL_AGENT_PARSER="${TOOL_AGENT_PARSER:-json}"
 
 echo ">> Starting SerpAPI retrieval server on port ${SERP_PORT}..."
-PYTHONPATH="$ROOT/src:$ROOT" python3 -m src.internal.servers.web_search.serp --port "$SERP_PORT" &
+PYTHONPATH="$ROOT/src:$ROOT" python3 -m src.app.http.web_search_serp --port "$SERP_PORT" &
 SERP_PID=$!
 MCP_PID=""
 trap 'echo ">> Stopping processes..."; kill "$SERP_PID" "$WEB_PID" ${MCP_PID:+"$MCP_PID"} 2>/dev/null; wait 2>/dev/null || true' EXIT

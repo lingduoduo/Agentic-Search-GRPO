@@ -3158,7 +3158,7 @@ async def _run_browser_search(
     top_k: int,
     existing_count: int,
 ) -> list[ContextDocument]:
-    """Call a running browser.py /retrieve server and convert results to ContextDocuments."""
+    """Call a running web_search_browser /retrieve server and convert results to ContextDocuments."""
     try:
         pages = await search_tool(
             query,

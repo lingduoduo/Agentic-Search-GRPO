@@ -254,7 +254,7 @@ Admins can also manage datasets on the UI's `/space/datasets` pages (`/api/datas
 | Service | Command | API variable |
 |---------|---------|--------------|
 | Cross-encoder reranker: reranks retrieved documents before display | `python3 -m src.internal.servers.retrieval.rerank --port 8002` | `AGENTIC_SEARCH_RERANK_URL=http://localhost:8002/rerank` |
-| Browser web search: fallback for the `web_search` tool when SerpAPI fails | `python3 -m src.internal.servers.web_search.browser --port 8003` | `AGENTIC_SEARCH_BROWSER_SEARCH_URL=http://localhost:8003/retrieve` |
+| Browser web search: fallback for the `web_search` tool when SerpAPI fails | `python3 -m src.app.http.web_search_browser --port 8003` | `AGENTIC_SEARCH_BROWSER_SEARCH_URL=http://localhost:8003/retrieve` |
 
 The browser search server needs no API key, but it is slow. It runs only on the host: it wraps the `playwright-cli` binary, which is not a pip package and is not in the container image, and it refuses to start without it. The `/api/agent` search route also has a browser step, but nothing sets its URL from the environment yet.
 

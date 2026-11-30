@@ -314,5 +314,5 @@ See [Configuration](configuration.md) for setup details.
 | Offline index and evaluation | `src/training/pre_training/intents/` |
 | Request capture and inspector metadata | `src/internal/servers/web/request_capture.py` |
 | Search, tool, and RAG loops | `src/internal/core/agent/` |
-| Web provider services | `src/internal/servers/web_search/` |
+| Web provider services | `src/app/http/web_search_*.py`, `src/internal/core/retrievers/web_search/` |
 | Internal retrieval backend routing | `src/internal/core/retrievers/` |

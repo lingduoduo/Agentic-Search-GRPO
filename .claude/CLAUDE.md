@@ -132,7 +132,7 @@ python3 -m src.internal.servers.retrieval.rerank --port 8002
 # (the `playwright` wheel provides `playwright`) and is not in the container
 # image. The server refuses to start when it is absent rather than serving empty
 # results, so the browser provider is unavailable under docker compose.
-python3 -m src.internal.servers.web_search.browser --port 8003
+python3 -m src.app.http.web_search_browser --port 8003
 # web backend env: AGENTIC_SEARCH_BROWSER_SEARCH_URL=http://localhost:8003/retrieve
 # Port 8003, not its 8000 default: 8000/8001 are the retrieval servers and 8002
 # is the reranker above.
@@ -206,10 +206,11 @@ The QueryRouter's offline scikit-learn trainer lives with the retrievers at
 `src/internal/core/retrievers/train_query_router.py` (it is not LLM post-training, so it is
 not under `src/training/post_training/`).
 
-Web search (`src/internal/servers/web_search/`):
-- `google.py` — Google Custom Search API proxy (requires `GOOGLE_API_KEY` + `GOOGLE_CSE_ID`)
-- `serp.py` — SerpAPI proxy (requires `SERP_API_KEY`)
-- `browser.py` — playwright-cli browser automation; no API key needed, slower (~30–50s/query)
+Web search (entry points `src/app/http/web_search_*.py`; the provider engines live in
+`src/internal/core/retrievers/web_search/`):
+- `web_search_google.py` — Google Custom Search API proxy (requires `GOOGLE_API_KEY` + `GOOGLE_CSE_ID`)
+- `web_search_serp.py` — SerpAPI proxy (requires `SERP_API_KEY`)
+- `web_search_browser.py` — playwright-cli browser automation; no API key needed, slower (~30–50s/query)
 
 **2. Web backend** (`src/internal/servers/web/app.py`)
 FastAPI app that exposes `POST /api/agent`. On each request it:

@@ -8,8 +8,9 @@ import os
 
 import uvicorn
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
 from typing import TypeVar
+
+from src.internal.schema.search_server_schema import FetchRequest, SearchRequest
 
 logger = logging.getLogger(__name__)
 
@@ -17,30 +18,6 @@ DEFAULT_HOST = "0.0.0.0"
 DEFAULT_PORT = 8080
 
 T = TypeVar("T")
-
-
-class SearchRequest(BaseModel):
-    queries: list[str] = Field(..., min_length=1)
-
-
-class FetchRequest(BaseModel):
-    urls: list[str] = Field(..., min_length=1)
-
-
-def format_document(
-    title: str | None,
-    content: str | None,
-    url: str | None = None,
-) -> dict[str, dict[str, str]]:
-    normalized_title = title or "No title."
-    normalized_content = content or "No snippet available."
-    document = {
-        "title": normalized_title,
-        "contents": f'"{normalized_title}"\n{normalized_content}',
-    }
-    if url:
-        document["url"] = url
-    return {"document": document}
 
 
 def create_base_app(title: str) -> FastAPI:

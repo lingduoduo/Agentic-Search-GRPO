@@ -1,8 +1,7 @@
-"""FastAPI server for Google Custom Search retrieval."""
+"""Google Custom Search web-search engine."""
 
 from __future__ import annotations
 
-import argparse
 import asyncio
 import os
 import random
@@ -18,22 +17,15 @@ try:
 except ImportError:  # pragma: no cover - optional dependency
     bs4 = None
 
-from src.internal.servers.app import (
-    add_host_port_args,
-    create_search_app,
-    format_document,
-    load_environment,
-    run_uvicorn_app,
-)
+from src.internal.core.retrievers.web_search.document_format import format_document
 
 try:
     import chardet
 except ImportError:  # pragma: no cover - fallback for lean environments
     chardet = None
 
+
 DEFAULT_TOPK = 3
-DEFAULT_HOST = "0.0.0.0"
-DEFAULT_PORT = 8000
 MAX_GOOGLE_RESULTS_PER_PAGE = 10
 
 USER_AGENTS = [
@@ -302,53 +294,3 @@ class OnlineSearchEngine:
                     return contexts
 
         return contexts
-
-
-def create_app(config: OnlineSearchConfig):
-    return create_search_app("Google Search Proxy Server", OnlineSearchEngine(config))
-
-
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Launch online search server.")
-    parser.add_argument(
-        "--api_key",
-        type=str,
-        default=os.getenv("GOOGLE_API_KEY"),
-        help="API key for Google search",
-    )
-    parser.add_argument(
-        "--cse_id",
-        type=str,
-        default=os.getenv("GOOGLE_CSE_ID"),
-        help="CSE ID for Google search",
-    )
-    parser.add_argument(
-        "--topk",
-        type=int,
-        default=DEFAULT_TOPK,
-        help="Number of results to return per query",
-    )
-    parser.add_argument(
-        "--snippet_only",
-        action="store_true",
-        help="If set, only return snippets; otherwise, return fetched page context.",
-    )
-    add_host_port_args(parser, "GOOGLE_SEARCH_HOST", "GOOGLE_SEARCH_PORT")
-    return parser.parse_args()
-
-
-def main() -> None:
-    load_environment()
-    args = parse_args()
-    config = OnlineSearchConfig(
-        api_key=args.api_key,
-        cse_id=args.cse_id,
-        topk=args.topk,
-        snippet_only=args.snippet_only,
-    )
-    app = create_app(config)
-    run_uvicorn_app(app, host=args.host, port=args.port)
-
-
-if __name__ == "__main__":
-    main()
