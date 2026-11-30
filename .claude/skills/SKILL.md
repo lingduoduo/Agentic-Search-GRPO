@@ -50,13 +50,13 @@ python3 -m examples.run_agentic_search \
 
 ```bash
 # Demo — TF-IDF over a local corpus (no Java, no FAISS)
-python3 -m src.internal.servers.retrieval.demo --corpus_path data/corpus.jsonl
+python3 -m src.app.http.retrieval_demo --corpus_path data/corpus.jsonl
 
 # Hybrid — RRF-fused dense E5 + sparse TF-IDF (add --no-dense for TF-IDF only)
-python3 -m src.internal.servers.retrieval.hybrid --corpus_path data/corpus.jsonl
+python3 -m src.app.http.retrieval_hybrid --corpus_path data/corpus.jsonl
 
 # Standalone cross-encoder reranker
-python3 -m src.internal.servers.retrieval.rerank
+python3 -m src.app.http.retrieval_rerank
 ```
 
 ### Run a deterministic search trace (no model required)

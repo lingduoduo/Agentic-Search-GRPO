@@ -47,7 +47,7 @@ The CLI talks to a **running backend** (it is a client, not a standalone tool):
 
 ```bash
 # terminal 1 — retrieval server (see the main README for options)
-python3 -m src.internal.servers.retrieval.demo --corpus demo
+python3 -m src.app.http.retrieval_demo --corpus demo
 
 # terminal 2 — web backend on :7860 (the CLI's default target)
 PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860

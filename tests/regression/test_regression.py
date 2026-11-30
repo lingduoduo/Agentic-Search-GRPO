@@ -10,7 +10,10 @@ from src.internal.core.indexing.index_builder import (
     prepare_texts,
     resolve_pooling_method,
 )
-from src.internal.servers.retrieval.rerank import passage_to_string, string_to_document
+from src.internal.core.retrievers.sentence_transformer_reranker import (
+    passage_to_string,
+    string_to_document,
+)
 from src.internal.core.retrievers.web_search.document_format import format_document
 from src.internal.core.indexing.text import (
     extract_keywords,

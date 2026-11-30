@@ -12,7 +12,7 @@ import json
 import pytest
 
 from examples import beir_to_corpus
-from src.internal.servers.retrieval.corpus_registry import (
+from src.internal.service.corpus_registry_service import (
     load_manifest,
     resolve_corpus_docs,
 )

@@ -13,7 +13,7 @@ boundary — and assert two things that must always hold together:
 2. the documents that come back are enforced.
 
 Serializing without enforcing is the more dangerous half: the retrieval servers
-this project ships (`demo.py`, `hybrid.py`) accept a `filters` field and ignore
+this project ships (`retrieval_demo.py`, `retrieval_hybrid.py`) accept a `filters` field and ignore
 it, so an unpaired payload turns a fail-closed crash into a silent leak.
 """
 

@@ -154,7 +154,7 @@ continue from retrieval evidence.
 
 ## Retrieval setup
 
-`src.internal.core.indexing` is the single indexing entry point — filtering, chunking, embedding, retry-isolated writes, and failure reporting. Query-time retrievers and the retrieval HTTP client live in `src.internal.core.rag`. Reranker utilities live in `src.internal.servers.retrieval`.
+`src.internal.core.indexing` is the single indexing entry point — filtering, chunking, embedding, retry-isolated writes, and failure reporting. Query-time retrievers and the retrieval HTTP client live in `src.internal.core.rag`. Reranker utilities live in `src.internal.core.retrievers.sentence_transformer_reranker`.
 
 Index construction is a separate offline step: the `index_builder` CLI reads a corpus and writes the searchable sparse/dense indexes. Query requests consume those existing indexes; they do not re-ingest or retrain on documents.
 
@@ -235,25 +235,25 @@ ChunkingConfig(semantic_chunking=True, semantic_breakpoint_percentile=90.0)
 > prose and heading-structured Markdown well but does not specially protect richly
 > structured documents.
 
-**Retrieval servers** (`src/internal/servers/retrieval/`):
+**Retrieval servers** (`src/app/http/retrieval_*.py`):
 
 | Module | Description |
 |--------|-------------|
-| `demo.py` | TF-IDF over corpus.jsonl — no Java, no FAISS |
-| `hybrid.py` | RRF-fused dense (E5) + sparse TF-IDF; Java-free, FAISS-free — recommended for `AgenticRAGLoop` |
-| `server.py` | Full `RetrievalService` (BM25 / dense / hybrid, env-configured via `RETRIEVAL_BACKEND`) with per-mode + admin endpoints |
-| `rerank.py` | Standalone cross-encoder reranker (no retrieval) |
+| `retrieval_demo.py` | TF-IDF over corpus.jsonl — no Java, no FAISS |
+| `retrieval_hybrid.py` | RRF-fused dense (E5) + sparse TF-IDF; Java-free, FAISS-free — recommended for `AgenticRAGLoop` |
+| `retrieval_server.py` | Full `RetrievalService` (BM25 / dense / hybrid, env-configured via `RETRIEVAL_BACKEND`) with per-mode + admin endpoints |
+| `retrieval_rerank.py` | Standalone cross-encoder reranker (no retrieval) |
 
-> **Two independent local stacks, not one.** `demo.py` and `hybrid.py` are
+> **Two independent local stacks, not one.** `retrieval_demo.py` and `retrieval_hybrid.py` are
 > self-contained servers — sklearn TF-IDF (plus an in-memory e5 dot-product leg in
-> `hybrid.py`, no FAISS) — and expose `POST /retrieve` returning raw document
-> dicts. `server.py` is a *different* stack: it wraps `RetrievalService` →
+> `retrieval_hybrid.py`, no FAISS) — and expose `POST /retrieve` returning raw document
+> dicts. `retrieval_server.py` is a *different* stack: it wraps `RetrievalService` →
 > `LocalBackend` → Pyserini/Lucene BM25 + FAISS/e5 and exposes `POST /search`
 > returning `RetrievalResult`-shaped rows. They share neither code path nor API
 > shape, so "hybrid" names two different implementations depending on which server
 > you run. Everything below — reranking, retrieval optimization, query
 > transformation, and routing — applies to the `RetrievalService` stack
-> (`server.py` and the web backend), **not** to `demo.py`/`hybrid.py`.
+> (`retrieval_server.py` and the web backend), **not** to `retrieval_demo.py`/`retrieval_hybrid.py`.
 
 **Web search servers** (`src/app/http/web_search_*.py`; provider engines in `src/internal/core/retrievers/web_search/`):
 
@@ -267,13 +267,13 @@ ChunkingConfig(semantic_chunking=True, semantic_breakpoint_percentile=90.0)
 
 ```bash
 # Demo — TF-IDF, no Java/FAISS
-python3 -m src.internal.servers.retrieval.demo --corpus_path data/corpus.jsonl
+python3 -m src.app.http.retrieval_demo --corpus_path data/corpus.jsonl
 
 # Hybrid — RRF-fused dense E5 + sparse TF-IDF (add --no-dense for TF-IDF only)
-python3 -m src.internal.servers.retrieval.hybrid --corpus_path data/corpus.jsonl
+python3 -m src.app.http.retrieval_hybrid --corpus_path data/corpus.jsonl
 ```
 
-`demo.py` also takes `--ignore-acl`, which serves documents regardless of the
+`retrieval_demo.py` also takes `--ignore-acl`, which serves documents regardless of the
 request's `access_acl`. It exists so a client's own enforcement can be tested
 with nothing behind it — `examples/verify_identity_capabilities.sh` starts the
 server this way, because both bundled servers honouring `access_acl` would
@@ -283,7 +283,7 @@ Default off; no shipped entry point sets it.
 All three bundled retrieval servers apply the same ACL rule,
 `src/internal/core/retrievers/acl.py::acl_allows`: the request's `access_acl` must
 intersect the document's declared `acl`, and a document that declares none is
-public. `demo.py` and `hybrid.py` apply it per document; `server.py` applies it
+public. `retrieval_demo.py` and `retrieval_hybrid.py` apply it per document; `retrieval_server.py` applies it
 inside the `RetrievalService` local backend, where every other filter key is a
 metadata equality test.
 

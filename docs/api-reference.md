@@ -8,7 +8,7 @@ The retrieve → rank/rerank → grounded-inference composition is an internal i
 
 ## Retrieval server API
 
-The retrieval server (`src/internal/servers/retrieval/server.py`, examples use `:8001`) exposes the retrieval core over HTTP. The demo server (`demo.py`, TF-IDF) only serves `POST /retrieve`; the full server below adds per-mode and admin endpoints.
+The retrieval server (`src/app/http/retrieval_server.py`, examples use `:8001`) exposes the retrieval core over HTTP. The demo server (`retrieval_demo.py`, TF-IDF) only serves `POST /retrieve`; the full server below adds per-mode and admin endpoints.
 
 **Health:**
 ```bash
@@ -55,13 +55,13 @@ curl -s -X POST http://localhost:8001/internal/search/graph \
 # → retrieval_mode: "graph"
 ```
 
-**Demo server** (`demo.py`, TF-IDF, no Java/embeddings — note `topk`):
+**Demo server** (`retrieval_demo.py`, TF-IDF, no Java/embeddings — note `topk`):
 ```bash
 curl -s -X POST http://localhost:8001/retrieve \
   -H "Content-Type: application/json" -d '{"query": "what is FAISS?", "topk": 5}'
 ```
 
-**Standalone reranker** (`rerank.py` — batch interface: `queries` + per-query `documents` lists):
+**Standalone reranker** (`retrieval_rerank.py` — batch interface: `queries` + per-query `documents` lists):
 ```bash
 curl -s -X POST http://localhost:8001/rerank \
   -H "Content-Type: application/json" \

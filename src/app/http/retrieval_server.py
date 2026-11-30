@@ -10,64 +10,26 @@ import os
 import time
 
 from fastapi import Depends, FastAPI
-from pydantic import BaseModel, ConfigDict, Field
 
 from src.config import AppSettings, load_app_settings
 
-from src.internal.core.retrievers.backends.base import RetrievalResult
 from src.internal.core.retrievers.service import RetrievalService
 from src.internal.middleware.auth_middleware import make_require_admin
+from src.internal.schema.retrieval_schema import (
+    RetrievalConfigPatch,
+    SearchRequest,
+    SearchResponse,
+    _to_item,
+)
 
 logger = logging.getLogger(__name__)
-
-
-class SearchRequest(BaseModel):
-    query: str = Field(..., min_length=1)
-    top_k: int = Field(default=5, ge=1, le=50)
-    filters: dict | None = None
-
-
-class SearchResultItem(BaseModel):
-    doc_id: str
-    title: str
-    text: str
-    url: str | None = None
-    score: float
-    metadata: dict = Field(default_factory=dict)
-
-
-class SearchResponse(BaseModel):
-    results: list[SearchResultItem]
-    retrieval_mode: str
-    executed_queries: list[str]
-    latency_ms: float
-
-
-class RetrievalConfigPatch(BaseModel):
-    """Only what the running service actually applies. RRF k and MMR lambda
-    are fixed when the service is built, so they are not accepted here."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    result_cache_ttl: int | None = Field(default=None, ge=0)
-
-
-def _to_item(r: RetrievalResult) -> SearchResultItem:
-    return SearchResultItem(
-        doc_id=r.doc_id,
-        title=r.title,
-        text=r.text,
-        url=r.url,
-        score=r.score,
-        metadata=r.metadata,
-    )
 
 
 def create_app(
     service: RetrievalService | None = None,
     app_settings: AppSettings | None = None,
 ) -> FastAPI:
-    from src.internal.servers.retrieval.eval_router import create_eval_router
+    from src.internal.handler.retrieval_eval_handler import create_eval_router
 
     _service = service or RetrievalService.from_env()
     # Everything but /health and /search is operator surface: stats, config,
@@ -112,7 +74,7 @@ def create_app(
     app.include_router(create_eval_router(_service, require_admin=require_admin))
 
     # Optimization admin endpoints
-    from src.internal.servers.retrieval.optimize_router import create_optimize_router
+    from src.internal.handler.retrieval_optimize_handler import create_optimize_router
 
     app.include_router(create_optimize_router(require_admin=require_admin))
 

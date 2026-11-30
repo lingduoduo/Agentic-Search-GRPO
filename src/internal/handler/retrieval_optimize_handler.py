@@ -11,40 +11,14 @@ from collections.abc import Callable
 from dataclasses import asdict
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel
 
 from src.internal.core.retrievers.bm25_tuner import BM25Tuner
 from src.internal.core.retrievers.fusion_learner import FusionLearner
 from src.internal.core.retrievers.fusion import FusionWeights
+from src.internal.schema.retrieval_schema import BM25TuneRequest, FusionWeightsRequest
+from src.internal.service.retrieval_service import _make_service
 
 logger = logging.getLogger(__name__)
-
-
-class BM25TuneRequest(BaseModel):
-    qa_pairs_path: str
-    k1_range: list[float] | None = None
-    b_range: list[float] | None = None
-
-
-class FusionWeightsRequest(BaseModel):
-    qa_pairs_path: str
-    w_sparse_range: list[float] | None = None
-
-
-def _make_service(
-    *,
-    bm25_k1: float | None = None,
-    bm25_b: float | None = None,
-    fusion_weights: FusionWeights | None = None,
-) -> object:
-    from src.internal.core.retrievers.service import RetrievalService
-
-    return RetrievalService.from_env(
-        bm25_k1=bm25_k1,
-        bm25_b=bm25_b,
-        fusion_weights=fusion_weights,
-        use_result_cache=False,
-    )
 
 
 def create_optimize_router(require_admin: Callable | None = None) -> APIRouter:

@@ -1,6 +1,6 @@
 """Hybrid retrieval server — RRF-fused dense (e5, in-memory) + sparse (TF-IDF).
 
-Java-free and FAISS-free. Exposes the same /retrieve API as demo.py so the web
+Java-free and FAISS-free. Exposes the same /retrieve API as retrieval_demo.py so the web
 backend's "Local Retrieval" provider gets hybrid results with no changes.
 """
 
@@ -8,108 +8,27 @@ from __future__ import annotations
 
 import argparse
 import logging
-from collections.abc import Callable
 
-import numpy as np
-
-from src.internal.core.indexing.hybrid_retriever import combine_retrieval_results
 from src.app.http.search_server_common import (
     add_host_port_args,
     create_base_app,
     load_environment,
     run_uvicorn_app,
 )
-from src.internal.servers.retrieval.demo import (
-    DEFAULT_TOPK,
-    RetrieveRequest,
-    TfidfRetriever,
-    _allowed_by_acl,
+from src.app.http.retrieval_demo import _allowed_by_acl
+from src.internal.core.retrievers.local_hybrid import (
+    DenseEmbeddingRetriever,
+    _fuse_rows,
+    build_e5_encoder,
 )
+from src.internal.core.retrievers.tfidf import TfidfRetriever
+from src.internal.schema.retrieval_demo_schema import DEFAULT_TOPK, RetrieveRequest
 
 
 logger = logging.getLogger(__name__)
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8001
-DEFAULT_MODEL = "intfloat/e5-base-v2"
-
-
-def _passage_text(doc: dict) -> str:
-    body = doc.get("contents", doc.get("text", ""))
-    return f"passage: {doc.get('title', '')} {body}".strip()
-
-
-def _as_document(doc: dict, index: int) -> dict:
-    return {
-        "id": doc.get("id", str(index)),
-        "title": doc.get("title", ""),
-        "text": doc.get("contents", doc.get("text", "")),
-        "url": doc.get("url"),
-        # Forward corpus metadata (incl. the per-document "source") so result
-        # cards can show a real origin instead of the generic provider label.
-        "metadata": doc.get("metadata") or {},
-    }
-
-
-class DenseEmbeddingRetriever:
-    """Dense retrieval over an in-memory e5 embedding matrix (no FAISS).
-
-    Embeds corpus passages once at construction; retrieve() encodes each query
-    as "query: <q>" and ranks documents by dot product (embeddings are
-    L2-normalized, so dot product == cosine similarity).
-    """
-
-    def __init__(
-        self, docs: list[dict], *, encoder: Callable[[list[str]], np.ndarray]
-    ) -> None:
-        self._docs = docs
-        self._encoder = encoder
-        if docs:
-            self._matrix = encoder([_passage_text(d) for d in docs])
-        else:
-            self._matrix = np.empty((0, 0), dtype=np.float32)
-
-    def retrieve(self, queries: list[str], topk: int) -> list[list[dict]]:
-        if self._matrix.size == 0:
-            return [[] for _ in queries]
-        query_vecs = self._encoder([f"query: {q}" for q in queries])
-        sims = query_vecs @ self._matrix.T
-        results: list[list[dict]] = []
-        for row in sims:
-            ranked = sorted(enumerate(row), key=lambda x: x[1], reverse=True)[:topk]
-            results.append(
-                [
-                    {"document": _as_document(self._docs[i], i), "score": float(score)}
-                    for i, score in ranked
-                ]
-            )
-        return results
-
-
-def build_e5_encoder(
-    model_name: str = DEFAULT_MODEL, device: str = "mps"
-) -> Callable[[list[str]], np.ndarray]:
-    from sentence_transformers import SentenceTransformer
-
-    model = SentenceTransformer(model_name, device=device)
-
-    def encode(texts: list[str]) -> np.ndarray:
-        return model.encode(
-            texts, normalize_embeddings=True, convert_to_numpy=True
-        ).astype(np.float32)
-
-    encode.model_id = model_name  # type: ignore[attr-defined]
-    return encode
-
-
-def _fuse_rows(
-    dense_rows: list[list[dict]], sparse_rows: list[list[dict]], topk: int
-) -> list[list[dict]]:
-    fused: list[list[dict]] = []
-    for dense_row, sparse_row in zip(dense_rows, sparse_rows):
-        result_sets = [sparse_row] if not dense_row else [dense_row, sparse_row]
-        fused.append(combine_retrieval_results(result_sets)[:topk])
-    return fused
 
 
 def create_app(*, dense: object | None, sparse: object):
@@ -186,7 +105,7 @@ def _build_dense(docs: list[dict], device: str) -> DenseEmbeddingRetriever | Non
 def main() -> None:
     load_environment()
     args = parse_args()
-    from src.internal.servers.retrieval.corpus_registry import resolve_corpus_docs
+    from src.internal.service.corpus_registry_service import resolve_corpus_docs
 
     docs = resolve_corpus_docs(args.corpus or args.corpus_path)
     sparse = TfidfRetriever.from_docs(docs)

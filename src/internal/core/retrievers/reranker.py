@@ -12,7 +12,9 @@ from typing import Literal
 
 from src.internal.core.retrievers.backends.base import RetrievalResult
 from src.internal.core.retrievers.passage_truncator import PassageTruncator
-from src.internal.servers.retrieval.rerank import SentenceTransformerReranker
+from src.internal.core.retrievers.sentence_transformer_reranker import (
+    SentenceTransformerReranker,
+)
 
 try:
     from src.internal.core.retrievers.cohere_rerank import cohere_rerank_api

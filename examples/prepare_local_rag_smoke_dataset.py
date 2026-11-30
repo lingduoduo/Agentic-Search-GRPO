@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from src.internal.servers.retrieval.demo import TfidfRetriever
+from src.internal.core.retrievers.tfidf import TfidfRetriever
 from src.training.post_training.data import (
     build_search_rag_record,
     format_rag_reference,
@@ -51,7 +51,7 @@ def _load_corpus_docs(corpus: str | Path) -> list[dict[str, Any]]:
     path still reports which file is missing or empty rather than listing the
     registry.
     """
-    from src.internal.servers.retrieval.corpus_registry import (
+    from src.internal.service.corpus_registry_service import (
         load_manifest,
         resolve_corpus_docs,
     )

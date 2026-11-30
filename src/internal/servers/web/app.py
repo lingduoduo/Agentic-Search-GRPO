@@ -619,7 +619,7 @@ def _register_routers(
     app.include_router(create_analytics_router(db, settings))
 
     # --- Retrieval feedback ---
-    from src.internal.servers.retrieval.feedback_router import create_feedback_router
+    from src.internal.handler.retrieval_feedback_handler import create_feedback_router
 
     app.include_router(create_feedback_router(db))
 
@@ -1077,7 +1077,7 @@ def _direct_gate_decision(
 def _enforce_access(documents: list, filters) -> list:
     """Drop documents the caller may not see.
 
-    Filters are sent to the retrieval server, and `demo.py`, `hybrid.py` and the
+    Filters are sent to the retrieval server, and `retrieval_demo.py`, `retrieval_hybrid.py` and the
     full RetrievalService all honour them — but a third-party backend need not,
     so passing filters down is not enforcement on its own and this route checks
     the returned documents itself. Documents that declare no ACL are public (see
@@ -1746,11 +1746,11 @@ def create_web_app(
         # server's routes in-process. load_app_settings already points
         # retrieval_url here unless AGENTIC_SEARCH_RETRIEVAL_URL overrides it.
         # Imported lazily so the default path does not load scikit-learn.
-        from src.internal.servers.retrieval.corpus_registry import (
+        from src.internal.service.corpus_registry_service import (
             resolve_corpus_docs,
         )
-        from src.internal.servers.retrieval.demo import TfidfRetriever
-        from src.internal.servers.retrieval.demo import (
+        from src.internal.core.retrievers.tfidf import TfidfRetriever
+        from src.app.http.retrieval_demo import (
             create_app as create_retrieval_app,
         )
 
@@ -3442,7 +3442,7 @@ async def _run_hybrid_search(
             )
         if provider == "retrieval":
             # Paired with the `_filters_payload` sent above: the retrieval
-            # server may ignore the `filters` field (demo.py and hybrid.py do),
+            # server may ignore the `filters` field (retrieval_demo.py and retrieval_hybrid.py do),
             # so what it returned is checked here rather than by each caller of
             # `_run_hybrid_search` — one of which was missed and leaked.
             docs = _enforce_access(docs, filters)

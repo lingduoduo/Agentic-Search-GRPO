@@ -394,7 +394,10 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
         "src.internal.core.retrievers.web_search.serp",
         "SerpSearchEngine",
     ),
-    "RerankerConfig": ("src.internal.servers.retrieval.rerank", "RerankerConfig"),
+    "RerankerConfig": (
+        "src.internal.core.retrievers.sentence_transformer_reranker",
+        "RerankerConfig",
+    ),
     "create_base_app": ("src.app.http.search_server_common", "create_base_app"),
     "create_search_app": ("src.app.http.search_server_common", "create_search_app"),
     "format_document": (
@@ -427,15 +430,21 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
         "src.internal.core.indexing.retrieval",
         "DenseRetrieverConfig",
     ),
-    # internal.servers.retrieval.rerank
+    # internal.core.retrievers.sentence_transformer_reranker
     "SentenceTransformerReranker": (
-        "src.internal.servers.retrieval.rerank",
+        "src.internal.core.retrievers.sentence_transformer_reranker",
         "SentenceTransformerReranker",
     ),
-    "get_reranker": ("src.internal.servers.retrieval.rerank", "get_reranker"),
-    "passage_to_string": ("src.internal.servers.retrieval.rerank", "passage_to_string"),
+    "get_reranker": (
+        "src.internal.core.retrievers.sentence_transformer_reranker",
+        "get_reranker",
+    ),
+    "passage_to_string": (
+        "src.internal.core.retrievers.sentence_transformer_reranker",
+        "passage_to_string",
+    ),
     "string_to_document": (
-        "src.internal.servers.retrieval.rerank",
+        "src.internal.core.retrievers.sentence_transformer_reranker",
         "string_to_document",
     ),
     # backend.document_index.text

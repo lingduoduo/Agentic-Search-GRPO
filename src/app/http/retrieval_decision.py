@@ -7,7 +7,6 @@ import logging
 from dataclasses import asdict
 
 from fastapi import HTTPException
-from pydantic import BaseModel, Field, model_validator
 
 from src.internal.core.indexing.decision_retriever import (
     DecisionRetriever,
@@ -19,28 +18,9 @@ from src.app.http.search_server_common import (
     load_environment,
     run_uvicorn_app,
 )
+from src.internal.schema.retrieval_decision_schema import RetrieveRequest
 
 logger = logging.getLogger(__name__)
-
-
-class RetrieveRequest(BaseModel):
-    query: str | None = Field(default=None, min_length=1)
-    queries: list[str] | None = Field(default=None, min_length=1, max_length=32)
-    topk: int = Field(default=5, ge=1)
-    return_scores: bool = False
-    filters: dict | None = None
-    include_trace: bool = False
-
-    @model_validator(mode="after")
-    def validate_queries(self) -> RetrieveRequest:
-        if (self.query is None) == (self.queries is None):
-            raise ValueError("Provide exactly one of query or queries")
-        if any(not query.strip() for query in self.resolved_queries()):
-            raise ValueError("Queries must not be blank")
-        return self
-
-    def resolved_queries(self) -> list[str]:
-        return [self.query] if self.query is not None else self.queries or []
 
 
 def create_app(retriever: DecisionRetriever):
@@ -119,7 +99,7 @@ def main() -> None:
     load_environment()
     args = parse_args()
     from src.internal.core.indexing.decision_model import LocalDecisionModel
-    from src.internal.servers.retrieval.corpus_registry import resolve_corpus_docs
+    from src.internal.service.corpus_registry_service import resolve_corpus_docs
 
     config = DecisionRetrieverConfig(
         beam_width=args.beam_width,

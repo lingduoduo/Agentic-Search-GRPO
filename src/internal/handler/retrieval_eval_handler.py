@@ -10,47 +10,18 @@ import time
 from collections.abc import Callable
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
 
 from src.internal.core.retrievers.backends.base import RetrievalResult
 from src.internal.core.retrievers.fusion import mmr_rerank, rrf_fuse
-from src.internal.core.retrievers.reranker_factory import build_reranker_from_env
 from src.internal.core.retrievers.service import RetrievalService
-from src.internal.servers.retrieval.server import SearchResponse, _to_item
-
-
-def _maybe_rerank(
-    results: list[RetrievalResult], query: str, top_k: int, mode: str, do_rerank: bool
-) -> tuple[list[RetrievalResult], str]:
-    """Apply the env-configured cross-encoder when requested.
-
-    Returns ``(reranked, "{mode}+reranked")`` if a reranker is configured, else
-    ``(results, mode)`` unchanged — so "no reranker active" stays visible and the
-    debug surface never errors.
-    """
-    if not do_rerank:
-        return results, mode
-    reranker = build_reranker_from_env()
-    if reranker is None:
-        return results, mode
-    return reranker.rerank(query, results, top_k), f"{mode}+reranked"
-
-
-class InternalSearchRequest(BaseModel):
-    query: str = Field(..., min_length=1)
-    top_k: int = Field(default=5, ge=1, le=100)
-    rerank: bool = False
-
-
-class HybridSearchRequest(InternalSearchRequest):
-    rrf_k: int = Field(default=60, ge=10, le=200)
-    mmr_lambda: float = Field(default=0.5, ge=0.0, le=1.0)
-    over_fetch: int = Field(default=2, ge=1, le=4)
-
-
-class GraphSearchRequest(InternalSearchRequest):
-    initial_k: int = Field(default=5, ge=1, le=50)
-    max_entity_queries: int = Field(default=3, ge=0, le=10)
+from src.internal.schema.retrieval_schema import (
+    GraphSearchRequest,
+    HybridSearchRequest,
+    InternalSearchRequest,
+    SearchResponse,
+    _to_item,
+)
+from src.internal.service.retrieval_service import _maybe_rerank
 
 
 def create_eval_router(

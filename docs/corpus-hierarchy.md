@@ -456,7 +456,7 @@ gold relevance labels are provided by tree construction.
 ## Serve a saved hierarchy
 
 ```sh
-python -m src.internal.servers.retrieval.decision \
+python -m src.app.http.retrieval_decision \
   --hierarchy indexes/support-tree.json \
   --model /path/to/local/instruct-model \
   --group-beam-width 5 \

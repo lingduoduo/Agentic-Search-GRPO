@@ -1,6 +1,6 @@
 import json
 
-from src.internal.servers.retrieval.demo import TfidfRetriever
+from src.internal.core.retrievers.tfidf import TfidfRetriever
 
 
 def _write_corpus(tmp_path, docs):

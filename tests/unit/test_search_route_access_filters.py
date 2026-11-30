@@ -108,7 +108,7 @@ def test_no_filters_preserves_direct_first_behavior(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# Enforcement, not just plumbing. demo.py and hybrid.py ignore the `filters`
+# Enforcement, not just plumbing. retrieval_demo.py and retrieval_hybrid.py ignore the `filters`
 # they are sent — only the full RetrievalService honours them — so the route
 # must drop inaccessible documents itself rather than trusting the server.
 # ---------------------------------------------------------------------------

@@ -2,13 +2,13 @@ import json
 
 import pytest
 
-from src.internal.servers.retrieval.corpus_registry import (
+from src.internal.service.corpus_registry_service import (
     load_manifest,
     register_corpus,
     resolve_corpus_docs,
     unregister_corpus,
 )
-from src.internal.servers.retrieval.demo import TfidfRetriever
+from src.internal.core.retrievers.tfidf import TfidfRetriever
 
 
 def _write_corpus(path, docs):

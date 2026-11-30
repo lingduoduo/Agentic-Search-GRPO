@@ -2,35 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Literal
-
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel
 
+from src.internal.schema.retrieval_feedback_schema import FeedbackRequest
+from src.internal.schema.retrieval_feedback_schema import FeedbackResponse
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.middleware.auth_middleware import caller_may_use_session
 from src.internal.service.auth.user_resolution import resolve_active_user
-
-
-FeedbackTarget = Literal["retrieval", "generation", "overall"]
-
-
-class FeedbackRequest(BaseModel):
-    session_id: str
-    signal: Literal["thumbs_up", "thumbs_down"]
-    # What the signal is about: the documents that were retrieved, the answer
-    # written from them, or the turn as a whole. A thumbs-down on "retrieval"
-    # says the sources were wrong; on "generation" that the answer was wrong
-    # given the sources.
-    target: FeedbackTarget = "overall"
-    note: str | None = None
-    source: str | None = None
-    parent_feedback_id: str | None = None
-    correlation_id: str | None = None
-
-
-class FeedbackResponse(BaseModel):
-    ok: bool
 
 
 def create_feedback_router(db: AgenticSearchStore) -> APIRouter:

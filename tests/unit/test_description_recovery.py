@@ -10,7 +10,7 @@ from src.internal.core.indexing.decision_retriever import (
     DecisionRetrieverConfig,
 )
 from src.internal.core.indexing.hierarchy import HierarchyConfig, build_hierarchy
-from src.internal.servers.retrieval.decision import create_app
+from src.app.http.retrieval_decision import create_app
 
 
 class Judge:

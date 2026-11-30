@@ -103,8 +103,8 @@ pip install -r requirements-training.txt          # datasets/pyarrow for example
 pip install -r requirements-unit-test.txt         # the CI unit-test install
 ```
 
-`requirements-retrieval-heavy.txt` is only needed for `servers/retrieval/server.py`
-with `RETRIEVAL_BACKEND` set to a FAISS or BM25 backend; `demo.py` and `hybrid.py`
+`requirements-retrieval-heavy.txt` is only needed for `src/app/http/retrieval_server.py`
+with `RETRIEVAL_BACKEND` set to a FAISS or BM25 backend; `retrieval_demo.py` and `retrieval_hybrid.py`
 do not use it. pyserini additionally needs a JVM. Both imports are deferred, so
 their absence degrades those backends rather than breaking startup.
 
@@ -112,16 +112,16 @@ their absence degrades those backends rather than breaking startup.
 
 ```bash
 # Terminal 1 — retrieval server (demo TF-IDF, port 8001)
-python3 -m src.internal.servers.retrieval.demo --corpus_path data/corpus.jsonl
+python3 -m src.app.http.retrieval_demo --corpus_path data/corpus.jsonl
 
 # Terminal 1 alt — hybrid: RRF-fused dense e5 + sparse TF-IDF, drop-in for demo
-python3 -m src.internal.servers.retrieval.hybrid --corpus_path data/corpus.jsonl
+python3 -m src.app.http.retrieval_hybrid --corpus_path data/corpus.jsonl
 # add --no-dense to force TF-IDF only (skips the e5 model download)
 # dense setup / "Dense leg unavailable" troubleshooting: docs/hybrid-dense-setup.md
 
 # Optional — cross-encoder reranker (Terminal 1b). Then set the env on the web
 # backend and restart it so retrieved docs are reranked before display:
-python3 -m src.internal.servers.retrieval.rerank --port 8002
+python3 -m src.app.http.retrieval_rerank --port 8002
 # web backend env: AGENTIC_SEARCH_RERANK_URL=http://localhost:8002/rerank
 
 # Optional — browser web search (Terminal 1c). `web_search` tries SerpAPI first
@@ -196,11 +196,12 @@ The system has three layers that run as separate processes:
 **1. Retrieval servers**
 Multiple interchangeable backends behind the same `/retrieve` API.
 
-Retrieval (`src/internal/servers/retrieval/`):
-- `demo.py` — TF-IDF over a local corpus.jsonl, no Java required
-- `hybrid.py` — RRF-fused dense (e5) + sparse TF-IDF; Java-free, FAISS-free
-- `server.py` — full `RetrievalService` (BM25 / dense via FAISS / hybrid, env-configured via `RETRIEVAL_BACKEND`) with per-mode + admin endpoints
-- `rerank.py` — standalone cross-encoder reranker
+Retrieval (entry points `src/app/http/retrieval_*.py`; their routers are
+`src/internal/handler/retrieval_{eval,optimize,feedback}_handler.py`):
+- `retrieval_demo.py` — TF-IDF over a local corpus.jsonl, no Java required
+- `retrieval_hybrid.py` — RRF-fused dense (e5) + sparse TF-IDF; Java-free, FAISS-free
+- `retrieval_server.py` — full `RetrievalService` (BM25 / dense via FAISS / hybrid, env-configured via `RETRIEVAL_BACKEND`) with per-mode + admin endpoints
+- `retrieval_rerank.py` — standalone cross-encoder reranker
 
 The QueryRouter's offline scikit-learn trainer lives with the retrievers at
 `src/internal/core/retrievers/train_query_router.py` (it is not LLM post-training, so it is

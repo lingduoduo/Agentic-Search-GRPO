@@ -1,4 +1,4 @@
-"""Tests for the new retrieval service FastAPI app (server.py)."""
+"""Tests for the new retrieval service FastAPI app (retrieval_server.py)."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 
 from src.internal.core.retrievers.backends.base import RetrievalResult
 from src.internal.core.retrievers.service import RetrievalService
-from src.internal.servers.retrieval.server import create_app
+from src.app.http.retrieval_server import create_app
 
 
 def _make_service(

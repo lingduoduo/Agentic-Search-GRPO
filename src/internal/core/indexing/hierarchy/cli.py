@@ -117,7 +117,7 @@ def _load_documents(spec):
                     raise ValueError(f"{spec}:{number}: document must be a JSON object")
                 documents.append(document)
         return documents
-    from src.internal.servers.retrieval.corpus_registry import resolve_corpus_docs
+    from src.internal.service.corpus_registry_service import resolve_corpus_docs
 
     return resolve_corpus_docs(spec)
 

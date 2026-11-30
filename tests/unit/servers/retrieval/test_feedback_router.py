@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from src.internal.service.store_service import AgenticSearchStore
-from src.internal.servers.retrieval.feedback_router import create_feedback_router
+from src.internal.handler.retrieval_feedback_handler import create_feedback_router
 
 
 def _store(*session_ids: str) -> AgenticSearchStore:

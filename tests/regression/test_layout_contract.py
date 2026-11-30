@@ -26,10 +26,10 @@ RETIRED_ROOTS_FILE = FIXTURES / "retired_roots.txt"
 # returning one; ``_factory_args`` supplies what a factory needs to be called.
 ENTRY_POINTS: dict[str, tuple[str, str]] = {
     "web": ("src.internal.servers.web.app", "create_web_app"),
-    "demo": ("src.internal.servers.retrieval.demo", "create_app"),
-    "hybrid": ("src.internal.servers.retrieval.hybrid", "create_app"),
-    "server": ("src.internal.servers.retrieval.server", "create_app"),
-    "rerank": ("src.internal.servers.retrieval.rerank", "create_app"),
+    "demo": ("src.app.http.retrieval_demo", "create_app"),
+    "hybrid": ("src.app.http.retrieval_hybrid", "create_app"),
+    "server": ("src.app.http.retrieval_server", "create_app"),
+    "rerank": ("src.app.http.retrieval_rerank", "create_app"),
     "serp": ("src.app.http.web_search_serp", "create_app"),
     "google": ("src.app.http.web_search_google", "create_app"),
     "browser": ("src.app.http.web_search_browser", "create_app"),
@@ -96,7 +96,7 @@ def _route_pairs(app: FastAPI) -> list[tuple[str, str]]:
 def _factory_args(name: str, monkeypatch) -> tuple[tuple, dict]:
     """Arguments that let each factory build without network or model files."""
     if name in ("demo", "hybrid"):
-        from src.internal.servers.retrieval.demo import TfidfRetriever
+        from src.internal.core.retrievers.tfidf import TfidfRetriever
 
         sparse = TfidfRetriever.from_docs([{"id": "1", "contents": "alpha beta"}])
         if name == "demo":
@@ -105,7 +105,7 @@ def _factory_args(name: str, monkeypatch) -> tuple[tuple, dict]:
     if name == "server":
         return (), {"service": MagicMock()}
     if name == "rerank":
-        from src.internal.servers.retrieval import rerank
+        from src.app.http import retrieval_rerank as rerank
 
         monkeypatch.setattr(rerank, "get_reranker", lambda config: MagicMock())
         return (rerank.RerankerConfig(),), {}

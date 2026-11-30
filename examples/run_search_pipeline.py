@@ -37,7 +37,7 @@ from src.internal.core.rag.utils import (
     documents_from_search_results,
     merge_adjacent_documents,
 )
-from src.internal.servers.retrieval.demo import TfidfRetriever
+from src.internal.core.retrievers.tfidf import TfidfRetriever
 
 ADMIN_GROUP = "search-admins"
 OWNER_EMAIL = "owner@example.test"

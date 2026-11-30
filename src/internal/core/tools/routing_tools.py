@@ -47,7 +47,7 @@ def build_search_routing_tool(
     for, and an opaque name costs tool-selection accuracy on small models.
 
     ``filters`` are both sent to retrieval and enforced on what comes back.
-    Sending alone is not enforcement: ``demo.py`` and ``hybrid.py`` accept the
+    Sending alone is not enforcement: ``retrieval_demo.py`` and ``retrieval_hybrid.py`` accept the
     field and ignore it, so an unpaired send would hand the model documents the
     caller may not read. ``None`` keeps the tool unfiltered for callers that
     have no identity (training scripts, evals).

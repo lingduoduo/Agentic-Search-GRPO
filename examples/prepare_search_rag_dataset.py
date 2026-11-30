@@ -84,7 +84,7 @@ def load_corpus_by_id(corpus: str) -> dict[str, dict[str, Any]]:
     Accepts anything the retrieval servers accept: a name registered in
     data/corpora.json, a comma-list of names, "all", or a .jsonl path.
     """
-    from src.internal.servers.retrieval.corpus_registry import resolve_corpus_docs
+    from src.internal.service.corpus_registry_service import resolve_corpus_docs
 
     return {str(doc["id"]): doc for doc in resolve_corpus_docs(corpus)}
 

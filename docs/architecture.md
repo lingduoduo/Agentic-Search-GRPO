@@ -8,7 +8,7 @@ This guide explains the repository layout, agent families, request routing, and 
 
 ```
 src/
-├── app/http/                    # Standalone process entry points (argparse + app construction + uvicorn): search_server_common, web_search_{serp,google,browser}
+├── app/http/                    # Standalone process entry points (argparse + app construction + uvicorn): search_server_common, retrieval_{demo,hybrid,server,rerank,decision}, web_search_{serp,google,browser}
 ├── agents/                      # Agent loops (SearchAgentLoop, ToolAgentLoop, AgenticRAGLoop, …)
 ├── context/                     # Retrieval-grounded context & prompt builders
 ├── config/                      # Typed settings, timeouts, shared intent/contextvar modules
@@ -43,7 +43,7 @@ src/
     ├── core/memory/             # Conversation-memory store, curation & working memory (token-budgeted history + summaries)
     ├── prompts/                 # Prompt templates
     ├── resilience/              # Circuit breakers (SerpAPI, browser search, HTTP reranker, remote LLM servers)
-    ├── core/retrievers/         # Retrieval core: service, fusion, query transforms, routers; web_search/ provider engines (SerpAPI, Google, browser)
+    ├── core/retrievers/         # Retrieval core: service, fusion, query transforms, routers; the standalone servers' engines (tfidf, local_hybrid, sentence_transformer_reranker) and web_search/ provider engines (SerpAPI, Google, browser)
     ├── routing/                 # Routing layer: per-query router (heuristic default, optional logical/semantic strategies)
     ├── search/                  # SearchPipeline stages (context, retrieve, rank) + query processing
     ├── core/tools/              # Internal tool registry; search-source categories + auto selection (`search.py`, `category_selection.py`)
@@ -52,7 +52,6 @@ src/
         ├── sse.py               # The one SSE framer: anti-buffering headers + idle keepalive
         ├── evals/               # Evaluation endpoints
         ├── query_and_chat/      # Search and chat endpoints
-        ├── retrieval/           # Dense/sparse/rerank server entry points
         ├── tools/               # Tool-engine HTTP surface (/tool/*)
         └── web/                 # FastAPI app assembly
 bin/                             # Shell helpers (eval, training data generation)

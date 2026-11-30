@@ -391,7 +391,7 @@ def test_knn_router_refuses_to_run_without_its_index(tmp_path):
 
 
 def test_missing_corpus_file_exits_naming_it(monkeypatch, tmp_path):
-    import src.internal.servers.retrieval.corpus_registry as registry
+    import src.internal.service.corpus_registry_service as registry
 
     manifest = {"ghost": {"path": str(tmp_path / "ghost.jsonl")}}
     monkeypatch.setattr(registry, "load_manifest", lambda: manifest)

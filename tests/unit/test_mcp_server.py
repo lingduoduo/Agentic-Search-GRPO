@@ -34,7 +34,7 @@ def test_indexed_document_tools_do_not_import_raw_retrieval(module_name: str) ->
         "src.internal.core.rag.retrieval",
         "src.internal.core.indexing.retrieval",
         "src.internal.core.retrievers",
-        "src.internal.servers.retrieval",
+        "src.app.http.retrieval_",
     )
     forbidden_symbols = {
         "answer_with_retrieval",

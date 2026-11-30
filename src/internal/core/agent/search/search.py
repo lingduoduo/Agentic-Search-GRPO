@@ -617,7 +617,7 @@ class SearchAgentLoop(AgentLoopBase):
             return [[] for _ in queries]
         if filters is None:
             return results
-        # Enforce, don't just forward: demo.py and hybrid.py honour access_acl
+        # Enforce, don't just forward: retrieval_demo.py and retrieval_hybrid.py honour access_acl
         # but a third-party backend need not, and anything that reaches here
         # goes into the model's context — after which filtering is too late.
         return [[r for r in row if filters.matches(r.metadata)] for row in results]

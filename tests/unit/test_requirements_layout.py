@@ -37,7 +37,7 @@ def _packages(path: Path) -> set[str]:
 def test_the_heavy_backends_stay_out_of_the_serving_baseline():
     """faiss-cpu and pyserini are ~GBs the image cannot use.
 
-    Both are reachable from servers/retrieval/server.py, so they are real
+    Both are reachable from app/http/retrieval_server.py, so they are real
     dependencies of a backend -- just not of the demo/hybrid servers the compose
     stack runs, and pyserini needs a JVM the image does not install.
     """
@@ -91,8 +91,8 @@ def test_the_serving_baseline_still_carries_what_the_servers_import():
     for package in (
         "fastapi",
         "uvicorn",
-        "scikit-learn",  # demo.py TF-IDF
-        "sentence-transformers",  # hybrid.py dense leg, reranker, memory encoder
+        "scikit-learn",  # core/retrievers/tfidf.py
+        "sentence-transformers",  # local_hybrid.py dense leg, reranker, memory encoder
         "torch",
         "transformers",
         "redis",

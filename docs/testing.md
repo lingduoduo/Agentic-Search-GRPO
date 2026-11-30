@@ -122,7 +122,7 @@ The fallback tests assert that auto-search tries internal retrieval, then SerpAP
 ### End-to-end identity check
 
 `examples/verify_identity_capabilities.sh` runs the access-control property
-against a live stack: it starts `demo.py --ignore-acl` and the web backend over a
+against a live stack: it starts `retrieval_demo.py --ignore-acl` and the web backend over a
 two-document corpus, one public and one ACL'd to another user, then asserts that
 neither an anonymous nor a signed-in caller can read the restricted one.
 

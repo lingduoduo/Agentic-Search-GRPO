@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src.internal.core.indexing.decision_retriever import DecisionRetriever
-from src.internal.servers.retrieval.decision import create_app, main, parse_args
+from src.app.http.retrieval_decision import create_app, main, parse_args
 
 
 class Model:
@@ -154,16 +154,16 @@ def test_main_wires_corpus_model_configuration_and_http_app():
     ]
     with (
         patch.object(sys, "argv", argv),
-        patch("src.internal.servers.retrieval.decision.load_environment"),
+        patch("src.app.http.retrieval_decision.load_environment"),
         patch(
-            "src.internal.servers.retrieval.corpus_registry.resolve_corpus_docs",
+            "src.internal.service.corpus_registry_service.resolve_corpus_docs",
             return_value=[{"id": "d", "contents": "public answer"}],
         ) as resolve,
         patch(
             "src.internal.core.indexing.decision_model.LocalDecisionModel.from_pretrained",
             return_value=Model(),
         ) as build,
-        patch("src.internal.servers.retrieval.decision.run_uvicorn_app") as serve,
+        patch("src.app.http.retrieval_decision.run_uvicorn_app") as serve,
     ):
         main()
     resolve.assert_called_once_with("demo")

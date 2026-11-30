@@ -47,7 +47,7 @@ from src.internal.entity.record_entity import (
     DatasetUploadRecord,
 )
 from src.internal.middleware.auth_middleware import make_require_admin
-from src.internal.servers.retrieval import corpus_registry
+from src.internal.service import corpus_registry_service as corpus_registry
 from src.internal.servers.tools.api import Paginator
 from src.internal.servers.web.dataset_files import (
     ALLOWED_EXTENSIONS,
@@ -634,7 +634,7 @@ def create_datasets_router(
                 status_code=409, detail="This dataset has no enabled documents."
             )
         # Imported here so the web app does not load scikit-learn until used.
-        from src.internal.servers.retrieval.demo import TfidfRetriever
+        from src.internal.core.retrievers.tfidf import TfidfRetriever
 
         started = time.perf_counter()
         try:

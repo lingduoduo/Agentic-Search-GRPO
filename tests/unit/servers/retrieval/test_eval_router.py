@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from src.internal.core.retrievers.backends.base import RetrievalResult
 from src.internal.core.retrievers.service import RetrievalService
-from src.internal.servers.retrieval.eval_router import create_eval_router
+from src.internal.handler.retrieval_eval_handler import create_eval_router
 
 
 def _make_backend(sparse=None, dense=None):
@@ -124,7 +124,7 @@ class _ReverseReranker:
 
 
 def test_rerank_true_applies_reranker_and_tags_mode(monkeypatch):
-    import src.internal.servers.retrieval.eval_router as mod
+    import src.internal.service.retrieval_service as mod
 
     monkeypatch.setattr(mod, "build_reranker_from_env", lambda: _ReverseReranker())
     client = _app_with_router(
@@ -141,7 +141,7 @@ def test_rerank_true_applies_reranker_and_tags_mode(monkeypatch):
 
 
 def test_rerank_true_without_reranker_is_noop(monkeypatch):
-    import src.internal.servers.retrieval.eval_router as mod
+    import src.internal.service.retrieval_service as mod
 
     monkeypatch.setattr(mod, "build_reranker_from_env", lambda: None)
     client = _app_with_router(_make_backend(sparse=[_result("a"), _result("b")]))

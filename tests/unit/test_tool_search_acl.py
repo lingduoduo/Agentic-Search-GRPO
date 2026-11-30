@@ -1,6 +1,6 @@
 """The corpus search tool returns only what the caller may read.
 
-demo.py and hybrid.py accept the `filters` field and ignore it, so sending the
+retrieval_demo.py and retrieval_hybrid.py accept the `filters` field and ignore it, so sending the
 payload is not enforcement — the tool drops inaccessible pages itself.
 """
 

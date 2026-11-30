@@ -198,7 +198,7 @@ def maybe_build_encoder() -> Encoder | None:
     }:
         return None
     try:
-        from src.internal.servers.retrieval.hybrid import build_e5_encoder
+        from src.internal.core.retrievers.local_hybrid import build_e5_encoder
 
         return build_e5_encoder(
             device=os.getenv("AGENTIC_SEARCH_MEMORY_EMBED_DEVICE", "cpu")

@@ -32,6 +32,6 @@ python3 -m src.internal.core.indexing.index_builder \
   --corpus_path data/corpus.jsonl --faiss_type Flat --save_dir data/indexes/
 ```
 
-The retrieval servers (`src/internal/servers/retrieval/`) then read the
+The retrieval servers (`src/app/http/retrieval_*.py`) then read the
 indexes it produces. The search and chat paths only read these indexes; they
 never index on the request path.

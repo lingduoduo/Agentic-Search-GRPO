@@ -111,7 +111,7 @@ services:
     # volume mounts over /data and would shadow anything baked there. /data
     # stays for writable state (the sqlite DB below).
     command: >
-      python -m src.internal.servers.retrieval.demo
+      python -m src.app.http.retrieval_demo
       --corpus_path /app/data/corpus.jsonl
       --host 0.0.0.0
       --port 8000

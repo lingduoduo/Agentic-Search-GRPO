@@ -134,8 +134,8 @@ def unregister_corpus(name: str, *, manifest_path: str = DEFAULT_MANIFEST_PATH) 
 
 def resolve_corpus_docs(spec: str, manifest: dict | None = None) -> list[dict]:
     # Imported here so reading the manifest (the web app's dataset list) does
-    # not load scikit-learn through the demo server module.
-    from src.internal.servers.retrieval.demo import _load_corpus
+    # not load scikit-learn through the TF-IDF retriever module.
+    from src.internal.core.retrievers.tfidf import _load_corpus
 
     if manifest is None:
         manifest = load_manifest()
