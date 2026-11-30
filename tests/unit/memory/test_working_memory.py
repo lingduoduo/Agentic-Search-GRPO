@@ -11,8 +11,8 @@ import pytest
 
 from src.internal.cache.interface import InMemoryCache
 from src.internal.db import AgenticSearchStore
-from src.internal.memory import working
-from src.internal.memory.working import (
+from src.internal.core.memory import working
+from src.internal.core.memory.working import (
     forget_session,
     SESSION_MEMORY_TTL_SECONDS,
     SUMMARY_PREFIX,
@@ -770,7 +770,9 @@ def test_schedule_curates_only_with_user_store_and_flag(store, cache, monkeypatc
         seen.append((user_id, session_id, [r.id for r in records_]))
         return True
 
-    monkeypatch.setattr("src.internal.memory.working.curate_span", fake_curate_span)
+    monkeypatch.setattr(
+        "src.internal.core.memory.working.curate_span", fake_curate_span
+    )
 
     async def run(**kw):
         task = schedule_compression(
@@ -927,7 +929,7 @@ def test_forget_session_removes_the_state(cache):
 
 
 def test_forget_session_without_state_is_a_quiet_no_op(cache, caplog):
-    with caplog.at_level(logging.WARNING, logger="src.internal.memory.working"):
+    with caplog.at_level(logging.WARNING, logger="src.internal.core.memory.working"):
         forget_session(cache, "never-stored")
     assert caplog.records == []
 
@@ -937,7 +939,7 @@ def test_forget_session_swallows_and_logs_a_cache_failure(caplog):
         def delete(self, key):
             raise ConnectionError("cache down")
 
-    with caplog.at_level(logging.WARNING, logger="src.internal.memory.working"):
+    with caplog.at_level(logging.WARNING, logger="src.internal.core.memory.working"):
         forget_session(BrokenCache(), "sid")
     assert any(
         r.levelno == logging.WARNING and "sid" in r.getMessage() for r in caplog.records

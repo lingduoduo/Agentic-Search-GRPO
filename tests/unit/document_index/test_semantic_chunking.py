@@ -1,15 +1,15 @@
 import numpy as np
 
 from src.internal.connectors.models import Document
-from src.internal.document_index import chunking
-from src.internal.document_index.embedding import deterministic_embedding_fn
-from src.internal.document_index.models import (
+from src.internal.core.indexing import chunking
+from src.internal.core.indexing.embedding import deterministic_embedding_fn
+from src.internal.core.indexing.models import (
     ChunkingConfig,
     EmbeddingConfig,
     IndexingPipelineConfig,
     IndexWriterConfig,
 )
-from src.internal.document_index.pipeline import run_indexing_pipeline
+from src.internal.core.indexing.pipeline import run_indexing_pipeline
 
 EMB = deterministic_embedding_fn(dim=8)
 

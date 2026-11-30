@@ -12,7 +12,7 @@ from src.internal.core.rag.models import LLMResponse
 from src.internal.core.rag.models import SearchFilters
 from src.internal.core.rag.models import SearchRequest
 from src.internal.core.rag.retrieval.search_runner import run_search
-from src.internal.retrieval.fusion import rrf_rank
+from src.internal.core.retrievers.fusion import rrf_rank
 from src.internal.core.prompts.query_expansion import QUERY_TYPE_PROMPT
 from src.internal.core.prompts.search_flow_classification import CHAT_CLASS
 from src.internal.core.prompts.search_flow_classification import SEARCH_CLASS

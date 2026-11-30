@@ -6,7 +6,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from src.internal.document_index.models import SearchDoc
+from src.internal.core.indexing.models import SearchDoc
 
 # Type alias for custom tool results (string, dict, or list).
 ToolResultType = str | dict[str, Any] | list[Any]

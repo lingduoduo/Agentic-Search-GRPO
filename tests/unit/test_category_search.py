@@ -6,7 +6,7 @@ import asyncio
 
 import pytest
 
-from src.internal.tools.search import (
+from src.internal.core.tools.search import (
     CategorySearch,
     SearchPage,
     restricted_query,
@@ -256,7 +256,7 @@ async def test_a_slow_fallback_with_nothing_restricted_times_out():
 
 # --- restriction is enforced on the results, not only requested -------------
 
-from src.internal.tools.search import site_matches  # noqa: E402
+from src.internal.core.tools.search import site_matches  # noqa: E402
 
 
 @pytest.mark.parametrize(
@@ -329,7 +329,7 @@ async def test_no_on_list_results_returns_the_fallback_as_today():
 
 import time  # noqa: E402
 
-from src.internal.tools import search as search_module  # noqa: E402
+from src.internal.core.tools import search as search_module  # noqa: E402
 
 
 class _TimedProvider:

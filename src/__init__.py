@@ -67,18 +67,18 @@ from src.internal.core.rag.retrieval.client import (
 from src.internal.core.rag.search_state import AgentContext as AgentContext
 from src.internal.core.rag.search_state import SearchContext as SearchContext
 from src.internal.core.rag.search_state import SearchResult as SearchResult
-from src.internal.document_index.retrieval import SparseRetriever as SparseRetriever
-from src.internal.document_index.retrieval import (
+from src.internal.core.indexing.retrieval import SparseRetriever as SparseRetriever
+from src.internal.core.indexing.retrieval import (
     SparseRetrieverConfig as SparseRetrieverConfig,
 )
-from src.internal.tools.base import FunctionTool as FunctionTool
-from src.internal.tools.base import Tool as Tool
-from src.internal.tools.base import ToolSchema as ToolSchema
-from src.internal.tools.parsers import FunctionCall as FunctionCall
-from src.internal.tools.parsers import HermesToolParser as HermesToolParser
-from src.internal.tools.parsers import JSONToolParser as JSONToolParser
-from src.internal.tools.parsers import Llama3ToolParser as Llama3ToolParser
-from src.internal.tools.parsers import ToolParser as ToolParser
+from src.internal.core.tools.base import FunctionTool as FunctionTool
+from src.internal.core.tools.base import Tool as Tool
+from src.internal.core.tools.base import ToolSchema as ToolSchema
+from src.internal.core.tools.parsers import FunctionCall as FunctionCall
+from src.internal.core.tools.parsers import HermesToolParser as HermesToolParser
+from src.internal.core.tools.parsers import JSONToolParser as JSONToolParser
+from src.internal.core.tools.parsers import Llama3ToolParser as Llama3ToolParser
+from src.internal.core.tools.parsers import ToolParser as ToolParser
 
 # Torch-heavy modules — loaded on first access, never at import time.
 _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
@@ -393,29 +393,29 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
     "create_search_app": ("src.internal.servers.app", "create_search_app"),
     "format_document": ("src.internal.servers.app", "format_document"),
     # backend.document_index.index_builder
-    "IndexBuilder": ("src.internal.document_index.index_builder", "IndexBuilder"),
+    "IndexBuilder": ("src.internal.core.indexing.index_builder", "IndexBuilder"),
     "IndexBuilderConfig": (
-        "src.internal.document_index.index_builder",
+        "src.internal.core.indexing.index_builder",
         "IndexBuilderConfig",
     ),
-    "prepare_texts": ("src.internal.document_index.index_builder", "prepare_texts"),
+    "prepare_texts": ("src.internal.core.indexing.index_builder", "prepare_texts"),
     "resolve_pooling_method": (
-        "src.internal.document_index.index_builder",
+        "src.internal.core.indexing.index_builder",
         "resolve_pooling_method",
     ),
-    "pooling": ("src.internal.document_index.index_builder", "pooling"),
+    "pooling": ("src.internal.core.indexing.index_builder", "pooling"),
     "set_hnsw_ef_construction": (
-        "src.internal.document_index.index_builder",
+        "src.internal.core.indexing.index_builder",
         "set_hnsw_ef_construction",
     ),
     "set_hnsw_ef_search": (
-        "src.internal.document_index.index_builder",
+        "src.internal.core.indexing.index_builder",
         "set_hnsw_ef_search",
     ),
     # backend.document_index.retrieval
-    "DenseRetriever": ("src.internal.document_index.retrieval", "DenseRetriever"),
+    "DenseRetriever": ("src.internal.core.indexing.retrieval", "DenseRetriever"),
     "DenseRetrieverConfig": (
-        "src.internal.document_index.retrieval",
+        "src.internal.core.indexing.retrieval",
         "DenseRetrieverConfig",
     ),
     # internal.servers.retrieval.rerank
@@ -430,18 +430,18 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
         "string_to_document",
     ),
     # backend.document_index.text
-    "SOS_token": ("src.internal.document_index.text", "SOS_token"),
-    "EOS_token": ("src.internal.document_index.text", "EOS_token"),
-    "MAX_LENGTH": ("src.internal.document_index.text", "MAX_LENGTH"),
-    "normalize_text": ("src.internal.document_index.text", "normalize_text"),
-    "normalize_document": ("src.internal.document_index.text", "normalize_document"),
-    "tokenize_text": ("src.internal.document_index.text", "tokenize_text"),
-    "tokenize_document": ("src.internal.document_index.text", "tokenize_document"),
+    "SOS_token": ("src.internal.core.indexing.text", "SOS_token"),
+    "EOS_token": ("src.internal.core.indexing.text", "EOS_token"),
+    "MAX_LENGTH": ("src.internal.core.indexing.text", "MAX_LENGTH"),
+    "normalize_text": ("src.internal.core.indexing.text", "normalize_text"),
+    "normalize_document": ("src.internal.core.indexing.text", "normalize_document"),
+    "tokenize_text": ("src.internal.core.indexing.text", "tokenize_text"),
+    "tokenize_document": ("src.internal.core.indexing.text", "tokenize_document"),
     "build_vocabulary_from_sequences": (
-        "src.internal.document_index.text",
+        "src.internal.core.indexing.text",
         "build_vocabulary_from_sequences",
     ),
-    "extract_keywords": ("src.internal.document_index.text", "extract_keywords"),
+    "extract_keywords": ("src.internal.core.indexing.text", "extract_keywords"),
     # context
     "AgentBehavior": ("src.internal.core.rag", "AgentBehavior"),
     "AgentBehaviorConfig": ("src.internal.core.rag", "AgentBehaviorConfig"),

@@ -24,7 +24,7 @@ from src.internal.core.chat.emitter import Emitter
 from src.internal.core.chat.models import ChatMessageSimple
 from src.internal.core.chat.models import LlmStepResult
 from src.internal.servers.query_history.models import MessageType
-from src.internal.document_index.models import SearchDoc
+from src.internal.core.indexing.models import SearchDoc
 from src.internal.file_store.models import ChatFileType
 from src.internal.core.language_model.interfaces import LanguageModelInput
 from src.internal.core.language_model.interfaces import LLM

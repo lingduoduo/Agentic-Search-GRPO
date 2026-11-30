@@ -4,15 +4,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.internal.tools import (
+from src.internal.core.tools import (
     FailureCategory,
     FunctionTool,
     ToolErrorText,
     ToolFailure,
     ToolRegistry,
 )
-from src.internal.tools.mcp_client import _result_text
-from src.internal.tools.public_data._http import PublicDataError, guarded
+from src.internal.core.tools.mcp_client import _result_text
+from src.internal.core.tools.public_data._http import PublicDataError, guarded
 
 
 def _failure(category=FailureCategory.TRANSIENT):

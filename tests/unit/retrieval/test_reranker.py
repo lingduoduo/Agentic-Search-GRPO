@@ -6,8 +6,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from src.internal.retrieval.backends.base import RetrievalResult
-from src.internal.retrieval.reranker import Reranker, RerankerConfig
+from src.internal.core.retrievers.backends.base import RetrievalResult
+from src.internal.core.retrievers.reranker import Reranker, RerankerConfig
 
 
 def _result(doc_id: str, score: float = 0.5) -> RetrievalResult:
@@ -58,7 +58,7 @@ def test_local_reranker_reorders_by_score():
     ]
 
     with patch(
-        "src.internal.retrieval.reranker.SentenceTransformerReranker.load",
+        "src.internal.core.retrievers.reranker.SentenceTransformerReranker.load",
         return_value=fake_reranker,
     ):
         ranker = Reranker(RerankerConfig(provider="local"))
@@ -91,7 +91,7 @@ def test_local_reranker_respects_top_k():
     ]
 
     with patch(
-        "src.internal.retrieval.reranker.SentenceTransformerReranker.load",
+        "src.internal.core.retrievers.reranker.SentenceTransformerReranker.load",
         return_value=fake_reranker,
     ):
         ranker = Reranker(RerankerConfig(provider="local"))
@@ -105,7 +105,9 @@ def test_local_reranker_respects_top_k():
 
 
 def test_local_reranker_empty_results():
-    with patch("src.internal.retrieval.reranker.SentenceTransformerReranker.load"):
+    with patch(
+        "src.internal.core.retrievers.reranker.SentenceTransformerReranker.load"
+    ):
         ranker = Reranker(RerankerConfig(provider="local"))
         assert ranker.rerank("q", [], top_k=5) == []
 
@@ -119,7 +121,7 @@ def test_cohere_reranker_reorders_by_score():
         return [0.2, 0.9]  # d1=0.2, d2=0.9 (preserves input order)
 
     with patch(
-        "src.internal.retrieval.reranker.cohere_rerank_api",
+        "src.internal.core.retrievers.reranker.cohere_rerank_api",
         side_effect=fake_cohere,
     ):
         ranker = Reranker(
@@ -146,7 +148,9 @@ def test_from_env_returns_none_when_provider_unset(monkeypatch):
 def test_from_env_builds_local_reranker(monkeypatch):
     monkeypatch.setenv("RERANKER_PROVIDER", "local")
     monkeypatch.setenv("RERANKER_MODEL", "BAAI/bge-reranker-base")
-    with patch("src.internal.retrieval.reranker.SentenceTransformerReranker.load"):
+    with patch(
+        "src.internal.core.retrievers.reranker.SentenceTransformerReranker.load"
+    ):
         ranker = Reranker.from_env()
     assert ranker is not None
     assert ranker._config.provider == "local"
@@ -180,7 +184,7 @@ def test_cohere_documents_v4_returns_dicts():
     fake_cohere = MagicMock()
     fake_cohere.__version__ = "4.0.0"
     with patch.dict(sys.modules, {"cohere": fake_cohere}):
-        from src.internal.retrieval.reranker import _cohere_documents
+        from src.internal.core.retrievers.reranker import _cohere_documents
 
         result = _cohere_documents(["text1", "text2"])
     assert result == [{"text": "text1"}, {"text": "text2"}]
@@ -193,7 +197,7 @@ def test_cohere_documents_v3_returns_strings():
     fake_cohere = MagicMock()
     fake_cohere.__version__ = "3.9.0"
     with patch.dict(sys.modules, {"cohere": fake_cohere}):
-        from src.internal.retrieval.reranker import _cohere_documents
+        from src.internal.core.retrievers.reranker import _cohere_documents
 
         result = _cohere_documents(["text1", "text2"])
     assert result == ["text1", "text2"]
@@ -209,7 +213,7 @@ def test_local_rerank_20_candidates_under_5s():
     ]
     cfg = RerankerConfig(provider="local")
     with patch(
-        "src.internal.retrieval.reranker.SentenceTransformerReranker.load",
+        "src.internal.core.retrievers.reranker.SentenceTransformerReranker.load",
         return_value=fake_local,
     ):
         reranker = Reranker(cfg)

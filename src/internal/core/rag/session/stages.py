@@ -15,7 +15,7 @@ from src.internal.core.rag.search_state import SearchResult
 from src.internal.cache.serving import serving_cache
 from src.config.timeouts import get_timeout_policies
 from src.pkg.resilience.circuit_breaker import get_breaker, is_failure_status
-from src.internal.retrieval.acl import acl_allows
+from src.internal.core.retrievers.acl import acl_allows
 from src.internal.core.rag.session.process_search_query import (
     weighted_reciprocal_rank_fusion,
 )

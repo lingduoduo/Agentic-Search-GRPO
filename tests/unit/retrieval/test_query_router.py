@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from src.internal.retrieval.query_router import QueryRouter
+from src.internal.core.retrievers.query_router import QueryRouter
 
 
 def test_heuristic_short_keyword_query():
@@ -27,7 +27,7 @@ def test_from_env_disabled(monkeypatch):
 
 
 def test_trained_artifact_round_trips(tmp_path):
-    from src.internal.retrieval.train_query_router import train
+    from src.internal.core.retrievers.train_query_router import train
 
     path = str(tmp_path / "router.joblib")
     train(path)
@@ -37,7 +37,7 @@ def test_trained_artifact_round_trips(tmp_path):
 
 
 def test_router_labels_include_rewrite_last():
-    from src.internal.retrieval.query_router import ROUTER_LABELS
+    from src.internal.core.retrievers.query_router import ROUTER_LABELS
 
     assert ROUTER_LABELS[-1] == "rewrite"
     assert len(ROUTER_LABELS) == 7

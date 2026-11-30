@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 # Deferred imports to avoid circular dependency:
 # api.py creates mcp_server first, then imports this module.
 from src.internal.mcp_server.api import mcp_server  # noqa: E402
-from src.internal.tools.registry import tool_registry  # noqa: E402
+from src.internal.core.tools.registry import tool_registry  # noqa: E402
 
 
 def _make_mcp_wrapper(tool_name: str):
@@ -65,7 +65,7 @@ def _exportable_entries(registry=None) -> list:
     re-exporting them would offer a server its own tools back and duplicate the
     catalog on every restart.
     """
-    from src.internal.tools.mcp_client import MCP_SOURCE
+    from src.internal.core.tools.mcp_client import MCP_SOURCE
 
     entries = (registry or tool_registry).list()
     return [e for e in entries if e.source != MCP_SOURCE]

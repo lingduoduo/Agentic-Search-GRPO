@@ -6,12 +6,12 @@ import pathlib
 import pytest
 
 MIGRATED = [
-    "src/internal/tools/public_data/_http.py",
-    "src/internal/tools/public_data/geo.py",
-    "src/internal/tools/search.py",
-    "src/internal/tools/routing_tools.py",
-    "src/internal/tools/api.py",
-    "src/internal/tools/mcp_client.py",
+    "src/internal/core/tools/public_data/_http.py",
+    "src/internal/core/tools/public_data/geo.py",
+    "src/internal/core/tools/search.py",
+    "src/internal/core/tools/routing_tools.py",
+    "src/internal/core/tools/api.py",
+    "src/internal/core/tools/mcp_client.py",
     "src/internal/core/rag/retrieval/client.py",
     "src/internal/core/rag/retrieval/search_runner.py",
     "src/internal/core/agent/search/search.py",
@@ -46,7 +46,7 @@ ALLOWED = {
     # PublicDataError.attempts: how many attempts a raised error reports having
     # made (a bookkeeping default of 1), not the tools.public_data.max_attempts
     # retry-loop policy.
-    "src/internal/tools/public_data/_http.py:68 attempts",
+    "src/internal/core/tools/public_data/_http.py:68 attempts",
     # _unavailable_result's `retries` parameter: the retry_count to report on an
     # already-decided unavailable outcome (0 = none happened), not a policy default.
     "src/internal/core/agent/tool/tool_calling.py:573 retries",

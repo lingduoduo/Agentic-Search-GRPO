@@ -7,9 +7,9 @@ import asyncio
 import numpy as np
 import pytest
 
-from src.internal.tools import category_selection
-from src.internal.tools.base import InvalidToolInput
-from src.internal.tools.search import normalize_search_domain, resolve_auto_domains
+from src.internal.core.tools import category_selection
+from src.internal.core.tools.base import InvalidToolInput
+from src.internal.core.tools.search import normalize_search_domain, resolve_auto_domains
 from src.training.pre_training.categories.model import CategoryExample, CategoryIndex
 
 

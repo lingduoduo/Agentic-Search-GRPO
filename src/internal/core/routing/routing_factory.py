@@ -23,7 +23,7 @@ def build_router_from_env() -> Router | None:
     semantic = _bool("ROUTING_SEMANTIC")
     if logical:
         try:
-            from src.internal.retrieval.service import _build_llm
+            from src.internal.core.retrievers.service import _build_llm
 
             llm = _build_llm()
         except Exception:

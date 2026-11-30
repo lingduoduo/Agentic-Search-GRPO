@@ -1,4 +1,4 @@
-from src.internal.retrieval.eval_runner import qt_slo_exceeded
+from src.internal.core.retrievers.eval_runner import qt_slo_exceeded
 
 
 def test_p99_within_budget():

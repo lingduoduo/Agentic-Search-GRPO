@@ -11,7 +11,7 @@ from src.internal.core.agent.core.state import (
     ToolExecutionResult,
 )
 from src.internal.core.rag.search_state import SearchResult
-from src.internal.tools.parsers import FunctionCall
+from src.internal.core.tools.parsers import FunctionCall
 
 
 class _Tok:

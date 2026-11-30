@@ -4,7 +4,7 @@ declares nothing is public. Mirrors ``SearchFilters.matches``."""
 
 from __future__ import annotations
 
-from src.internal.retrieval.acl import acl_allows
+from src.internal.core.retrievers.acl import acl_allows
 
 
 def test_no_filters_allows():

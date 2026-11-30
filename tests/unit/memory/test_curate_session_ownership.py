@@ -12,7 +12,7 @@ import asyncio
 
 from src.internal.db.models import UserRecord
 from src.internal.db.store import AgenticSearchStore
-from src.internal.memory import service
+from src.internal.core.memory import service
 
 SECRET = "My bank PIN is 4242."
 

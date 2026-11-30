@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import numpy as np
 
-from src.internal.document_index.models import ChunkEmbedding
-from src.internal.document_index.models import DocMetadataAwareIndexChunk
-from src.internal.document_index.models import DocumentAccess
-from src.internal.document_index.models import EmbeddedChunk
-from src.internal.document_index.models import EmbeddingModelDetail
-from src.internal.document_index.models import IndexChunk
-from src.internal.document_index.models import IndexingSetting
+from src.internal.core.indexing.models import ChunkEmbedding
+from src.internal.core.indexing.models import DocMetadataAwareIndexChunk
+from src.internal.core.indexing.models import DocumentAccess
+from src.internal.core.indexing.models import EmbeddedChunk
+from src.internal.core.indexing.models import EmbeddingModelDetail
+from src.internal.core.indexing.models import IndexChunk
+from src.internal.core.indexing.models import IndexingSetting
 
 
 def test_embedded_chunk_exposes_chunk_embedding_view():

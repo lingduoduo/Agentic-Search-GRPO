@@ -154,14 +154,14 @@ continue from retrieval evidence.
 
 ## Retrieval setup
 
-`src.internal.document_index` is the single indexing entry point — filtering, chunking, embedding, retry-isolated writes, and failure reporting. Query-time retrievers and the retrieval HTTP client live in `src.internal.core.rag`. Reranker utilities live in `src.internal.servers.retrieval`.
+`src.internal.core.indexing` is the single indexing entry point — filtering, chunking, embedding, retry-isolated writes, and failure reporting. Query-time retrievers and the retrieval HTTP client live in `src.internal.core.rag`. Reranker utilities live in `src.internal.servers.retrieval`.
 
 Index construction is a separate offline step: the `index_builder` CLI reads a corpus and writes the searchable sparse/dense indexes. Query requests consume those existing indexes; they do not re-ingest or retrain on documents.
 
 ## Chunking
 
 The first stage of index construction splits each document into token-budgeted
-chunks (`src/internal/document_index/chunking.py`, driven by `ChunkingConfig` in
+chunks (`src/internal/core/indexing/chunking.py`, driven by `ChunkingConfig` in
 `models.py`). All three canonical chunking strategies are available:
 
 | Strategy | Status | Where |
@@ -214,7 +214,7 @@ fails — it never blocks indexing. Tradeoff: one extra sentence-embedding pass 
 the corpus at index time, which is why it is off by default.
 
 ```python
-from src.internal.document_index.models import ChunkingConfig
+from src.internal.core.indexing.models import ChunkingConfig
 
 # structure-aware packer (default)
 ChunkingConfig()
@@ -281,7 +281,7 @@ otherwise make that script pass even with the web layer's enforcement removed.
 Default off; no shipped entry point sets it.
 
 All three bundled retrieval servers apply the same ACL rule,
-`src/internal/retrieval/acl.py::acl_allows`: the request's `access_acl` must
+`src/internal/core/retrievers/acl.py::acl_allows`: the request's `access_acl` must
 intersect the document's declared `acl`, and a document that declares none is
 public. `demo.py` and `hybrid.py` apply it per document; `server.py` applies it
 inside the `RetrievalService` local backend, where every other filter key is a
@@ -327,11 +327,11 @@ for up to TTL + grace (65 minutes by default); set
 **Build indexes:**
 
 ```bash
-python3 -m src.internal.document_index.index_builder \
+python3 -m src.internal.core.indexing.index_builder \
   --retrieval_method e5 --model_path intfloat/e5-base-v2 \
   --corpus_path data/corpus.jsonl --faiss_type Flat --save_dir data/indexes/
 
-python3 -m src.internal.document_index.index_builder \
+python3 -m src.internal.core.indexing.index_builder \
   --retrieval_method bm25 --corpus_path data/corpus.jsonl --save_dir data/indexes/
 ```
 
@@ -530,7 +530,7 @@ no async method runs in a worker thread rather than on the event loop.
 **Evaluate reranker quality and latency:**
 ```bash
 # Baseline vs reranked NDCG/MRR + per-query latency
-python -m src.internal.retrieval.eval_runner \
+python -m src.internal.core.retrievers.eval_runner \
   --dataset data/eval/qa_pairs.jsonl --top_k 10 \
   --reranker local --reranker_model BAAI/bge-reranker-v2-m3 \
   --compare-baseline --slo-ms 200 \
@@ -545,7 +545,7 @@ python -m src.internal.retrieval.eval_runner \
 
 **Benchmark model configurations offline:**
 ```bash
-python -m src.internal.retrieval.reranker_benchmark \
+python -m src.internal.core.retrievers.reranker_benchmark \
   --qa-pairs data/eval/qa_pairs.jsonl \
   --models BAAI/bge-reranker-base BAAI/bge-reranker-v2-m3 \
   --batch-sizes 8 16 32 \
@@ -689,14 +689,14 @@ curl -s -X POST http://localhost:7860/api/agent \
 
 **Train the learned router offline:**
 ```bash
-python -m src.internal.retrieval.train_query_router --out data/query_router.joblib
+python -m src.internal.core.retrievers.train_query_router --out data/query_router.joblib
 # → wrote data/query_router.joblib
 # Predicts 7 transform labels: decompose, hyde, step_back, keywords, construct_filters, multi_query, rewrite
 ```
 
 **Gate transform latency in CI:**
 ```bash
-python -m src.internal.retrieval.eval_runner \
+python -m src.internal.core.retrievers.eval_runner \
   --dataset data/eval/qa_pairs.jsonl --top_k 10 --qt-slo-ms 300
 # Records per-query "qt_latency_ms"; exits non-zero when P99 transform latency > 300ms
 ```
@@ -704,7 +704,7 @@ python -m src.internal.retrieval.eval_runner \
 **Benchmark technique combinations offline** (Python API; the `--dataset` CLI ships a stub `retrieve_fn` to wire to your retriever):
 ```python
 from src.internal.core.rag.query_transform import QueryTransformConfig
-from src.internal.retrieval.query_transform_benchmark import run_query_transform_benchmark
+from src.internal.core.retrievers.query_transform_benchmark import run_query_transform_benchmark
 
 dataset = [("what is FAISS", {"doc-1"}), ("compare BM25 and dense", {"doc-2"})]
 
@@ -770,7 +770,7 @@ ROUTING_ENABLED=true ROUTING_LOGICAL=true ROUTING_SEMANTIC=true \
 
 **Score routing accuracy** (heuristic router; no LLM needed):
 ```bash
-python -m src.internal.retrieval.eval_runner \
+python -m src.internal.core.retrievers.eval_runner \
   --routing-eval --dataset data/eval/routing_labels.jsonl
 # → {"routing_accuracy": 1.0, "num_queries": 12}
 ```

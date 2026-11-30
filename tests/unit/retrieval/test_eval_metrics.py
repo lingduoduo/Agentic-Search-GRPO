@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from src.internal.retrieval.eval_metrics import (
+from src.internal.core.retrievers.eval_metrics import (
     hit_rate_at_k,
     map_at_k,
     mrr,

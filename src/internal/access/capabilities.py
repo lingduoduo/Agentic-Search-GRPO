@@ -16,7 +16,7 @@ from dataclasses import dataclass
 
 from src.internal.core.rag.preprocessing.access_filters import build_access_filter
 from src.internal.access.access import PUBLIC_ACL
-from src.internal.memory.service import memory_preamble
+from src.internal.core.memory.service import memory_preamble
 
 logger = logging.getLogger(__name__)
 

@@ -9,20 +9,20 @@ from collections.abc import Callable
 from typing import Any
 from typing import TypeVar
 
-from src.internal.tools.search import DomainSearch
-from src.internal.tools.search import search_tool
-from src.internal.tools.search import fetch_url
-from src.internal.tools.search import google_custom_search
-from src.internal.tools.search import serper_dev_search
-from src.internal.tools.search import serpapi_search
-from src.internal.tools.search import normalize_search_domain
-from src.internal.tools.search import normalize_search_domains
-from src.internal.tools.search import category_sites_enabled
-from src.internal.tools.search import prepare_domain_query
-from src.internal.tools.search import resolve_auto_domains
-from src.internal.tools.search import restricted_query
-from src.internal.tools.search import search_categories
-from src.internal.tools.search import search_domain_parameter
+from src.internal.core.tools.search import DomainSearch
+from src.internal.core.tools.search import search_tool
+from src.internal.core.tools.search import fetch_url
+from src.internal.core.tools.search import google_custom_search
+from src.internal.core.tools.search import serper_dev_search
+from src.internal.core.tools.search import serpapi_search
+from src.internal.core.tools.search import normalize_search_domain
+from src.internal.core.tools.search import normalize_search_domains
+from src.internal.core.tools.search import category_sites_enabled
+from src.internal.core.tools.search import prepare_domain_query
+from src.internal.core.tools.search import resolve_auto_domains
+from src.internal.core.tools.search import restricted_query
+from src.internal.core.tools.search import search_categories
+from src.internal.core.tools.search import search_domain_parameter
 
 from src.internal.mcp_server.api import mcp_server
 from src.internal.mcp_server.retrieval_client import AuthenticatedRetrievalError

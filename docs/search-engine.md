@@ -57,7 +57,7 @@ and does not change the request or response schemas.
 
 The function-calling `search` and `web_search` tools accept an optional `domain`.
 MCP's `search_web` accepts it too. The shared taxonomy lives in
-`src/internal/tools/search.py`, which exports `AVAILABLE_DOMAINS`. The field keeps
+`src/internal/core/tools/search.py`, which exports `AVAILABLE_DOMAINS`. The field keeps
 its name, but each value is now a **search-source category** — the kind of source
 a query should reach — rather than a subject. Subjects such as health, energy,
 security, or gaming are part of the query, and one subject can suit several
@@ -473,7 +473,7 @@ That comparison has now been run, and it did not find an effect.
 **This measures the old topic hints, not the source categories.** The labels
 are keyed by the sixteen pre-source topic identifiers, and their authority hosts
 were chosen for those subjects. `HISTORICAL_TOPIC_HINTS` in
-`src/internal/retrieval/domain_eval.py` freezes those topics' hints, so a rerun
+`src/internal/core/retrievers/domain_eval.py` freezes those topics' hints, so a rerun
 reproduces the original measurement (and hits the same cache) rather than
 silently reading `health` or `gaming` as a `web` alias with an empty hint — which
 would make both arms identical. A label file keyed by a source category is
@@ -746,7 +746,7 @@ domain field. It queries the local index only, where topic hints do not apply.
 
 ## Native domain search features
 
-`DomainSearch` in `src/internal/tools/search.py` combines the existing
+`DomainSearch` in `src/internal/core/tools/search.py` combines the existing
 web-search flow, public-data tools, and page fetcher. It adds no service
 integration, credentials, or CLI. The taxonomy remains in `search.py`.
 
@@ -906,7 +906,7 @@ propagates to all outstanding workers.
 ### Python and result contracts
 
 ```python
-from src.internal.tools import DomainSearch
+from src.internal.core.tools import DomainSearch
 
 async def lookup():
     search = DomainSearch()

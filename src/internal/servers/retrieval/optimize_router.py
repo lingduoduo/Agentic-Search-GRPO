@@ -13,9 +13,9 @@ from dataclasses import asdict
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from src.internal.retrieval.bm25_tuner import BM25Tuner
-from src.internal.retrieval.fusion_learner import FusionLearner
-from src.internal.retrieval.fusion import FusionWeights
+from src.internal.core.retrievers.bm25_tuner import BM25Tuner
+from src.internal.core.retrievers.fusion_learner import FusionLearner
+from src.internal.core.retrievers.fusion import FusionWeights
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +37,7 @@ def _make_service(
     bm25_b: float | None = None,
     fusion_weights: FusionWeights | None = None,
 ) -> object:
-    from src.internal.retrieval.service import RetrievalService
+    from src.internal.core.retrievers.service import RetrievalService
 
     return RetrievalService.from_env(
         bm25_k1=bm25_k1,

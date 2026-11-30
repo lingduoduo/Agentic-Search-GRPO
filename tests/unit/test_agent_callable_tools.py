@@ -12,10 +12,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.internal.tools import mcp_client
-from src.internal.tools.base import FunctionTool
-from src.internal.tools.mcp_client import McpServerSpec, register_mcp_tools
-from src.internal.tools.registry import ToolRegistry
+from src.internal.core.tools import mcp_client
+from src.internal.core.tools.base import FunctionTool
+from src.internal.core.tools.mcp_client import McpServerSpec, register_mcp_tools
+from src.internal.core.tools.registry import ToolRegistry
 
 
 async def _noop() -> str:
@@ -67,7 +67,7 @@ def test_rag_routing_tool_is_seeded_as_not_agent_callable():
     # to the agent lets the model delegate its own job.
     # The seeded corpus search (``search``) is also not agent-callable: it's built
     # at process start with no request identity, so it cannot carry an ACL.
-    from src.internal.tools.knowledge_base import seed_tools, tool_knowledge_base
+    from src.internal.core.tools.knowledge_base import seed_tools, tool_knowledge_base
     from unittest.mock import MagicMock
 
     registry = ToolRegistry()
@@ -142,14 +142,14 @@ async def test_exclusion_is_per_server_configuration(fake_mcp):
 
 
 def test_parse_mcp_servers_applies_the_default_exclusion():
-    from src.internal.tools.mcp_client import parse_mcp_servers
+    from src.internal.core.tools.mcp_client import parse_mcp_servers
 
     spec = parse_mcp_servers("agentic=http://x/")[0]
     assert "ask_agentic_search" in spec.agent_exclude
 
 
 def test_parse_mcp_servers_accepts_an_explicit_exclusion():
-    from src.internal.tools.mcp_client import parse_mcp_servers
+    from src.internal.core.tools.mcp_client import parse_mcp_servers
 
     spec = parse_mcp_servers("a=http://x/", agent_exclude="foo, bar")[0]
     assert spec.agent_exclude == frozenset({"foo", "bar"})
@@ -195,7 +195,7 @@ def test_agent_callable_still_wins_over_user_presence():
 
 @pytest.mark.asyncio
 async def test_mcp_memory_tools_register_as_user_scoped(fake_mcp):
-    from src.internal.tools.mcp_client import DEFAULT_USER_SCOPED
+    from src.internal.core.tools.mcp_client import DEFAULT_USER_SCOPED
 
     registry = ToolRegistry()
     await register_mcp_tools(
@@ -214,7 +214,7 @@ async def test_mcp_memory_tools_register_as_user_scoped(fake_mcp):
 
 
 def test_parse_mcp_servers_applies_the_default_user_scope():
-    from src.internal.tools.mcp_client import parse_mcp_servers
+    from src.internal.core.tools.mcp_client import parse_mcp_servers
 
     spec = parse_mcp_servers("agentic=http://x/")[0]
     assert "save_memory" in spec.user_scoped
@@ -222,7 +222,7 @@ def test_parse_mcp_servers_applies_the_default_user_scope():
 
 
 def test_parse_mcp_servers_accepts_an_explicit_user_scope():
-    from src.internal.tools.mcp_client import parse_mcp_servers
+    from src.internal.core.tools.mcp_client import parse_mcp_servers
 
     spec = parse_mcp_servers("a=http://x/", user_scoped="foo, bar")[0]
     assert spec.user_scoped == frozenset({"foo", "bar"})

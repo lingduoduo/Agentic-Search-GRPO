@@ -1,15 +1,15 @@
-"""Unit tests for src/internal/tools/registry.py."""
+"""Unit tests for src/internal/core/tools/registry.py."""
 
 from __future__ import annotations
 
 import pytest
 
-from src.internal.tools import FunctionTool, ToolEffect
-from src.internal.tools.registry import (
+from src.internal.core.tools import FunctionTool, ToolEffect
+from src.internal.core.tools.registry import (
     ToolRegistry,
     _params_from_signature,
 )
-from src.internal.tools.validation import check_json_type, validate_arguments
+from src.internal.core.tools.validation import check_json_type, validate_arguments
 
 
 def test_function_tool_defaults_to_unspecified_effect() -> None:
@@ -286,7 +286,7 @@ async def test_registry_records_each_execution_outcome(method, failure, expected
     import asyncio
     import aiohttp
     import httpx
-    from src.internal.tools import ToolErrorText, ToolFailure, FailureCategory
+    from src.internal.core.tools import ToolErrorText, ToolFailure, FailureCategory
 
     errors = {
         "timeout": asyncio.TimeoutError(),

@@ -6,8 +6,8 @@ from src.internal.core.rag.prompts import (
     build_structured_answer_prompt,
 )
 from src.internal.db.store import AgenticSearchStore
-from src.internal.memory import service
-from src.internal.memory.service import (
+from src.internal.core.memory import service
+from src.internal.core.memory.service import (
     MEMORY_INJECTION_MAX,
     MEMORY_RELEVANT_SLOTS,
     memory_preamble,
@@ -272,7 +272,7 @@ async def test_recall_falls_back_to_lexical_when_encoder_is_slow(monkeypatch):
     import threading
 
     from src.internal.hooks.lifecycle import TurnContext
-    from src.internal.memory import lifecycle
+    from src.internal.core.memory import lifecycle
 
     monkeypatch.setattr(lifecycle, "RECALL_ENCODER_BUDGET_SECONDS", 0.05)
     release = threading.Event()

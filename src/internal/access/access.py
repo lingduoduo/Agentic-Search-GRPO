@@ -7,7 +7,7 @@ from typing import Any
 
 from src.internal.auth import AuthenticatedUser
 from src.internal.db import AgenticSearchStore
-from src.internal.document_index.models import DocumentAccess
+from src.internal.core.indexing.models import DocumentAccess
 
 PUBLIC_ACL = "public"
 USER_PREFIX = "user:"

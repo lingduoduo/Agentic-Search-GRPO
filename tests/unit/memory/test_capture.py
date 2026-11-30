@@ -10,13 +10,13 @@ import pytest
 from src.internal.db.models import UserRecord
 from src.internal.db.store import AgenticSearchStore
 from src.internal.hooks.lifecycle import LifecycleHooks, TurnContext
-from src.internal.memory.capture import (
+from src.internal.core.memory.capture import (
     capture_turn,
     extract_memories,
     has_durable_signal,
     is_near_duplicate,
 )
-from src.internal.memory.lifecycle import (
+from src.internal.core.memory.lifecycle import (
     capture_handler,
     register_memory_hooks,
     user_guard,

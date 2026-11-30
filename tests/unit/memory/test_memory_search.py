@@ -1,7 +1,7 @@
 import numpy as np
 
 from src.internal.db.store import AgenticSearchStore
-from src.internal.memory.search import (
+from src.internal.core.memory.search import (
     bm25_scores,
     encoder_identity,
     hybrid_search,

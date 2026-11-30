@@ -21,12 +21,12 @@ from src.internal.core.chat.models import FileToolMetadata
 from src.internal.core.chat.models import ToolCallSimple
 from src.config.constants import DEFAULT_PERSONA_ID
 from src.internal.servers.query_history.models import MessageType
-from src.internal.document_index.models import SearchDoc
+from src.internal.core.indexing.models import SearchDoc
 from src.internal.db.models import ChatMessage
 from src.internal.db.models import ChatSession
 from src.internal.db.models import Persona
 from src.internal.db.models import User
-from src.internal.document_index.models import SearchDoc as DbSearchDoc
+from src.internal.core.indexing.models import SearchDoc as DbSearchDoc
 from src.internal.file_store.models import ChatFileType
 from src.internal.file_store.models import FileDescriptor
 from src.internal.servers.query_and_chat.models import (

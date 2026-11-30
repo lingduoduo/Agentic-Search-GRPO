@@ -38,8 +38,8 @@ ENTRY_POINTS: dict[str, tuple[str, str]] = {
 
 # (module, attribute) whose value is a Path that must exist.
 RESOURCE_PATHS: list[tuple[str, str]] = [
-    ("src.internal.retrieval.query_optimizer", "DEFAULT_ACRONYM_PATH"),
-    ("src.internal.retrieval.domain_eval", "DEFAULT_LABELS_PATH"),
+    ("src.internal.core.retrievers.query_optimizer", "DEFAULT_ACRONYM_PATH"),
+    ("src.internal.core.retrievers.domain_eval", "DEFAULT_LABELS_PATH"),
     ("src.training.pre_training.categories.cli", "V2_TEST_LABELS"),
 ]
 
@@ -52,17 +52,17 @@ RESOURCE_PARENT_DIRS: list[tuple[str, str]] = [
 
 LAZY_EXPORT_PACKAGES = [
     "src",
-    "src.internal.document_index",
+    "src.internal.core.indexing",
     "src.internal.observability",
     "src.pkg.utils",
     "src.training.post_training.grpo",
     "src.training.post_training.ppo",
 ]
 # Attribute holding the names each package's ``__getattr__`` serves lazily.
-# ``document_index`` has no ``__all__``, so its names come only from this map.
+# ``indexing`` has no ``__all__``, so its names come only from this map.
 LAZY_EXPORT_MAPS = {
     "src": "_LAZY_EXPORTS",
-    "src.internal.document_index": "_BUILDER_EXPORTS",
+    "src.internal.core.indexing": "_BUILDER_EXPORTS",
     "src.internal.observability": "_LAZY",
     "src.pkg.utils": "_LAZY_EXPORTS",
     "src.training.post_training.grpo": "_LAZY_EXPORTS",
@@ -188,7 +188,7 @@ def test_lazy_exports_resolve(package):
 
 def _registered_tool_names() -> list[str]:
     from src.internal.mcp_server.api import mcp_server
-    from src.internal.tools.knowledge_base import tool_knowledge_base
+    from src.internal.core.tools.knowledge_base import tool_knowledge_base
 
     return sorted(
         [f"knowledge_base:{t.name}" for t in tool_knowledge_base()]

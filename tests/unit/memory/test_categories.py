@@ -1,6 +1,6 @@
 import pytest
 
-from src.internal.memory.categories import (
+from src.internal.core.memory.categories import (
     CATEGORIES,
     classify_memory,
     is_protected,

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from src.internal.retrieval.backends.base import RetrievalResult
-from src.internal.retrieval.graph_rag import (
+from src.internal.core.retrievers.backends.base import RetrievalResult
+from src.internal.core.retrievers.graph_rag import (
     EntityGraph,
     build_entity_graph,
     extract_entities,

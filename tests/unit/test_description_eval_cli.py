@@ -1,14 +1,14 @@
 import subprocess
 import sys
 
-from src.internal.document_index.description_eval_cli import main
+from src.internal.core.indexing.description_eval_cli import main
 import pytest
 
 
 def test_help_is_lazy():
     code = """
 import sys
-from src.internal.document_index.description_eval_cli import main
+from src.internal.core.indexing.description_eval_cli import main
 try:
     main(['--help'])
 except SystemExit as error:
@@ -41,8 +41,8 @@ def test_requires_existing_local_model(tmp_path, capsys):
 
 def test_cli_atomic_report_with_injected_judge(tmp_path, monkeypatch):
     import json
-    from src.internal.document_index.decision_model import LocalDecisionModel
-    from src.internal.document_index.hierarchy import HierarchyConfig, build_hierarchy
+    from src.internal.core.indexing.decision_model import LocalDecisionModel
+    from src.internal.core.indexing.hierarchy import HierarchyConfig, build_hierarchy
 
     class Judge:
         def binary(self, query, candidates):

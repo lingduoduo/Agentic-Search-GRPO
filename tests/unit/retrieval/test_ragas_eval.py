@@ -9,8 +9,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from src.internal.retrieval.backends.base import RetrievalResult
-from src.internal.retrieval.ragas_eval import (
+from src.internal.core.retrievers.backends.base import RetrievalResult
+from src.internal.core.retrievers.ragas_eval import (
     RagasSample,
     _check_regression,
     build_ragas_dataset,

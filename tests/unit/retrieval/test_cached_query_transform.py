@@ -6,7 +6,9 @@ from src.internal.core.rag.query_transform import (
     QueryTransformConfig,
     QueryTransformPipeline,
 )
-from src.internal.retrieval.cached_query_transform import CachedQueryTransformPipeline
+from src.internal.core.retrievers.cached_query_transform import (
+    CachedQueryTransformPipeline,
+)
 
 
 class FakeRedis:

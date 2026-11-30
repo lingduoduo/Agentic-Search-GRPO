@@ -2,8 +2,8 @@
 
 import pytest
 
-from src.internal.tools.search import DomainSearch
-from src.internal.tools.search import SearchPage
+from src.internal.core.tools.search import DomainSearch
+from src.internal.core.tools.search import SearchPage
 
 
 @pytest.mark.asyncio
@@ -39,7 +39,7 @@ async def test_mcp_domain_features_share_service(monkeypatch):
 async def test_mcp_web_capability_uses_existing_provider(monkeypatch):
     monkeypatch.setenv("AGENTIC_SEARCH_CATEGORY_SITES", "1")
     from src.internal.mcp_server.tools import search as module
-    from src.internal.tools.search import restricted_query
+    from src.internal.core.tools.search import restricted_query
 
     calls = []
 
@@ -63,7 +63,7 @@ async def test_mcp_web_capability_uses_existing_provider(monkeypatch):
 async def test_mcp_search_web_scopes_then_falls_back(monkeypatch):
     monkeypatch.setenv("AGENTIC_SEARCH_CATEGORY_SITES", "1")
     from src.internal.mcp_server.tools import search as module
-    from src.internal.tools.search import restricted_query
+    from src.internal.core.tools.search import restricted_query
 
     calls = []
 
@@ -186,7 +186,7 @@ async def test_mcp_search_web_error_payload_lists_every_category_query(monkeypat
     monkeypatch.setenv("AGENTIC_SEARCH_CATEGORY_SITES", "0")
     monkeypatch.setenv("MCP_WEB_SEARCH_PROVIDER", "serper")
     from src.internal.mcp_server.tools import search as module
-    from src.internal.tools.search import prepare_domain_query
+    from src.internal.core.tools.search import prepare_domain_query
 
     async def serper(query, *, page_size):
         raise RuntimeError("down")
@@ -260,7 +260,7 @@ async def test_mcp_search_web_auto_reports_domains_and_auto_domains(monkeypatch)
 async def test_mcp_auto_mixed_with_names_makes_no_provider_call(monkeypatch):
     monkeypatch.setenv("MCP_WEB_SEARCH_PROVIDER", "serper")
     from src.internal.mcp_server.tools import search as module
-    from src.internal.tools.base import InvalidToolInput
+    from src.internal.core.tools.base import InvalidToolInput
 
     calls = []
 
@@ -292,7 +292,7 @@ async def test_mcp_search_domain_auto_reports_auto_domains(monkeypatch):
         return [SearchPage(title=query, summary="s", url=f"https://x.test/{query}")]
 
     monkeypatch.setattr(
-        "src.internal.tools.search.resolve_auto_domains",
+        "src.internal.core.tools.search.resolve_auto_domains",
         _fake_resolver(["news", "code"]),
     )
     monkeypatch.setattr(

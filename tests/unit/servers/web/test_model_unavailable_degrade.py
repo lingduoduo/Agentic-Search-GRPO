@@ -190,7 +190,7 @@ def _stub_corpus_with_private_doc(monkeypatch):
     """Both degrade paths return a public and a private document; only real
     enforcement code may remove the private one."""
     from src.internal.core.rag.search_state import SearchResult
-    from src.internal.tools import SearchPage
+    from src.internal.core.tools import SearchPage
 
     rows = [
         ("Public", "ok", "http://r/pub", ["public"]),

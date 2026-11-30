@@ -9,7 +9,7 @@ from src.internal.core.language_model.model_response import (
     ModelResponseStream,
     StreamingChoice,
 )
-from src.internal.memory import service
+from src.internal.core.memory import service
 
 
 class _FakeConfig:

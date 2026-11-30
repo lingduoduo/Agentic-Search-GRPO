@@ -9,7 +9,7 @@ import asyncio
 import json
 
 from src.internal.core.agent.tool.tool_calling import _truncate_tool_text
-from src.internal.tools.base import FunctionTool
+from src.internal.core.tools.base import FunctionTool
 
 
 def _execute(fn, **arguments):

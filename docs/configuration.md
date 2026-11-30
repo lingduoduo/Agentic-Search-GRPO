@@ -188,7 +188,7 @@ the acronym table is built from the corpus at `ACRONYM_CORPUS_PATH` by reading
 the glosses it already contains — `ionizing radiation (IR)` in a medical corpus
 gives `IR` → ionizing radiation there, rather than this repository's
 `information retrieval`. A corpus that defines nothing falls back to the
-bundled table at `src/internal/retrieval/acronyms.json`, and setting
+bundled table at `src/internal/core/retrievers/acronyms.json`, and setting
 `ACRONYM_PATH` overrides both. The startup log names which source was used and
 how many acronyms it holds. `EXPANSION_MAX_TERMS` caps how many expansions land
 on any one query.

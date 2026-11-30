@@ -34,21 +34,21 @@ src/
     ├── configs/                 # Environment-based configuration (AppSettings) + timeouts.toml retry/timeout policies
     ├── connectors/              # Connector data models (connector classes removed)
     ├── db/                      # SQLite store (AgenticSearchStore)
-    ├── document_index/          # Document index (FAISS / BM25)
+    ├── core/indexing/           # Document index (FAISS / BM25)
     ├── feature_flags/           # Feature-flag providers (env, PostHog, composite)
     ├── feedback/                # Retrieval feedback capture
     ├── file_store/              # In-memory chat file handling
     ├── hooks/                   # Outbound webhook execution
     ├── core/language_model/     # LLM provider integrations + the model-serving backend (serving.py)
     ├── mcp_server/              # MCP server (tools, resources, auth)
-    ├── memory/                  # Conversation-memory store, curation & working memory (token-budgeted history + summaries)
+    ├── core/memory/             # Conversation-memory store, curation & working memory (token-budgeted history + summaries)
     ├── observability/           # Admin surface summary & health score, tracer, stage + agent metrics, Prometheus export
     ├── prompts/                 # Prompt templates
     ├── resilience/              # Circuit breakers (SerpAPI, browser search, HTTP reranker, remote LLM servers)
-    ├── retrieval/               # Retrieval core: service, fusion, query transforms, routers
+    ├── core/retrievers/         # Retrieval core: service, fusion, query transforms, routers
     ├── routing/                 # Routing layer: per-query router (heuristic default, optional logical/semantic strategies)
     ├── search/                  # SearchPipeline stages (context, retrieve, rank) + query processing
-    ├── tools/                   # Internal tool registry; search-source categories + auto selection (`search.py`, `category_selection.py`)
+    ├── core/tools/              # Internal tool registry; search-source categories + auto selection (`search.py`, `category_selection.py`)
     ├── utils/                   # License, encryption, telemetry utilities
     └── servers/
         ├── app.py               # Shared helpers for the standalone search servers

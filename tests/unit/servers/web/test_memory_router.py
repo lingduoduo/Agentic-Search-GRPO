@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from src.internal.auth import generate_user_jwt_token
 from src.internal.db.store import AgenticSearchStore
-from src.internal.memory.router import create_memory_router
+from src.internal.core.memory.router import create_memory_router
 
 
 class _FakeLLM:
@@ -129,7 +129,7 @@ def test_default_mode_leaves_the_anonymous_bucket_reachable():
 def test_search_category_filter_and_app_state_encoder(monkeypatch):
     import numpy as np
 
-    import src.internal.memory.service as svc
+    import src.internal.core.memory.service as svc
 
     def _boom():
         raise AssertionError("maybe_build_encoder must not be called per request")
@@ -218,7 +218,7 @@ def test_index_uses_stored_summaries_after_consolidate():
 
 
 def test_consolidate_passes_llm_and_app_encoder(monkeypatch):
-    import src.internal.memory.service as svc
+    import src.internal.core.memory.service as svc
 
     seen = {}
 

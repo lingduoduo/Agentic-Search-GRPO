@@ -896,12 +896,12 @@ To enforce them, generate real baselines against your canonical retrieval stack 
 
 ```bash
 # Retrieval baseline (needs a built index / BM25_INDEX_PATH or a running retrieval server)
-python -m src.internal.retrieval.eval_runner \
+python -m src.internal.core.retrievers.eval_runner \
   --dataset data/eval/qa_pairs.jsonl --top_k 10 \
   --output data/eval/baseline_metrics.json
 
 # RAGAS baseline (needs OPENAI_API_KEY + the retrieval stack)
-python -m src.internal.retrieval.ragas_eval \
+python -m src.internal.core.retrievers.ragas_eval \
   --dataset data/eval/ragas_qa.jsonl \
   --metrics faithfulness answer_relevancy \
   --output data/eval/ragas_baseline.json

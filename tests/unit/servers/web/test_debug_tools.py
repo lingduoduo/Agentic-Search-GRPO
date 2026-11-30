@@ -5,8 +5,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from src.internal.servers.web.debug_router import create_debug_router
-from src.internal.tools.base import FunctionTool, ResultKind, ToolEffect
-from src.internal.tools.registry import tool_registry
+from src.internal.core.tools.base import FunctionTool, ResultKind, ToolEffect
+from src.internal.core.tools.registry import tool_registry
 
 
 def _client() -> TestClient:

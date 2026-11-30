@@ -356,7 +356,7 @@ curl -s http://localhost:7860/search/search-history
 ## Memory API
 
 Per-user long-term memory on the web backend (`:7860`), under `/api/memory`
-(`src/internal/memory/router.py`). The caller's bucket is their signed-in user;
+(`src/internal/core/memory/router.py`). The caller's bucket is their signed-in user;
 an anonymous caller shares the `default_user` bucket, or gets `401` when
 `AGENTIC_SEARCH_MEMORY_REQUIRE_AUTH` is on. Every memory belongs to one of six
 categories, in this fixed order: `constraints`, `preferences`, `profile`,

@@ -31,7 +31,7 @@ from src.internal.db.models import (
     UserRecord,
 )
 from src.internal.feedback.runtime import deterministic_capture
-from src.internal.memory.categories import (
+from src.internal.core.memory.categories import (
     ROOT_NODE,
     classify_memory,
     normalize_category,

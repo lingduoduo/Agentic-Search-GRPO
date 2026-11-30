@@ -10,7 +10,7 @@ from typing import Callable, Sequence
 
 import numpy as np
 
-from src.internal.tools.search import DOMAIN_REGISTRY
+from src.internal.core.tools.search import DOMAIN_REGISTRY
 from src.training.pre_training.intents.model import encode_texts
 
 from src.training.pre_training.categories.model import (

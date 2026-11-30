@@ -2,4 +2,4 @@
 
 
 def test_document_index_utils_importable():
-    import src.internal.document_index.document_index_utils  # noqa: F401
+    import src.internal.core.indexing.document_index_utils  # noqa: F401

@@ -1,7 +1,7 @@
 import json
 
-from src.internal.retrieval.eval_metrics import routing_accuracy
-from src.internal.retrieval.eval_runner import run_routing_eval
+from src.internal.core.retrievers.eval_metrics import routing_accuracy
+from src.internal.core.retrievers.eval_runner import run_routing_eval
 
 
 def test_routing_accuracy_basic():

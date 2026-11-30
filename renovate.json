@@ -126,7 +126,7 @@
       "allowedVersions": "<3"
     },
     {
-      "description": "PROTECTED: mcp 2.x removed mcp.client.streamable_http.streamablehttp_client, which src/internal/tools/mcp_client.py imports (#650).",
+      "description": "PROTECTED: mcp 2.x removed mcp.client.streamable_http.streamablehttp_client, which src/internal/core/tools/mcp_client.py imports (#650).",
       "matchPackageNames": [
         "mcp"
       ],

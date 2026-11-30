@@ -13,7 +13,7 @@ import httpx
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, Field, field_validator
 
-from src.internal.retrieval.query_transform_factory import (
+from src.internal.core.retrievers.query_transform_factory import (
     build_query_transform_pipeline_from_env,
 )
 from src.internal.observability.metric_taxonomy import flatten_metrics, group_metrics
@@ -127,8 +127,8 @@ def create_debug_router(
         """
         from dataclasses import asdict
 
-        from src.internal.tools.registry import tool_registry
-        from src.internal.tools.semantic_router import catalog_from_registry
+        from src.internal.core.tools.registry import tool_registry
+        from src.internal.core.tools.semantic_router import catalog_from_registry
 
         return {
             "registered": tool_registry.all_summaries(),
@@ -138,7 +138,7 @@ def create_debug_router(
     @router.post("/tools/discover")
     def tools_discover(req: DebugToolDiscoverRequest) -> dict:
         """Rank tools for *query* via the semantic router (TF-IDF, no LLM)."""
-        from src.internal.tools.semantic_router import (
+        from src.internal.core.tools.semantic_router import (
             SemanticRouter,
             default_tool_catalog,
         )

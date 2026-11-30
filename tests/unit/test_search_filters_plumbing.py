@@ -12,7 +12,7 @@ import asyncio
 import pytest
 
 import src.internal.servers.web.app as web_app
-import src.internal.tools.search as tools_search
+import src.internal.core.tools.search as tools_search
 from src.internal.core.agent.search.search import (
     Retriever,
     SearchAgentLoop,

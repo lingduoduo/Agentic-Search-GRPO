@@ -12,7 +12,7 @@ from src.internal.db.store import AgenticSearchStore
 from src.internal.hooks.lifecycle import ToolCallContext
 from src.internal.servers.web import app as web_app
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
-from src.internal.tools.base import Tool, ToolSchema
+from src.internal.core.tools.base import Tool, ToolSchema
 
 MEMORY = "User is allergic to peanuts"
 
@@ -55,7 +55,7 @@ def _patch_tool_loop(monkeypatch, captured):
             return _output()
 
     monkeypatch.setattr("src.internal.core.agent.tool.ToolAgentLoop", FakeLoop)
-    from src.internal.tools import tool_registry
+    from src.internal.core.tools import tool_registry
 
     monkeypatch.setattr(
         tool_registry,

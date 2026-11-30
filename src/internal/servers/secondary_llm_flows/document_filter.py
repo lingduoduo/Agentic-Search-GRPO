@@ -7,7 +7,7 @@ from enum import Enum
 
 from pydantic import BaseModel
 
-from src.internal.document_index.models import InferenceChunk
+from src.internal.core.indexing.models import InferenceChunk
 from src.internal.core.language_model.interfaces import LLM
 from src.internal.core.language_model.models import ReasoningEffort
 from src.internal.core.language_model.models import UserMessage

@@ -23,7 +23,7 @@ from src.internal.servers.web.app import (
     _run_hybrid_search,
     create_web_app,
 )
-from src.internal.tools.search import (
+from src.internal.core.tools.search import (
     AVAILABLE_DOMAINS,
     DOMAIN_CATEGORIES,
     DOMAIN_REGISTRY,
@@ -358,7 +358,7 @@ async def test_direct_search_keeps_leg_tags_through_the_real_page_fetch(monkeypa
         "src.internal.servers.web.app.search_tool",
         _recording_search_tool([], answers),
     )
-    monkeypatch.setattr("src.internal.tools.search.fetch_url", fake_fetch_url)
+    monkeypatch.setattr("src.internal.core.tools.search.fetch_url", fake_fetch_url)
     docs = await _run_direct_search(
         "etf fees",
         source_provider="serpapi",

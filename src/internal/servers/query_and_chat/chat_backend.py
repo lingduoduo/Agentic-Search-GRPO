@@ -17,7 +17,7 @@ from fastapi import Request
 from src.internal.core.rag.models import ModelUnavailableError
 from src.internal.auth import AuthenticatedUser
 from src.internal.cache.interface import get_cache_backend
-from src.internal.memory.working import (
+from src.internal.core.memory.working import (
     MAX_HISTORY_MESSAGES,
     forget_session,
     load_working_memory,

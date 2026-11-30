@@ -25,12 +25,12 @@ from pydantic import BaseModel, Field
 from src.internal.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.internal.servers._auth import make_require_admin
-from src.internal.tools.api import (
+from src.internal.core.tools.api import (
     ApiToolError,
     ApiToolNotFoundError,
     preview_openapi_schema,
 )
-from src.internal.tools.registry import tool_registry
+from src.internal.core.tools.registry import tool_registry
 
 logger = logging.getLogger(__name__)
 
@@ -317,7 +317,7 @@ def create_tools_router(settings: AppSettings) -> APIRouter:
         deployment. Imported in-handler to keep the semantic router off this
         module's import path.
         """
-        from src.internal.tools.semantic_router import (
+        from src.internal.core.tools.semantic_router import (
             SemanticRouter,
             default_tool_catalog,
         )

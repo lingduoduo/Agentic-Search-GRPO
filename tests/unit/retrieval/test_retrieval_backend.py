@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.internal.retrieval.backends.base import RetrievalBackend, RetrievalResult
+from src.internal.core.retrievers.backends.base import RetrievalBackend, RetrievalResult
 
 
 def test_retrieval_result_defaults():
@@ -50,7 +50,7 @@ def test_concrete_backend_instantiates():
 
 from unittest.mock import MagicMock  # noqa: E402
 
-from src.internal.retrieval.backends.local import LocalBackend, _row_to_result  # noqa: E402
+from src.internal.core.retrievers.backends.local import LocalBackend, _row_to_result  # noqa: E402
 
 
 def _fake_sparse_retriever(rows: list[dict]) -> MagicMock:
@@ -87,7 +87,7 @@ def test_row_to_result_quoted_title_prefix_stripped():
 
 
 def test_local_backend_search_sparse(monkeypatch):
-    import src.internal.retrieval.backends.local as local_mod
+    import src.internal.core.retrievers.backends.local as local_mod
 
     rows = [
         {
@@ -102,7 +102,7 @@ def test_local_backend_search_sparse(monkeypatch):
     fake = _fake_sparse_retriever(rows)
     monkeypatch.setattr(local_mod, "_make_sparse_retriever", lambda cfg: fake)
 
-    from src.internal.document_index.retrieval import SparseRetrieverConfig
+    from src.internal.core.indexing.retrieval import SparseRetrieverConfig
 
     backend = LocalBackend(SparseRetrieverConfig(index_path="x", corpus_path="y"))
     results = backend.search_sparse("retrieval", top_k=5)
@@ -115,11 +115,11 @@ def test_local_backend_search_sparse(monkeypatch):
 
 
 def test_local_backend_search_dense_raises(monkeypatch):
-    import src.internal.retrieval.backends.local as local_mod
+    import src.internal.core.retrievers.backends.local as local_mod
 
     monkeypatch.setattr(local_mod, "_make_sparse_retriever", lambda cfg: MagicMock())
 
-    from src.internal.document_index.retrieval import SparseRetrieverConfig
+    from src.internal.core.indexing.retrieval import SparseRetrieverConfig
 
     backend = LocalBackend(SparseRetrieverConfig(index_path="x", corpus_path="y"))
     with pytest.raises(NotImplementedError, match="Dense search not configured"):
@@ -133,9 +133,9 @@ def _fake_dense_retriever(rows: list[dict]) -> MagicMock:
 
 
 def test_local_backend_search_dense(monkeypatch):
-    import src.internal.retrieval.backends.local as local_mod
+    import src.internal.core.retrievers.backends.local as local_mod
 
-    from src.internal.document_index.retrieval import (
+    from src.internal.core.indexing.retrieval import (
         DenseRetrieverConfig,
         SparseRetrieverConfig,
     )
@@ -171,9 +171,9 @@ def test_local_backend_search_dense(monkeypatch):
 
 
 def test_local_backend_search_dense_raises_when_not_configured(monkeypatch):
-    import src.internal.retrieval.backends.local as local_mod
+    import src.internal.core.retrievers.backends.local as local_mod
 
-    from src.internal.document_index.retrieval import SparseRetrieverConfig
+    from src.internal.core.indexing.retrieval import SparseRetrieverConfig
 
     monkeypatch.setattr(local_mod, "_make_sparse_retriever", lambda cfg: MagicMock())
 
@@ -183,7 +183,7 @@ def test_local_backend_search_dense_raises_when_not_configured(monkeypatch):
 
 
 def test_local_backend_search_sparse_filters_by_metadata(monkeypatch):
-    import src.internal.retrieval.backends.local as local_mod
+    import src.internal.core.retrievers.backends.local as local_mod
 
     rows = [
         {
@@ -210,7 +210,7 @@ def test_local_backend_search_sparse_filters_by_metadata(monkeypatch):
     fake = _fake_sparse_retriever(rows)
     monkeypatch.setattr(local_mod, "_make_sparse_retriever", lambda cfg: fake)
 
-    from src.internal.document_index.retrieval import SparseRetrieverConfig
+    from src.internal.core.indexing.retrieval import SparseRetrieverConfig
 
     backend = LocalBackend(SparseRetrieverConfig(index_path="x", corpus_path="y"))
     results = backend.search_sparse("q", top_k=5, filters={"source": "confluence"})
@@ -220,7 +220,7 @@ def test_local_backend_search_sparse_filters_by_metadata(monkeypatch):
 
 
 def test_local_backend_search_sparse_no_filter_returns_all(monkeypatch):
-    import src.internal.retrieval.backends.local as local_mod
+    import src.internal.core.retrievers.backends.local as local_mod
 
     rows = [
         {
@@ -247,7 +247,7 @@ def test_local_backend_search_sparse_no_filter_returns_all(monkeypatch):
     fake = _fake_sparse_retriever(rows)
     monkeypatch.setattr(local_mod, "_make_sparse_retriever", lambda cfg: fake)
 
-    from src.internal.document_index.retrieval import SparseRetrieverConfig
+    from src.internal.core.indexing.retrieval import SparseRetrieverConfig
 
     backend = LocalBackend(SparseRetrieverConfig(index_path="x", corpus_path="y"))
     results = backend.search_sparse("q", top_k=5)
@@ -256,7 +256,7 @@ def test_local_backend_search_sparse_no_filter_returns_all(monkeypatch):
 
 
 def test_row_to_result_carries_extra_keys_as_metadata():
-    from src.internal.retrieval.backends.local import _row_to_result
+    from src.internal.core.retrievers.backends.local import _row_to_result
 
     row = {
         "document": {

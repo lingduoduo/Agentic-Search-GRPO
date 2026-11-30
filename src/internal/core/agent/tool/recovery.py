@@ -12,7 +12,7 @@ from enum import Enum
 from typing import Any
 
 from src.config.timeouts import get_timeout_policies
-from src.internal.tools import FailureCategory, ToolEffect, ToolFailure
+from src.internal.core.tools import FailureCategory, ToolEffect, ToolFailure
 
 
 class Action(Enum):

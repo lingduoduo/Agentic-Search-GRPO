@@ -22,7 +22,7 @@ from src.internal.core.rag.models import (
 )
 from src.internal.core.rag.search_state import SearchResult
 from src.internal.servers.web import app as web_app
-from src.internal.tools import routing_tools as web_app_routing_tools
+from src.internal.core.tools import routing_tools as web_app_routing_tools
 
 
 def _search_output(
@@ -76,7 +76,7 @@ async def test_run_search_agent_returns_canonical_tuple(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_run_search_agent_folds_leading_summary_into_system_prompt(monkeypatch):
-    from src.internal.memory.working import SUMMARY_PREFIX
+    from src.internal.core.memory.working import SUMMARY_PREFIX
 
     captured = {}
 
@@ -109,7 +109,7 @@ async def test_run_search_agent_folds_leading_summary_into_system_prompt(monkeyp
 async def test_run_search_agent_without_summary_keeps_default_system_prompt(
     monkeypatch,
 ):
-    from src.internal.memory.working import SUMMARY_PREFIX
+    from src.internal.core.memory.working import SUMMARY_PREFIX
 
     captured = {}
 
@@ -377,12 +377,12 @@ async def _run(monkeypatch, *, history=None, with_search_tool=True):
 async def test_tool_agent_sees_exactly_one_corpus_search_tool(
     monkeypatch, with_search_tool
 ):
-    from src.internal.tools.knowledge_base import seed_tools, tool_knowledge_base
-    from src.internal.tools.registry import ToolRegistry
+    from src.internal.core.tools.knowledge_base import seed_tools, tool_knowledge_base
+    from src.internal.core.tools.registry import ToolRegistry
 
     registry = ToolRegistry()
     seed_tools(registry, tools=tool_knowledge_base(llm=MagicMock()))
-    monkeypatch.setattr("src.internal.tools.tool_registry", registry)
+    monkeypatch.setattr("src.internal.core.tools.tool_registry", registry)
 
     captured = await _run(monkeypatch, with_search_tool=with_search_tool)
     names = [t.name for t in captured["tools"]]
@@ -398,8 +398,8 @@ async def test_tool_agent_sees_exactly_one_corpus_search_tool(
 
 @pytest.mark.asyncio
 async def test_tool_agent_keeps_externally_registered_tools(monkeypatch):
-    from src.internal.tools.base import FunctionTool
-    from src.internal.tools.registry import ToolRegistry
+    from src.internal.core.tools.base import FunctionTool
+    from src.internal.core.tools.registry import ToolRegistry
 
     async def _noop() -> str:
         return ""
@@ -413,7 +413,7 @@ async def test_tool_agent_keeps_externally_registered_tools(monkeypatch):
             parameters={"type": "object", "properties": {}},
         )
     )
-    monkeypatch.setattr("src.internal.tools.tool_registry", registry)
+    monkeypatch.setattr("src.internal.core.tools.tool_registry", registry)
 
     captured = await _run(monkeypatch)
     assert "jira_create_issue" in [t.name for t in captured["tools"]]
@@ -447,7 +447,7 @@ async def test_tool_agent_merges_a_leading_system_message_after_its_own_prompt(
 
 @pytest.mark.asyncio
 async def test_tool_agent_merges_a_leading_working_memory_summary(monkeypatch):
-    from src.internal.memory.working import SUMMARY_PREFIX
+    from src.internal.core.memory.working import SUMMARY_PREFIX
     from src.internal.servers.web.tool_agent_runner import TOOL_AGENT_SYSTEM_PROMPT
 
     history = [types.SimpleNamespace(role="system", content=SUMMARY_PREFIX + "S")]
@@ -542,8 +542,8 @@ def test_generation_timeout_is_configurable():
 
 @pytest.mark.asyncio
 async def test_tool_agent_withholds_user_scoped_tools_without_a_user(monkeypatch):
-    from src.internal.tools.base import FunctionTool
-    from src.internal.tools.registry import ToolRegistry
+    from src.internal.core.tools.base import FunctionTool
+    from src.internal.core.tools.registry import ToolRegistry
 
     async def _noop() -> str:
         return ""
@@ -558,7 +558,7 @@ async def test_tool_agent_withholds_user_scoped_tools_without_a_user(monkeypatch
         ),
         user_scoped=True,
     )
-    monkeypatch.setattr("src.internal.tools.tool_registry", registry)
+    monkeypatch.setattr("src.internal.core.tools.tool_registry", registry)
 
     captured = _capture_tool_agent_loop(monkeypatch)
     await web_app._run_tool_agent(
@@ -586,8 +586,8 @@ async def test_auto_routed_tool_strategy_defaults_to_no_user_scoped_tools(
     authenticated user — fails closed instead of leaking user-scoped tools.
     """
     from src.internal.servers.web.intent import RouteDecision, RouteStrategy
-    from src.internal.tools.base import FunctionTool
-    from src.internal.tools.registry import ToolRegistry
+    from src.internal.core.tools.base import FunctionTool
+    from src.internal.core.tools.registry import ToolRegistry
 
     async def _noop() -> str:
         return ""
@@ -602,7 +602,7 @@ async def test_auto_routed_tool_strategy_defaults_to_no_user_scoped_tools(
         ),
         user_scoped=True,
     )
-    monkeypatch.setattr("src.internal.tools.tool_registry", registry)
+    monkeypatch.setattr("src.internal.core.tools.tool_registry", registry)
     monkeypatch.setattr(
         "src.internal.servers.web.app.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.TOOL),
@@ -632,12 +632,12 @@ async def test_the_seeded_corpus_search_never_reaches_the_agent(monkeypatch):
     # The globally-seeded instance is built where no request identity exists,
     # so it is unfiltered. With with_search_tool=False the agent must get no
     # corpus search at all rather than that one.
-    from src.internal.tools.registry import ToolRegistry
-    from src.internal.tools.routing_tools import build_search_routing_tool
+    from src.internal.core.tools.registry import ToolRegistry
+    from src.internal.core.tools.routing_tools import build_search_routing_tool
 
     registry = ToolRegistry()
     registry.register(build_search_routing_tool(search_url="http://seeded/", top_k=5))
-    monkeypatch.setattr("src.internal.tools.tool_registry", registry)
+    monkeypatch.setattr("src.internal.core.tools.tool_registry", registry)
 
     captured = _capture_tool_agent_loop(monkeypatch)
     await web_app._run_tool_agent(

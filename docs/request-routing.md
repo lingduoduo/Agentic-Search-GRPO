@@ -315,4 +315,4 @@ See [Configuration](configuration.md) for setup details.
 | Request capture and inspector metadata | `src/internal/servers/web/request_capture.py` |
 | Search, tool, and RAG loops | `src/internal/core/agent/` |
 | Web provider services | `src/internal/servers/web_search/` |
-| Internal retrieval backend routing | `src/internal/retrieval/` |
+| Internal retrieval backend routing | `src/internal/core/retrievers/` |

@@ -13,7 +13,7 @@ from src.training.pre_training.categories.model import (
     build_category_index,
     load_category_examples,
 )
-from src.internal.tools.search import DOMAIN_REGISTRY
+from src.internal.core.tools.search import DOMAIN_REGISTRY
 
 
 def _index(rows):

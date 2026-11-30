@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from src.internal.document_index.decision_retriever import (
+from src.internal.core.indexing.decision_retriever import (
     DecisionRetriever,
     DecisionRetrieverConfig,
 )
@@ -243,7 +243,7 @@ def test_no_acl_filter_skips_visibility_walk(monkeypatch, filters):
         raise AssertionError("No ACL traversal is needed for an unrestricted query")
 
     monkeypatch.setattr(
-        "src.internal.document_index.decision_retriever.acl_allows", unexpected_acl
+        "src.internal.core.indexing.decision_retriever.acl_allows", unexpected_acl
     )
     run = DecisionRetriever([{"text": "answer"}], RecordingModel()).navigate(
         "q", filters=filters

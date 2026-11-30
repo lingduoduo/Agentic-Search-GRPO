@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from src.internal.tools.semantic_router import (
+from src.internal.core.tools.semantic_router import (
     RoutingConfig,
     SemanticRouter,
     ServerDefinition,

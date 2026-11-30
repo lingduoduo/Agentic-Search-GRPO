@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 from fastapi.testclient import TestClient
 
-from src.internal.document_index.decision_retriever import DecisionRetriever
+from src.internal.core.indexing.decision_retriever import DecisionRetriever
 from src.internal.servers.retrieval.decision import create_app, main, parse_args
 
 
@@ -160,7 +160,7 @@ def test_main_wires_corpus_model_configuration_and_http_app():
             return_value=[{"id": "d", "contents": "public answer"}],
         ) as resolve,
         patch(
-            "src.internal.document_index.decision_model.LocalDecisionModel.from_pretrained",
+            "src.internal.core.indexing.decision_model.LocalDecisionModel.from_pretrained",
             return_value=Model(),
         ) as build,
         patch("src.internal.servers.retrieval.decision.run_uvicorn_app") as serve,

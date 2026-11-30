@@ -202,8 +202,8 @@ Retrieval (`src/internal/servers/retrieval/`):
 - `server.py` — full `RetrievalService` (BM25 / dense via FAISS / hybrid, env-configured via `RETRIEVAL_BACKEND`) with per-mode + admin endpoints
 - `rerank.py` — standalone cross-encoder reranker
 
-The QueryRouter's offline scikit-learn trainer lives beside it at
-`src/internal/retrieval/train_query_router.py` (it is not LLM post-training, so it is
+The QueryRouter's offline scikit-learn trainer lives with the retrievers at
+`src/internal/core/retrievers/train_query_router.py` (it is not LLM post-training, so it is
 not under `src/training/post_training/`).
 
 Web search (`src/internal/servers/web_search/`):
@@ -230,17 +230,17 @@ React 19 + Vite + TypeScript. No component library — custom components only. P
 - `search/agentic_rag.py` — `AgenticRAGLoop` (iterative hybrid retrieval + sufficiency check)
 - `tool/tool_calling.py` — `ToolAgentLoop` (generic function calling)
 - Agent loops are selected via the registry (`get_registered_agent_loop` + `resolve_agent_name` in `src/internal/core/agent/core/base.py`).
-- `src/internal/tools/public_data/` — nine keyless public data-source tools
+- `src/internal/core/tools/public_data/` — nine keyless public data-source tools
   (Wikipedia, ArXiv, Wayback, weather, stocks, crypto, currency, geocoding,
   nearby places), seeded into the registry by `tool_knowledge_base()`
 
 **Context pipeline** (`src/internal/core/rag/`)
 `answer_with_retrieval` wires retrieval → context-building → prompting → LLM call. `preprocessing/` holds access filters applied before retrieval.
 
-**Retrieval internals** (`src/internal/document_index/`, `src/internal/retrieval/`)
+**Retrieval internals** (`src/internal/core/indexing/`, `src/internal/core/retrievers/`)
 Low-level chunking, embedding, FAISS index building, sparse BM25, and hybrid retrieval. Used by the retrieval servers and the offline index-build CLI.
 
-**Indexing** (`src/internal/document_index/index_builder`)
+**Indexing** (`src/internal/core/indexing/index_builder`)
 Index construction is an offline step: the `index_builder` CLI reads a corpus and writes the searchable sparse/dense indexes. (The former async worker fleet and `servers/indexing` pipeline were Onyx heritage and have been removed.) `src/internal/connectors/models.py` holds the shared `Document`/`ConnectorFailure` data models.
 
 **Configuration** (`src/config/`)
@@ -258,7 +258,7 @@ not part of `src/training/`.
 - `pre_training/categories/` — the nearest-example search-source category selector behind
   `domains: ["auto"]`, built offline by `python -m src.training.pre_training.categories.cli build`
   (also `tune`/`evaluate`/`leakage`, `tune-v2`/`evaluate-v2`); served via
-  `src/internal/tools/category_selection.py`
+  `src/internal/core/tools/category_selection.py`
 - `pre_training/intents/` — the nearest-canonical-example intent router, built offline
   by `python -m src.training.pre_training.intents.cli build` and loaded read-only on the
   request path

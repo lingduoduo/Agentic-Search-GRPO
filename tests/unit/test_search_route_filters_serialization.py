@@ -24,7 +24,7 @@ import json
 from fastapi.testclient import TestClient
 
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
-from src.internal.tools.search import SearchPage
+from src.internal.core.tools.search import SearchPage
 
 RESTRICTED = SearchPage(
     title="Zebra Handbook",

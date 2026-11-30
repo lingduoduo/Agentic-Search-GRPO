@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.internal.tools.parsers import FunctionCall, ToolParser
+from src.internal.core.tools.parsers import FunctionCall, ToolParser
 
 
 @pytest.mark.parametrize("raw", ["{broken", "[]", '"text"', "42", "null", "true"])

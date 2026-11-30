@@ -9,7 +9,7 @@ from src.internal.core.agent import (
 )
 from src.internal.core.agent.core.state import TaskStatus
 from src.internal.core.agent.tool.recovery import RecoveryPolicy
-from src.internal.tools import (
+from src.internal.core.tools import (
     FailureCategory,
     FunctionTool,
     ResultKind,

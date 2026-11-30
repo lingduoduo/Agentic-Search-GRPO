@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from src.internal.retrieval.bm25_tuner import BM25Params, BM25Tuner
+from src.internal.core.retrievers.bm25_tuner import BM25Params, BM25Tuner
 
 
 def _write_qa(path: str, pairs: list[dict]) -> None:

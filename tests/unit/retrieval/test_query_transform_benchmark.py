@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from src.internal.core.rag.query_transform import QueryTransformConfig
-from src.internal.retrieval.query_transform_benchmark import (
+from src.internal.core.retrievers.query_transform_benchmark import (
     run_query_transform_benchmark,
 )
 

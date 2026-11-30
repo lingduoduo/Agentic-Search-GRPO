@@ -52,7 +52,7 @@ it can miss headings or misclassify text. Every normalized document records
 `structure_source` and `section_source` so recovered structure is auditable.
 
 ```sh
-python -m src.internal.document_index.hierarchy.cli build \
+python -m src.internal.core.indexing.hierarchy.cli build \
   --corpus-path data/corpus.jsonl \
   --mode structure \
   --output indexes/support-tree.json
@@ -71,7 +71,7 @@ A URL prefix alone does not imply a useful hierarchy: Wikipedia's shared
 paths and cluster every document, or supply curated metadata paths.
 
 ```sh
-python -m src.internal.document_index.hierarchy.cli build \
+python -m src.internal.core.indexing.hierarchy.cli build \
   --corpus-path data/wikipedia.jsonl \
   --mode cluster \
   --embedding-model intfloat/e5-base-v2 \
@@ -111,7 +111,7 @@ outputs or samples that cannot fit the context budget fail explicitly.
 K-means remains the default. To use Faiss E-means for an offline build:
 
 ```sh
-python -m src.internal.document_index.hierarchy.cli build \
+python -m src.internal.core.indexing.hierarchy.cli build \
   --corpus-path data/corpus.jsonl --mode cluster \
   --clustering-backend e_means --e-means-epochs 5 \
   --output indexes/e-means-tree.json
@@ -271,7 +271,7 @@ proxies — not tokenizer tokens) and per-stage `previewed_ids`.
 gold paths under a fixed tree, judge and budget, not by how they read:
 
 ```sh
-python -m src.internal.document_index.description_eval_cli \
+python -m src.internal.core.indexing.description_eval_cli \
   --hierarchy indexes/nq-tree.json \
   --queries dev-queries.jsonl \
   --model /path/to/local/instruct-model \
@@ -299,7 +299,7 @@ reward matching the generator's wording.
 ## Updates are full snapshots
 
 ```sh
-python -m src.internal.document_index.hierarchy.cli update \
+python -m src.internal.core.indexing.hierarchy.cli update \
   --previous indexes/support-tree.json \
   --corpus-path data/current-corpus.jsonl \
   --output indexes/support-tree.json
@@ -439,7 +439,7 @@ checked for mismatches.
 ## Inspect granularity before choosing navigation budgets
 
 ```sh
-python -m src.internal.document_index.hierarchy.cli inspect indexes/nq-tree.json
+python -m src.internal.core.indexing.hierarchy.cli inspect indexes/nq-tree.json
 ```
 
 The report includes group sizes, imbalance, singleton groups, maximum depth,

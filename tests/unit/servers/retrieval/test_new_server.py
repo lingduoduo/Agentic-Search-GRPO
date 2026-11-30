@@ -11,8 +11,8 @@ from unittest.mock import MagicMock
 
 from fastapi.testclient import TestClient
 
-from src.internal.retrieval.backends.base import RetrievalResult
-from src.internal.retrieval.service import RetrievalService
+from src.internal.core.retrievers.backends.base import RetrievalResult
+from src.internal.core.retrievers.service import RetrievalService
 from src.internal.servers.retrieval.server import create_app
 
 

@@ -14,7 +14,7 @@ from src.internal.servers.web.app import (
     _documents_from_search_pages,
     _run_hybrid_search,
 )
-from src.internal.tools.search import SearchPage
+from src.internal.core.tools.search import SearchPage
 
 
 async def _passthrough_fetch(pages, **_kwargs):

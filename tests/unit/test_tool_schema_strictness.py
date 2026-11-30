@@ -13,9 +13,9 @@ from __future__ import annotations
 import pytest
 from jsonschema import Draft202012Validator
 
-from src.internal.memory.tools import build_memory_registry
-from src.internal.tools.knowledge_base import tool_knowledge_base
-from src.internal.tools.routing_tools import build_rag_routing_tool
+from src.internal.core.memory.tools import build_memory_registry
+from src.internal.core.tools.knowledge_base import tool_knowledge_base
+from src.internal.core.tools.routing_tools import build_rag_routing_tool
 
 # Object schemas whose keys legitimately vary, with the reason they stay open.
 OPEN_MAPS = {

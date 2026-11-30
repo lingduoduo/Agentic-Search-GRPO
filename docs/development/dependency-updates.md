@@ -32,7 +32,7 @@ whose `description` gives the reason:
 | `fastapi` | `<0.137` | 0.137.x+ regresses `app.include_router` (silently mounts no routes) |
 | `aiohttp` | disabled | `==3.9.3` is load-bearing: with openai 3.x resolved against it, `import openai` fails |
 | `openai` | `<3` | moves together with the aiohttp pin, by hand |
-| `mcp` | `<2` | 2.x removed `streamablehttp_client`, which `src/internal/tools/mcp_client.py` imports (#650) |
+| `mcp` | `<2` | 2.x removed `streamablehttp_client`, which `src/internal/core/tools/mcp_client.py` imports (#650) |
 | `fastmcp` | `<4` | 4.x requires mcp 2.x |
 
 To protect another pin, add a rule with `matchPackageNames` and either

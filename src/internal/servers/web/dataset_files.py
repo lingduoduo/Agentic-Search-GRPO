@@ -15,7 +15,7 @@ import json
 import os
 import re
 
-from src.internal.document_index.chunking import _split_text
+from src.internal.core.indexing.chunking import _split_text
 
 ALLOWED_EXTENSIONS = (".jsonl", ".txt", ".md")
 #: Words per passage, and words repeated between neighbouring passages.

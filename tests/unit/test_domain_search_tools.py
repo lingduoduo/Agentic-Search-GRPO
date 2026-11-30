@@ -4,10 +4,10 @@ import json
 
 import pytest
 
-from src.internal.tools.search import DomainSearch
-from src.internal.tools.search import build_domain_search_tools
-from src.internal.tools.registry import ToolRegistry
-from src.internal.tools.search import SearchPage
+from src.internal.core.tools.search import DomainSearch
+from src.internal.core.tools.search import build_domain_search_tools
+from src.internal.core.tools.registry import ToolRegistry
+from src.internal.core.tools.search import SearchPage
 
 
 @pytest.mark.asyncio
@@ -75,7 +75,7 @@ FACADE_TOOLS = frozenset({"search_domain", "get_sub_domains", "batch_search"})
 
 def test_seeded_features_stay_registered_and_invocable():
     """Withholding is an agent-menu decision, not a removal: /admin and MCP keep them."""
-    from src.internal.tools.knowledge_base import seed_tools
+    from src.internal.core.tools.knowledge_base import seed_tools
 
     registry = ToolRegistry()
     seed_tools(registry)
@@ -86,7 +86,7 @@ def test_seeded_features_stay_registered_and_invocable():
 
 
 def test_facade_tools_are_withheld_from_agents_but_extract_page_is_offered():
-    from src.internal.tools.knowledge_base import seed_tools
+    from src.internal.core.tools.knowledge_base import seed_tools
 
     registry = ToolRegistry()
     seed_tools(registry)
@@ -100,8 +100,8 @@ def test_facade_tools_are_withheld_from_agents_but_extract_page_is_offered():
 
 def test_no_capability_target_is_reachable_two_ways_from_the_agent_menu():
     """The invariant that makes the withholding above durable."""
-    from src.internal.tools.knowledge_base import seed_tools
-    from src.internal.tools.search import iter_capabilities
+    from src.internal.core.tools.knowledge_base import seed_tools
+    from src.internal.core.tools.search import iter_capabilities
 
     registry = ToolRegistry()
     seed_tools(registry)
@@ -131,7 +131,7 @@ def test_no_capability_target_is_reachable_two_ways_from_the_agent_menu():
 )
 async def test_extract_page_bad_url_or_dead_link_feeds_back(url, fetched, error):
     """One bad link is about this argument; it must not disable the tool."""
-    from src.internal.tools import FailureCategory
+    from src.internal.core.tools import FailureCategory
 
     async def fetch(url, **kwargs):
         return fetched
@@ -184,7 +184,7 @@ async def test_registry_accepts_legacy_selectors_without_mutating_arguments():
 @pytest.mark.asyncio
 async def test_web_search_tool_scopes_then_falls_back(monkeypatch):
     monkeypatch.setenv("AGENTIC_SEARCH_CATEGORY_SITES", "1")
-    from src.internal.tools.search import MultiQueryWebSearchTool, restricted_query
+    from src.internal.core.tools.search import MultiQueryWebSearchTool, restricted_query
 
     calls = []
 
@@ -214,7 +214,7 @@ async def test_web_search_tool_scopes_then_falls_back(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_web_search_tool_injected_without_restricted_fn_issues_todays_query():
-    from src.internal.tools.search import MultiQueryWebSearchTool
+    from src.internal.core.tools.search import MultiQueryWebSearchTool
 
     calls = []
 
@@ -228,8 +228,8 @@ async def test_web_search_tool_injected_without_restricted_fn_issues_todays_quer
 
 
 def test_seeded_tools_share_one_browser_free_restricted_function(monkeypatch):
-    import src.internal.tools.search as module
-    from src.internal.tools.knowledge_base import tool_knowledge_base
+    import src.internal.core.tools.search as module
+    from src.internal.core.tools.knowledge_base import tool_knowledge_base
 
     built = []
     real = module.make_web_cascade_search
@@ -240,7 +240,7 @@ def test_seeded_tools_share_one_browser_free_restricted_function(monkeypatch):
         return fn
 
     monkeypatch.setattr(
-        "src.internal.tools.knowledge_base.make_web_cascade_search", build
+        "src.internal.core.tools.knowledge_base.make_web_cascade_search", build
     )
     monkeypatch.setenv("AGENTIC_SEARCH_BROWSER_SEARCH_URL", "http://browser/retrieve")
     tools = tool_knowledge_base()
@@ -258,7 +258,7 @@ def test_seeded_tools_share_one_browser_free_restricted_function(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_web_search_tool_setting_off_issues_one_suffix_call(monkeypatch):
-    from src.internal.tools.search import MultiQueryWebSearchTool
+    from src.internal.core.tools.search import MultiQueryWebSearchTool
 
     monkeypatch.setenv("AGENTIC_SEARCH_CATEGORY_SITES", "0")
     normal, restricted = [], []
@@ -280,7 +280,7 @@ async def test_web_search_tool_setting_off_issues_one_suffix_call(monkeypatch):
 
 
 def _web_search_tool(calls):
-    from src.internal.tools.search import MultiQueryWebSearchTool
+    from src.internal.core.tools.search import MultiQueryWebSearchTool
 
     async def fake(query, **kwargs):
         calls.append(query)
@@ -308,7 +308,7 @@ async def test_web_search_domains_issues_each_suffix_query(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_web_search_rejects_four_domains_and_mixed_selectors():
-    from src.internal.tools.base import InvalidToolInput
+    from src.internal.core.tools.base import InvalidToolInput
 
     calls = []
     tool = _web_search_tool(calls)
@@ -327,7 +327,7 @@ async def test_web_search_rejects_four_domains_and_mixed_selectors():
 
 
 def test_web_search_domains_items_carry_no_category_descriptions():
-    from src.internal.tools.search import DOMAIN_REGISTRY
+    from src.internal.core.tools.search import DOMAIN_REGISTRY
 
     properties = _web_search_tool([]).schema.parameters["properties"]
     assert properties["domains"]["items"] == {
@@ -416,7 +416,9 @@ def _patch_search_resolver(monkeypatch, selected, status="ok"):
             return list(selected), {"selected": list(selected), "status": status}
         return domains, None
 
-    monkeypatch.setattr("src.internal.tools.search.resolve_auto_domains", fake_resolve)
+    monkeypatch.setattr(
+        "src.internal.core.tools.search.resolve_auto_domains", fake_resolve
+    )
     return seen
 
 
@@ -463,7 +465,7 @@ async def test_web_search_without_auto_has_no_auto_domains(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_auto_mixed_with_names_makes_no_provider_call():
-    from src.internal.tools.base import InvalidToolInput
+    from src.internal.core.tools.base import InvalidToolInput
 
     calls = []
     with pytest.raises(InvalidToolInput):

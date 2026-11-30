@@ -1,7 +1,7 @@
 import pytest
 
 from src.internal.core.agent.tool.recovery import Action, RecoveryPolicy
-from src.internal.tools import FailureCategory, ToolEffect, ToolFailure
+from src.internal.core.tools import FailureCategory, ToolEffect, ToolFailure
 
 POLICY = RecoveryPolicy()
 MID = lambda low, high: 1.0  # noqa: E731 - jitter factor 1.0

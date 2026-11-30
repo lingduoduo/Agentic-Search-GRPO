@@ -50,7 +50,7 @@ jobs:
           BM25_CORPUS_PATH: data/corpus.jsonl
           RETRIEVAL_BACKEND: local
         run: |
-          python -m src.internal.retrieval.eval_runner \
+          python -m src.internal.core.retrievers.eval_runner \
             --dataset data/eval/qa_pairs.jsonl \
             --top_k 10 \
             --output /tmp/current_metrics.json
@@ -140,7 +140,7 @@ jobs:
           RETRIEVAL_BACKEND: local
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
-          python -m src.internal.retrieval.ragas_eval \
+          python -m src.internal.core.retrievers.ragas_eval \
             --dataset data/eval/ragas_qa.jsonl \
             --metrics faithfulness answer_relevancy \
             --output /tmp/ragas_current.json \

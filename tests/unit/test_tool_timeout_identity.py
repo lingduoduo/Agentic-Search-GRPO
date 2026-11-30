@@ -13,13 +13,13 @@ import asyncio
 
 import pytest
 
-from src.internal.tools import search as search_mod
-from src.internal.tools import routing_tools
-from src.internal.tools.base import FailureCategory
-from src.internal.tools.public_data import _http
-from src.internal.tools.public_data._http import get_json, guarded
-from src.internal.tools.registry import ToolRegistry
-from src.internal.tools.search import MultiQueryWebSearchTool, SearchPage
+from src.internal.core.tools import search as search_mod
+from src.internal.core.tools import routing_tools
+from src.internal.core.tools.base import FailureCategory
+from src.internal.core.tools.public_data import _http
+from src.internal.core.tools.public_data._http import get_json, guarded
+from src.internal.core.tools.registry import ToolRegistry
+from src.internal.core.tools.search import MultiQueryWebSearchTool, SearchPage
 
 
 # --- public data ------------------------------------------------------------

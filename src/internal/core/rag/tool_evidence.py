@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Awaitable, Callable, Protocol
 
-from src.internal.tools.base import ToolEffect
+from src.internal.core.tools.base import ToolEffect
 
 from src.config.timeouts import get_timeout_policies
 

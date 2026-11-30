@@ -11,7 +11,7 @@ from src.internal.observability.prometheus import REGISTRY
 
 from src.internal.cache import serving
 from src.internal.cache.ttl_cache import TTLCache
-from src.internal.tools.search import (
+from src.internal.core.tools.search import (
     SERPAPI_CIRCUIT_OPEN_ERROR,
     SearchPage,
     search_tool,
@@ -48,7 +48,7 @@ def serp_calls(monkeypatch) -> list:
             )
         ]
 
-    monkeypatch.setattr("src.internal.tools.search.serpapi_search", _fake_serpapi)
+    monkeypatch.setattr("src.internal.core.tools.search.serpapi_search", _fake_serpapi)
     return calls
 
 
@@ -96,7 +96,9 @@ def test_retrieval_provider_bypasses_the_web_cache(monkeypatch, cache):
         calls.append(query)
         return [SearchPage(title=query, summary="s", url="https://r")]
 
-    monkeypatch.setattr("src.internal.tools.search.retrieval_search", _fake_retrieval)
+    monkeypatch.setattr(
+        "src.internal.core.tools.search.retrieval_search", _fake_retrieval
+    )
     asyncio.run(search_tool("q", provider="retrieval"))
     asyncio.run(search_tool("q", provider="retrieval"))
     assert calls == ["q", "q"]
@@ -159,7 +161,7 @@ def serp(monkeypatch):
         state["calls"] += 1
         return copy.deepcopy(state["reply"])
 
-    monkeypatch.setattr("src.internal.tools.search.serpapi_search", _fake)
+    monkeypatch.setattr("src.internal.core.tools.search.serpapi_search", _fake)
     return state
 
 

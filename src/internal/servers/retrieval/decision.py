@@ -9,7 +9,7 @@ from dataclasses import asdict
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, model_validator
 
-from src.internal.document_index.decision_retriever import (
+from src.internal.core.indexing.decision_retriever import (
     DecisionRetriever,
     DecisionRetrieverConfig,
 )
@@ -118,7 +118,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     load_environment()
     args = parse_args()
-    from src.internal.document_index.decision_model import LocalDecisionModel
+    from src.internal.core.indexing.decision_model import LocalDecisionModel
     from src.internal.servers.retrieval.corpus_registry import resolve_corpus_docs
 
     config = DecisionRetrieverConfig(
@@ -141,7 +141,7 @@ def main() -> None:
     )
     hierarchy = None
     if args.hierarchy:
-        from src.internal.document_index.hierarchy import HierarchyArtifact
+        from src.internal.core.indexing.hierarchy import HierarchyArtifact
 
         hierarchy = HierarchyArtifact.load(args.hierarchy)
         docs = hierarchy.documents

@@ -1,6 +1,6 @@
 from src.internal.connectors.models import Document
-from src.internal.document_index import chunking
-from src.internal.document_index.models import ChunkingConfig
+from src.internal.core.indexing import chunking
+from src.internal.core.indexing.models import ChunkingConfig
 
 
 def _doc(text):

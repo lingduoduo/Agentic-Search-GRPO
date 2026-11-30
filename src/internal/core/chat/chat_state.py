@@ -12,7 +12,7 @@ from src.internal.core.chat.models import ChatMessageSimple
 from src.internal.core.chat.models import ExtractedContextFiles
 from src.internal.core.chat.models import FileToolMetadata
 from src.internal.core.chat.models import SearchParams
-from src.internal.document_index.models import SearchDoc
+from src.internal.core.indexing.models import SearchDoc
 from src.internal.db.memory import UserMemoryContext
 from src.internal.db.models import ChatMessage
 from src.internal.db.models import ChatSession

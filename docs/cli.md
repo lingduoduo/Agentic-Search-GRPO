@@ -39,7 +39,7 @@ services — you pick by *who is driving*:
 They are alternative front doors, not layers that call each other: the CLI is
 *your* door, MCP is the *agent's* door ([docs/mcp.md](mcp.md)), the Web UI is the
 *browser* door. All three ultimately reach the same routers and services (e.g.
-memory converges on `src/internal/memory/service.py`).
+memory converges on `src/internal/core/memory/service.py`).
 
 ## Prerequisites
 

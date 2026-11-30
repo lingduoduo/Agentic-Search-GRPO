@@ -17,3 +17,7 @@ src.internal.prompts
 src.internal.routing
 src.internal.core.rag.pipeline
 src.internal.core.rag.search
+src.internal.retrieval
+src.internal.document_index
+src.internal.tools
+src.internal.memory

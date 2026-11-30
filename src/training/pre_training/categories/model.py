@@ -13,7 +13,7 @@ from typing import Callable, Sequence
 
 import numpy as np
 
-from src.internal.tools.search import DOMAIN_REGISTRY
+from src.internal.core.tools.search import DOMAIN_REGISTRY
 from src.training.pre_training.intents.data import fingerprint
 from src.training.pre_training.intents.model import DEFAULT_ENCODER, encode_texts
 from src.config.intent import (

@@ -4,8 +4,8 @@ import json
 from unittest.mock import MagicMock, patch
 
 
-from src.internal.retrieval.backends.base import RetrievalResult
-from src.internal.retrieval.reranker_benchmark import run_benchmark
+from src.internal.core.retrievers.backends.base import RetrievalResult
+from src.internal.core.retrievers.reranker_benchmark import run_benchmark
 
 
 def _result(doc_id: str, score: float = 1.0) -> RetrievalResult:
@@ -33,7 +33,7 @@ def test_run_benchmark_returns_results(tmp_path):
     fake_reranker.rerank.return_value = [_result("d1"), _result("d2")]
 
     with patch(
-        "src.internal.retrieval.reranker_benchmark.Reranker",
+        "src.internal.core.retrievers.reranker_benchmark.Reranker",
         return_value=fake_reranker,
     ):
         results = run_benchmark(
@@ -63,7 +63,8 @@ def test_run_benchmark_output_jsonl(tmp_path):
     fake_reranker.rerank.return_value = [_result("d1")]
 
     with patch(
-        "src.internal.retrieval.reranker_benchmark.Reranker", return_value=fake_reranker
+        "src.internal.core.retrievers.reranker_benchmark.Reranker",
+        return_value=fake_reranker,
     ):
         run_benchmark(
             str(qa),

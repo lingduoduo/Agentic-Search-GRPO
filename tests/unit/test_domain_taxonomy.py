@@ -10,8 +10,8 @@ import inspect
 
 import pytest
 
-from src.internal.tools.public_data import public_data_tools
-from src.internal.tools.search import (
+from src.internal.core.tools.public_data import public_data_tools
+from src.internal.core.tools.search import (
     DomainSearch,
     AVAILABLE_DOMAINS,
     DOMAIN_REGISTRY,
@@ -175,7 +175,7 @@ async def test_passing_a_removed_alias_is_rejected_not_ignored():
 
 
 def test_the_schema_no_longer_advertises_the_aliases():
-    from src.internal.tools.search import _search_properties
+    from src.internal.core.tools.search import _search_properties
 
     properties = _search_properties()
     assert "sub_domain" not in properties

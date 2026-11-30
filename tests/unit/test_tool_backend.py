@@ -258,7 +258,7 @@ def _capture_tool_agent(monkeypatch):
 
 def test_send_tool_flag_off_hands_runner_last_forty(monkeypatch):
     from src.internal.cache.interface import InMemoryCache
-    from src.internal.memory.working import SessionMemoryState, save_state
+    from src.internal.core.memory.working import SessionMemoryState, save_state
 
     cache = InMemoryCache()
     monkeypatch.setattr("src.internal.cache.interface._default_cache", cache)
@@ -282,7 +282,7 @@ def test_send_tool_flag_off_hands_runner_last_forty(monkeypatch):
 
 def test_send_tool_flag_on_prepends_stored_summary(monkeypatch):
     from src.internal.cache.interface import InMemoryCache
-    from src.internal.memory.working import (
+    from src.internal.core.memory.working import (
         SUMMARY_PREFIX,
         SessionMemoryState,
         save_state,

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from src.internal.retrieval.multi_query import MultiQueryGenerator
+from src.internal.core.retrievers.multi_query import MultiQueryGenerator
 
 
 def _llm(text):

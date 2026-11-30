@@ -7,8 +7,8 @@ import time
 
 import pytest
 
-from src.internal.tools.base import InvalidToolInput
-from src.internal.tools.search import (
+from src.internal.core.tools.base import InvalidToolInput
+from src.internal.core.tools.search import (
     SearchPage,
     normalize_search_domains,
     prepare_domain_query,

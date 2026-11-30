@@ -9,7 +9,7 @@ import logging
 
 import pytest
 
-from src.internal.retrieval.query_optimizer import (
+from src.internal.core.retrievers.query_optimizer import (
     DEFAULT_ACRONYM_PATH,
     QueryOptimizer,
 )

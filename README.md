@@ -353,7 +353,7 @@ Every call's arguments are validated against the tool's full JSON Schema, includ
 ### Built-in public data tools
 
 The tool agent ships nine keyless public data-source tools, seeded by
-`src/internal/tools/public_data/`. They need no API keys or configuration:
+`src/internal/core/tools/public_data/`. They need no API keys or configuration:
 
 | Tool | Source |
 | --- | --- |

@@ -6,7 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel
 
 from src.internal.servers.query_history.models import MessageType
-from src.internal.document_index.models import SearchDoc
+from src.internal.core.indexing.models import SearchDoc
 from src.internal.file_store.models import ChatFileType
 from src.internal.file_store.models import InMemoryChatFile
 from src.internal.servers.query_and_chat.streaming_models import MessageResponseIDInfo

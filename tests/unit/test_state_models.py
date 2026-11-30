@@ -11,7 +11,7 @@ from src import (
     ToolAgentLoopConfig,
     UserRequest,
 )
-from src.internal.tools import ToolEffect
+from src.internal.core.tools import ToolEffect
 
 
 class _CharTokenizer:

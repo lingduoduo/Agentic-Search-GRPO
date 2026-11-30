@@ -4,8 +4,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from src.internal.retrieval.backends.base import RetrievalResult
-from src.internal.retrieval.cached_reranker import CachedReranker
+from src.internal.core.retrievers.backends.base import RetrievalResult
+from src.internal.core.retrievers.cached_reranker import CachedReranker
 
 
 def _result(doc_id: str, score: float = 1.0) -> RetrievalResult:

@@ -3,7 +3,7 @@ import asyncio
 import aiohttp
 import pytest
 
-from src.internal.tools import (
+from src.internal.core.tools import (
     FailureCategory,
     FunctionTool,
     InvalidToolInput,
@@ -11,7 +11,10 @@ from src.internal.tools import (
     ToolEffect,
     ToolRegistry,
 )
-from src.internal.tools.registry import _failure_from_exception, validate_tool_contract
+from src.internal.core.tools.registry import (
+    _failure_from_exception,
+    validate_tool_contract,
+)
 
 
 def _tool(**kwargs):

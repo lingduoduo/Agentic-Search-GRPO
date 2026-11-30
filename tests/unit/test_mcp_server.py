@@ -12,7 +12,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.internal.tools.search import SearchPage
+from src.internal.core.tools.search import SearchPage
 from src.internal.mcp_server.retrieval_client import AuthenticatedDocument
 from src.internal.mcp_server.retrieval_client import AuthenticatedRetrievalError
 
@@ -32,8 +32,8 @@ def test_indexed_document_tools_do_not_import_raw_retrieval(module_name: str) ->
     required_symbol = "authenticated_retrieve"
     forbidden_module_prefixes = (
         "src.internal.core.rag.retrieval",
-        "src.internal.document_index.retrieval",
-        "src.internal.retrieval",
+        "src.internal.core.indexing.retrieval",
+        "src.internal.core.retrievers",
         "src.internal.servers.retrieval",
     )
     forbidden_symbols = {
@@ -230,7 +230,7 @@ async def test_search_indexed_documents_authorization_error_has_no_raw_fallback(
             create=True,
         ),
         patch(
-            "src.internal.tools.search.retrieval_search", new=AsyncMock()
+            "src.internal.core.tools.search.retrieval_search", new=AsyncMock()
         ) as raw_retrieve,
     ):
         result = await search_indexed_documents(query="private")
@@ -868,7 +868,7 @@ async def test_document_sets_returns_empty():
 async def test_search_web_domain(monkeypatch, provider, helper, broken):
     monkeypatch.setenv("AGENTIC_SEARCH_CATEGORY_SITES", "1")
     from src.internal.mcp_server.tools import search as module
-    from src.internal.tools.search import restricted_query
+    from src.internal.core.tools.search import restricted_query
 
     seen = []
 
@@ -906,7 +906,7 @@ async def test_search_web_rejects_domain_before_dispatch(monkeypatch):
 @pytest.mark.asyncio
 async def test_search_web_general_contract(monkeypatch):
     from src.internal.mcp_server.tools import search as module
-    from src.internal.tools.search import AVAILABLE_DOMAINS
+    from src.internal.core.tools.search import AVAILABLE_DOMAINS
 
     async def fake(query, **kwargs):
         assert query == "battery"

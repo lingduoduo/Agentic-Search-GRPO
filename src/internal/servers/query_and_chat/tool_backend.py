@@ -17,7 +17,7 @@ from src.internal.core.rag.models import ModelUnavailableError, SearchFilters
 from src.internal.access.capabilities import resolve_capabilities
 from src.internal.cache.interface import get_cache_backend
 from src.internal.db import AgenticSearchStore
-from src.internal.memory.working import (
+from src.internal.core.memory.working import (
     MAX_HISTORY_MESSAGES,
     load_working_memory,
     schedule_compression,

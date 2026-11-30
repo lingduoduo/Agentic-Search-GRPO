@@ -5,7 +5,7 @@ topic's authoritative sources? It measures source alignment, not answer
 quality -- an arxiv.org result is not automatically a better answer than a
 well-written blog post.
 
-The statistics live here rather than in src/internal/retrieval/domain_eval.py
+The statistics live here rather than in src/internal/core/retrievers/domain_eval.py
 because importing src.training.post_training pulls torch in through package
 __init__ side effects, and the measurement core must stay torch-free.
 
@@ -22,7 +22,7 @@ import json
 import math
 from pathlib import Path
 
-from src.internal.retrieval.domain_eval import (
+from src.internal.core.retrievers.domain_eval import (
     DEFAULT_LABELS_PATH,
     DiskCache,
     QueryOutcome,
@@ -31,7 +31,7 @@ from src.internal.retrieval.domain_eval import (
     load_labels,
     run_query,
 )
-from src.internal.tools.search import search_tool
+from src.internal.core.tools.search import search_tool
 from src.training.post_training.eval.stats import cliffs_delta, paired_permutation_p
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -165,7 +165,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     args = parser.parse_args(argv)
 
-    from src.internal.retrieval.domain_eval import LabelledQuery
+    from src.internal.core.retrievers.domain_eval import LabelledQuery
 
     labels = load_labels(args.labels)
     labels += [LabelledQuery("general", q, {"example.com"}) for q in args.control]

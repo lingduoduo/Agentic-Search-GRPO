@@ -8,8 +8,8 @@ from src.internal.core.rag.retrieval.client import SearchClient
 from src.internal.core.rag.retrieval.client import SearchClientConfig
 from src.internal.core.rag.search_state import SearchResult
 from src.config.timeouts import get_timeout_policies
-from src.internal.tools.search import google_custom_search
-from src.internal.tools.search import serpapi_search
+from src.internal.core.tools.search import google_custom_search
+from src.internal.core.tools.search import serpapi_search
 
 from src.internal.core.rag.enums import SearchType
 from src.internal.core.rag.models import SearchContextBundle

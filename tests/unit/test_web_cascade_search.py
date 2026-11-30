@@ -5,7 +5,7 @@ import pytest
 
 from src.internal.cache import serving
 from src.internal.cache.ttl_cache import TTLCache
-from src.internal.tools.search import SearchPage, make_web_cascade_search
+from src.internal.core.tools.search import SearchPage, make_web_cascade_search
 
 
 def _ok(url):
@@ -124,7 +124,7 @@ def test_a_genuinely_empty_search_stays_empty():
 
 
 def test_seeded_web_search_uses_cascade_not_retrieval():
-    from src.internal.tools.knowledge_base import tool_knowledge_base
+    from src.internal.core.tools.knowledge_base import tool_knowledge_base
 
     tools = {t.name: t for t in tool_knowledge_base(search_url="http://x/retrieve")}
     web = tools["web_search"]
@@ -142,7 +142,7 @@ def serp_calls(monkeypatch):
         calls.append(query)
         return copy.deepcopy(reply["pages"])
 
-    monkeypatch.setattr("src.internal.tools.search.serpapi_search", _fake)
+    monkeypatch.setattr("src.internal.core.tools.search.serpapi_search", _fake)
     return calls, reply
 
 

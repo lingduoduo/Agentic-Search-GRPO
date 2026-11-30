@@ -4,14 +4,14 @@ import json
 import pytest
 
 from src.internal.core.agent.core.state import TaskStatus
-from src.internal.tools import (
+from src.internal.core.tools import (
     FailureCategory,
     InvalidToolInput,
     ResultKind,
     ToolErrorText,
 )
-from src.internal.tools.registry import validate_tool_contract
-from src.internal.tools.search import (
+from src.internal.core.tools.registry import validate_tool_contract
+from src.internal.core.tools.search import (
     DomainSearch,
     MultiQueryWebSearchTool,
     SearchPage,
@@ -40,7 +40,7 @@ def _run(tool, **arguments):
 
 
 def test_public_data_tools_conform():
-    from src.internal.tools.public_data import public_data_tools
+    from src.internal.core.tools.public_data import public_data_tools
 
     tools = public_data_tools()
     assert len(tools) == 9
@@ -58,7 +58,7 @@ def test_public_data_tools_conform():
 
 
 def _corpus_tool(monkeypatch, pages):
-    from src.internal.tools import routing_tools
+    from src.internal.core.tools import routing_tools
 
     async def fake_search_tool(query, **kwargs):
         return pages
@@ -95,7 +95,7 @@ def test_corpus_search_with_no_hits_is_an_empty_success(monkeypatch):
 
 
 def test_rag_routing_tool_conforms_and_lets_errors_raise(monkeypatch):
-    from src.internal.tools import routing_tools
+    from src.internal.core.tools import routing_tools
 
     tool = routing_tools.build_rag_routing_tool(
         llm=object(), search_url="http://x", top_k=3
@@ -227,8 +227,8 @@ def test_extract_page_dead_link_is_invalid_input():
 
 def _failing_capability(category):
     """A stand-in for the stock-quote capability whose call fails with *category*."""
-    from src.internal.tools import FunctionTool, ToolEffect, ToolFailure
-    from src.internal.tools.search import iter_capabilities
+    from src.internal.core.tools import FunctionTool, ToolEffect, ToolFailure
+    from src.internal.core.tools.search import iter_capabilities
 
     tag, capability = next(
         (t, c) for t, c in iter_capabilities() if c.tool_name == "get_stock_quote"
@@ -269,7 +269,7 @@ def test_capability_upstream_failure_is_not_invalid_input():
 def test_mcp_client_tool_conforms_as_unspecified_text():
     from types import SimpleNamespace
 
-    from src.internal.tools.mcp_client import McpServerSpec, _build_tool
+    from src.internal.core.tools.mcp_client import McpServerSpec, _build_tool
 
     remote = SimpleNamespace(
         name="remote_op", description="d", inputSchema={"type": "object"}
@@ -280,7 +280,7 @@ def test_mcp_client_tool_conforms_as_unspecified_text():
 
 
 def test_openapi_tool_declares_json():
-    from src.internal.tools.api import ApiRequestTool
+    from src.internal.core.tools.api import ApiRequestTool
 
     assert (
         ApiRequestTool.result_kind.fget(object.__new__(ApiRequestTool))
@@ -300,7 +300,7 @@ class _Store:
 
 
 def test_memory_tools_conform_and_type_their_failures():
-    from src.internal.memory.tools import build_memory_registry
+    from src.internal.core.memory.tools import build_memory_registry
 
     registry, _counts, _schemas = build_memory_registry(_Store(), "u1")
     for tool in registry.list_tools():
@@ -316,7 +316,7 @@ def test_memory_tools_conform_and_type_their_failures():
 
 
 def test_memory_invoke_text_is_unchanged_for_not_found():
-    from src.internal.memory.tools import build_memory_registry
+    from src.internal.core.memory.tools import build_memory_registry
 
     registry, _counts, _schemas = build_memory_registry(_Store(), "u1")
     response, _raw, errors = asyncio.run(
@@ -326,8 +326,8 @@ def test_memory_invoke_text_is_unchanged_for_not_found():
 
 
 def test_the_global_registry_is_strict():
-    from src.internal.tools import FunctionTool, ToolEffect
-    from src.internal.tools.registry import tool_registry
+    from src.internal.core.tools import FunctionTool, ToolEffect
+    from src.internal.core.tools.registry import tool_registry
 
     with pytest.raises(ValueError, match="result_kind"):
         tool_registry.register(
@@ -339,10 +339,10 @@ def test_the_global_registry_is_strict():
 def test_every_production_tool_registers_strictly():
     from unittest.mock import MagicMock
 
-    from src.internal.memory.tools import build_memory_registry
-    from src.internal.tools import ToolRegistry
-    from src.internal.tools.knowledge_base import seed_tools, tool_knowledge_base
-    from src.internal.tools.routing_tools import build_search_routing_tool
+    from src.internal.core.memory.tools import build_memory_registry
+    from src.internal.core.tools import ToolRegistry
+    from src.internal.core.tools.knowledge_base import seed_tools, tool_knowledge_base
+    from src.internal.core.tools.routing_tools import build_search_routing_tool
 
     registry = ToolRegistry(strict=True)
     seed_tools(registry, tools=tool_knowledge_base(llm=MagicMock()))
@@ -361,7 +361,7 @@ def test_openapi_admin_endpoint_maps_contract_violation_to_422(tmp_path):
     from src.config import AppSettings, AuthSettings
     from src.internal.db import UserRecord
     from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
-    from src.internal.tools.registry import tool_registry
+    from src.internal.core.tools.registry import tool_registry
 
     admin = "admin"
     settings = AppSettings(auth=AuthSettings(super_users=(admin,)))
@@ -396,9 +396,9 @@ async def test_mcp_discovery_skips_a_non_conforming_remote_tool(monkeypatch, cap
     from contextlib import asynccontextmanager
     from types import SimpleNamespace
 
-    from src.internal.tools import mcp_client
-    from src.internal.tools.mcp_client import McpServerSpec, register_mcp_tools
-    from src.internal.tools.registry import ToolRegistry
+    from src.internal.core.tools import mcp_client
+    from src.internal.core.tools.mcp_client import McpServerSpec, register_mcp_tools
+    from src.internal.core.tools.registry import ToolRegistry
 
     good = SimpleNamespace(name="good_remote", description="d", inputSchema={})
     bad = SimpleNamespace(name="bad_remote", description="d", inputSchema={})
@@ -420,7 +420,7 @@ async def test_mcp_discovery_skips_a_non_conforming_remote_tool(monkeypatch, cap
 
     def fake_build_tool(spec, remote):
         if remote.name == "bad_remote":
-            from src.internal.tools import FunctionTool
+            from src.internal.core.tools import FunctionTool
 
             return FunctionTool(lambda: "x", name="bad_remote", result_kind=None)
         return original_build_tool(spec, remote)

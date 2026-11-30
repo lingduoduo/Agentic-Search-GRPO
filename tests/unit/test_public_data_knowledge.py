@@ -8,8 +8,8 @@ import json
 import pytest
 
 from src.internal.core.agent.tool.tool_calling import ToolAgentLoopConfig
-from src.internal.tools.public_data import knowledge
-from src.internal.tools.public_data._http import PublicDataError
+from src.internal.core.tools.public_data import knowledge
+from src.internal.core.tools.public_data._http import PublicDataError
 
 
 def _run(tool, **arguments):
@@ -182,7 +182,7 @@ def test_wayback_upstream_failure_returns_error(monkeypatch):
     ],
 )
 def test_knowledge_tools_are_citeable_and_read_only(factory):
-    from src.internal.tools import ToolEffect
+    from src.internal.core.tools import ToolEffect
 
     tool = factory()
     assert tool.citeable is True

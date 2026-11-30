@@ -35,10 +35,10 @@ from pathlib import Path
 
 import numpy as np
 
-from src.internal.retrieval.backends.base import RetrievalBackend, RetrievalResult
-from src.internal.retrieval.fusion import variant_weighted_rrf_fuse
-from src.internal.retrieval.graph_rag import graph_rag_search
-from src.internal.retrieval.service import RetrievalService
+from src.internal.core.retrievers.backends.base import RetrievalBackend, RetrievalResult
+from src.internal.core.retrievers.fusion import variant_weighted_rrf_fuse
+from src.internal.core.retrievers.graph_rag import graph_rag_search
+from src.internal.core.retrievers.service import RetrievalService
 
 SEED_WEIGHTS = (1.0, 1.5, 2.0, 3.0, 5.0)
 TOP_K = 10

@@ -8,9 +8,9 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from src.internal.core.agent.core.state import TaskStatus
-from src.internal.tools import FunctionTool, ToolEffect
-from src.internal.tools.validation import validate_arguments
-from src.internal.tools.parsers import FunctionCall
+from src.internal.core.tools import FunctionTool, ToolEffect
+from src.internal.core.tools.validation import validate_arguments
+from src.internal.core.tools.parsers import FunctionCall
 from tests.unit.test_tool_approval import _loop, _trace
 
 _INT_SCHEMA = {
@@ -277,7 +277,7 @@ def test_unresolvable_ref_falls_back():
 
 @pytest.mark.asyncio
 async def test_registry_invoke_rejects_out_of_range_without_executing():
-    from src.internal.tools.registry import ToolRegistry
+    from src.internal.core.tools.registry import ToolRegistry
 
     executions = []
 

@@ -12,10 +12,10 @@ from collections.abc import Callable
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from src.internal.retrieval.backends.base import RetrievalResult
-from src.internal.retrieval.fusion import mmr_rerank, rrf_fuse
-from src.internal.retrieval.reranker_factory import build_reranker_from_env
-from src.internal.retrieval.service import RetrievalService
+from src.internal.core.retrievers.backends.base import RetrievalResult
+from src.internal.core.retrievers.fusion import mmr_rerank, rrf_fuse
+from src.internal.core.retrievers.reranker_factory import build_reranker_from_env
+from src.internal.core.retrievers.service import RetrievalService
 from src.internal.servers.retrieval.server import SearchResponse, _to_item
 
 

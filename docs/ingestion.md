@@ -27,7 +27,7 @@ Searchable indexes are built offline with the `index_builder` CLI, documented in
 [Retrieval](retrieval.md#retrieval-setup):
 
 ```bash
-python3 -m src.internal.document_index.index_builder \
+python3 -m src.internal.core.indexing.index_builder \
   --retrieval_method e5 --model_path intfloat/e5-base-v2 \
   --corpus_path data/corpus.jsonl --faiss_type Flat --save_dir data/indexes/
 ```

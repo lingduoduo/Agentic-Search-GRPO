@@ -5,9 +5,9 @@ import subprocess
 import sys
 
 from examples.simulate_hierarchy_churn import simulate
-from src.internal.document_index.decision_retriever import DecisionRetrieverConfig
-from src.internal.document_index.description_eval import evaluate_descriptions
-from src.internal.document_index.hierarchy import HierarchyConfig, build_hierarchy
+from src.internal.core.indexing.decision_retriever import DecisionRetrieverConfig
+from src.internal.core.indexing.description_eval import evaluate_descriptions
+from src.internal.core.indexing.hierarchy import HierarchyConfig, build_hierarchy
 from tests.unit.hierarchy_fakes import (
     TOPICS,
     CountingDescriber,
@@ -162,8 +162,8 @@ def test_simulation_cli_writes_counts_and_skips_absent_gold(tmp_path, monkeypatc
     import json
 
     from examples.simulate_hierarchy_churn import main
-    from src.internal.document_index import decision_model
-    from src.internal.document_index.hierarchy import models as hierarchy_models
+    from src.internal.core.indexing import decision_model
+    from src.internal.core.indexing.hierarchy import models as hierarchy_models
 
     class Embedder(TopicEmbedder):
         def __init__(self, model_name, device="cpu"):

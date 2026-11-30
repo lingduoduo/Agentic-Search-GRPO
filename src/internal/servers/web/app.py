@@ -72,8 +72,8 @@ from src.internal.hooks import HookRegistry
 from src.internal.hooks import HookSoftFailed
 from src.internal.hooks import execute_hook
 from src.internal.hooks.lifecycle import LifecycleHooks, ToolCallContext, TurnContext
-from src.internal.memory.lifecycle import register_memory_hooks
-from src.internal.memory.service import maybe_build_encoder
+from src.internal.core.memory.lifecycle import register_memory_hooks
+from src.internal.core.memory.service import maybe_build_encoder
 from src.internal.core.rag.session.models import CandidateSet
 from src.internal.core.rag.session.models import GeneratedAnswer
 from src.internal.core.rag.session.models import RankedEvidence
@@ -117,8 +117,8 @@ from src.internal.servers.reporting.api import create_reporting_router
 from src.internal.servers.scim.api import create_scim_router
 from src.internal.servers.scim.api import register_scim_exception_handlers
 from src.internal.servers.web.seeding import seed_db
-from src.internal.tools.knowledge_base import seed_tools, tool_knowledge_base
-from src.internal.tools.registry import tool_registry
+from src.internal.core.tools.knowledge_base import seed_tools, tool_knowledge_base
+from src.internal.core.tools.registry import tool_registry
 from src.internal.servers.redis.redis_pool import WS_TOKEN_TTL_SECONDS
 from src.internal.servers.redis.redis_pool import WsTokenRateLimitExceeded
 from src.internal.servers.redis.redis_pool import store_ws_token
@@ -143,10 +143,10 @@ from src.internal.servers.user_group.api import create_user_group_router
 from src.internal.servers.users.api import create_users_router
 from src.internal.servers.users.api import _require_auth
 from src.internal.servers.users.api import resolve_active_user
-from src.internal.tools import SearchPage
-from src.internal.tools import fetch_pages_concurrently
-from src.internal.tools import search_tool
-from src.internal.tools.search import (
+from src.internal.core.tools import SearchPage
+from src.internal.core.tools import fetch_pages_concurrently
+from src.internal.core.tools import search_tool
+from src.internal.core.tools.search import (
     DOMAIN_CATEGORIES,
     DOMAIN_REGISTRY,
     RESTRICTABLE_PROVIDERS,
@@ -170,7 +170,7 @@ from src.internal.servers.web.tool_agent_runner import (
 )
 from src.internal.cache.interface import get_cache_backend
 from src.internal.cache.serving import configure_serving_cache, reset_serving_cache
-from src.internal.memory.working import (
+from src.internal.core.memory.working import (
     DEFAULT_HISTORY_TOKENS,
     MAX_HISTORY_MESSAGES,
     load_working_memory,
@@ -620,7 +620,7 @@ def _register_routers(
     app.include_router(create_metrics_router(db, settings))
 
     # --- Memory ---
-    from src.internal.memory.router import create_memory_router
+    from src.internal.core.memory.router import create_memory_router
 
     app.include_router(create_memory_router(db, llm, require_auth=memory_require_auth))
 
@@ -1597,7 +1597,10 @@ def create_web_app(
         # authenticates by calling back into this process's /me, which does not
         # accept connections until lifespan startup finishes. Awaiting here would
         # make discovery fail against exactly the server we ship.
-        from src.internal.tools.mcp_client import parse_mcp_servers, register_mcp_tools
+        from src.internal.core.tools.mcp_client import (
+            parse_mcp_servers,
+            register_mcp_tools,
+        )
 
         mcp_specs = parse_mcp_servers(
             resolved.mcp_servers,

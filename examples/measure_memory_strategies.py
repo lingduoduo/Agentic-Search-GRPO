@@ -49,7 +49,7 @@ from pathlib import Path
 
 from src.internal.cache.interface import InMemoryCache
 from src.internal.db.store import AgenticSearchStore
-from src.internal.memory.working import compress_session, load_working_memory
+from src.internal.core.memory.working import compress_session, load_working_memory
 
 # Ollama's default context for llama3.2 via the OpenAI endpoint. A prompt at or
 # above it has been silently truncated from the head, so it is flagged.

@@ -15,7 +15,7 @@ def overridden(overrides: dict):
 
 
 def test_public_data_attempts_follow_the_policy(monkeypatch):
-    from src.internal.tools.public_data import _http
+    from src.internal.core.tools.public_data import _http
     from tests.unit.test_public_data_http import _SequencedSession
 
     real_sleep = asyncio.sleep
@@ -42,7 +42,7 @@ def test_public_data_attempts_follow_the_policy(monkeypatch):
 
 
 def test_public_data_timeout_follows_the_policy_and_kwarg_wins(monkeypatch):
-    from src.internal.tools.public_data import _http
+    from src.internal.core.tools.public_data import _http
 
     seen = []
 
@@ -58,7 +58,7 @@ def test_public_data_timeout_follows_the_policy_and_kwarg_wins(monkeypatch):
 
 
 def test_search_tool_uses_router_policy_and_kwarg_wins(monkeypatch):
-    from src.internal.tools import search
+    from src.internal.core.tools import search
 
     seen = []
 
@@ -76,7 +76,7 @@ def test_search_tool_uses_router_policy_and_kwarg_wins(monkeypatch):
 
 
 def test_retrieval_search_uses_client_policy(monkeypatch):
-    from src.internal.tools import search
+    from src.internal.core.tools import search
 
     configs = []
 
@@ -99,7 +99,7 @@ def test_retrieval_search_uses_client_policy(monkeypatch):
 
 
 def test_google_search_uses_web_search_policy(monkeypatch):
-    from src.internal.tools import search
+    from src.internal.core.tools import search
 
     seen = []
 
@@ -114,8 +114,8 @@ def test_google_search_uses_web_search_policy(monkeypatch):
 
 
 def test_corpus_search_reports_router_attempts(monkeypatch):
-    from src.internal.tools import routing_tools
-    from src.internal.tools.search import SearchPage
+    from src.internal.core.tools import routing_tools
+    from src.internal.core.tools.search import SearchPage
 
     async def failing(*a, **k):
         return [SearchPage(error="down")]
@@ -183,7 +183,7 @@ class _FakeOpenApiSession:
 
 
 def test_openapi_tool_timeout_follows_policy(monkeypatch):
-    from src.internal.tools import api as api_tools
+    from src.internal.core.tools import api as api_tools
 
     seen = []
     real = api_tools.aiohttp.ClientTimeout
@@ -212,7 +212,7 @@ def test_mcp_client_passes_policy_timeouts(monkeypatch):
     pytest.importorskip("mcp")
     from contextlib import asynccontextmanager
 
-    from src.internal.tools import mcp_client
+    from src.internal.core.tools import mcp_client
     import mcp.client.streamable_http as streamable_http
 
     seen = []

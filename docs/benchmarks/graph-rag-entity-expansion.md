@@ -1,6 +1,6 @@
 # Graph search (entity query expansion) on BEIR
 
-Evidence for `src/internal/retrieval/graph_rag.py`, served as
+Evidence for `src/internal/core/retrievers/graph_rag.py`, served as
 `POST /internal/search/graph`. Despite the name, this is not a knowledge graph:
 it searches, extracts capitalized phrases and acronyms from the top 5 results,
 searches again for up to 3 of them, and fuses the lists with RRF.

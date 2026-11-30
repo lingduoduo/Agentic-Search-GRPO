@@ -102,7 +102,7 @@ results = await client.retrieve_one("What is BM25?")
 ### HybridRetriever — in-process dense + sparse fusion
 
 ```python
-from src.internal.document_index.hybrid_retriever import HybridRetriever, HybridRetrieverConfig
+from src.internal.core.indexing.hybrid_retriever import HybridRetriever, HybridRetrieverConfig
 
 retriever = HybridRetriever(HybridRetrieverConfig(
     dense_index_path="indexes/dense",

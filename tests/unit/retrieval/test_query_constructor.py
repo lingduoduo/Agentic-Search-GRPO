@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from unittest.mock import MagicMock
 
-from src.internal.retrieval.query_constructor import QueryConstructor
+from src.internal.core.retrievers.query_constructor import QueryConstructor
 
 
 def _llm(response: str) -> MagicMock:

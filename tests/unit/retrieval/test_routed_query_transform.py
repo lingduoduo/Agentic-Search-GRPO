@@ -6,8 +6,10 @@ from src.internal.core.rag.query_transform import (
     QueryTransformConfig,
     QueryTransformPipeline,
 )
-from src.internal.retrieval.query_router import QueryRouter
-from src.internal.retrieval.routed_query_transform import RoutedQueryTransformPipeline
+from src.internal.core.retrievers.query_router import QueryRouter
+from src.internal.core.retrievers.routed_query_transform import (
+    RoutedQueryTransformPipeline,
+)
 
 
 def _llm(text="broad"):

@@ -179,8 +179,8 @@ async def _run_tool_agent(
     reaches the response/metadata.
     """
     from src.internal.core.agent.tool import ToolAgentLoop, ToolAgentLoopConfig
-    from src.internal.tools import tool_registry
-    from src.internal.tools.routing_tools import build_search_routing_tool
+    from src.internal.core.tools import tool_registry
+    from src.internal.core.tools.routing_tools import build_search_routing_tool
 
     max_tokens = (
         getattr(resolved, "tool_agent_max_tokens", None) or TOOL_AGENT_MAX_TOKENS
@@ -208,7 +208,7 @@ async def _run_tool_agent(
         )
         tools = [corpus_search] + tools
     if memory_store is not None and memory_user_id is not None:
-        from src.internal.memory.agent_tool import build_search_memory_tool
+        from src.internal.core.memory.agent_tool import build_search_memory_tool
 
         # Bound to this request's user, never registered globally. The local
         # tool replaces the MCP one of the same purpose.

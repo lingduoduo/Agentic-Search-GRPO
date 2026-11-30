@@ -17,7 +17,7 @@ from pydantic import BaseModel
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from src.internal.retrieval.acl import acl_allows
+from src.internal.core.retrievers.acl import acl_allows
 from src.internal.servers.app import (
     add_host_port_args,
     create_base_app,

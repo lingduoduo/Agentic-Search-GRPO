@@ -3,8 +3,8 @@
 # servers/retrieval/server.py selects a backend through RETRIEVAL_BACKEND. The
 # demo and hybrid servers -- what docker compose runs -- need neither of these:
 # demo is scikit-learn TF-IDF and hybrid fuses sentence-transformers with TF-IDF.
-# Both imports below are deferred (document_index/_common.py::_require_faiss and
-# a function-local import in document_index/retrieval.py), so the code degrades
+# Both imports below are deferred (core/indexing/_common.py::_require_faiss and
+# a function-local import in core/indexing/retrieval.py), so the code degrades
 # rather than failing at startup when they are absent.
 #
 #   pip install -r requirements.txt -r requirements-retrieval-heavy.txt

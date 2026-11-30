@@ -8,9 +8,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from src.internal.retrieval.backends.base import RetrievalResult
-from src.internal.retrieval.eval_runner import run_eval
-from src.internal.retrieval.reranker import Reranker
+from src.internal.core.retrievers.backends.base import RetrievalResult
+from src.internal.core.retrievers.eval_runner import run_eval
+from src.internal.core.retrievers.reranker import Reranker
 
 
 def _make_service(doc_ids_per_query: list[list[str]]) -> MagicMock:
@@ -40,7 +40,7 @@ def _write_qa(qa_pairs: list[dict]) -> str:
 def test_cli_output_flag_writes_the_printed_json(tmp_path, capsys):
     # The CI eval gate invokes `--output`; until now the parser had no such
     # flag and the step would have died on argparse the day a baseline landed.
-    from src.internal.retrieval.eval_runner import main
+    from src.internal.core.retrievers.eval_runner import main
 
     labels = tmp_path / "routing_labels.jsonl"
     labels.write_text(
@@ -189,7 +189,7 @@ def test_run_eval_slo_raises_when_exceeded():
 
     fake_reranker.rerank.side_effect = slow_rerank
 
-    from src.internal.retrieval.eval_runner import SLOViolationError
+    from src.internal.core.retrievers.eval_runner import SLOViolationError
 
     with pytest.raises(SLOViolationError):
         run_eval(qa_path, service=svc, top_k=1, reranker=fake_reranker, slo_ms=1)

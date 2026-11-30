@@ -15,7 +15,7 @@ def test_memory_module_imports_and_registers_tools():
 
 def test_resolve_user_id_defaults_without_token(monkeypatch):
     from src.internal.mcp_server.tools import memory
-    from src.internal.memory.service import DEFAULT_MEMORY_USER_ID
+    from src.internal.core.memory.service import DEFAULT_MEMORY_USER_ID
 
     def _raise():
         raise ValueError("no token")

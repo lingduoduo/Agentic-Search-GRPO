@@ -63,10 +63,10 @@ from src.internal.observability.agent_metrics import (
     track_agent_run,
 )
 from src.config.timeouts import get_timeout_policies
-from src.internal.tools import FailureCategory
-from src.internal.tools.base import Tool, ToolEffect
-from src.internal.tools.parsers import FunctionCall, ToolParser
-from src.internal.tools.registry import ToolRegistry
+from src.internal.core.tools import FailureCategory
+from src.internal.core.tools.base import Tool, ToolEffect
+from src.internal.core.tools.parsers import FunctionCall, ToolParser
+from src.internal.core.tools.registry import ToolRegistry
 
 from src.internal.core.agent.tool.recovery import Action, RecoveryPolicy, RecoveryState
 

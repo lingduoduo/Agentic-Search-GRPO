@@ -91,7 +91,9 @@ class QueryTransformPipeline:
 
     def __init__(self, config: QueryTransformConfig, llm: object) -> None:
         from src.internal.core.rag.query_enhancer import QueryEnhancer
-        from src.internal.retrieval.query_constructor import QueryConstructor as QC
+        from src.internal.core.retrievers.query_constructor import (
+            QueryConstructor as QC,
+        )
 
         self._config = config
         self._llm = llm
@@ -132,7 +134,7 @@ class QueryTransformPipeline:
         if config.multi_query:
 
             def _mq() -> object:
-                from src.internal.retrieval.multi_query import MultiQueryGenerator
+                from src.internal.core.retrievers.multi_query import MultiQueryGenerator
 
                 return MultiQueryGenerator(
                     self._llm, n=int(os.environ.get("QT_MULTI_QUERY_N", "3"))

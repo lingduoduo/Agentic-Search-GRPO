@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from src.internal.auth import AuthenticatedUser
 from src.internal.cache.interface import InMemoryCache
 from src.internal.db import AgenticSearchStore, UserRecord
-from src.internal.memory.working import SessionMemoryState, load_state, save_state
+from src.internal.core.memory.working import SessionMemoryState, load_state, save_state
 from src.internal.servers.query_and_chat import chat_backend
 from src.internal.servers.query_and_chat.chat_backend import create_chat_router
 
@@ -356,7 +356,7 @@ def _capture_plain_chat(monkeypatch):
 
 def test_send_chat_flag_off_hands_runner_last_forty(store, monkeypatch):
     from src.internal.cache.interface import InMemoryCache
-    from src.internal.memory.working import SessionMemoryState, save_state
+    from src.internal.core.memory.working import SessionMemoryState, save_state
 
     cache = InMemoryCache()
     monkeypatch.setattr("src.internal.cache.interface._default_cache", cache)
@@ -380,7 +380,7 @@ def test_send_chat_flag_off_hands_runner_last_forty(store, monkeypatch):
 
 def test_send_chat_flag_on_prepends_stored_summary(store, monkeypatch):
     from src.internal.cache.interface import InMemoryCache
-    from src.internal.memory.working import (
+    from src.internal.core.memory.working import (
         SUMMARY_PREFIX,
         SessionMemoryState,
         save_state,

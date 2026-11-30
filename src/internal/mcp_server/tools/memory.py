@@ -11,8 +11,8 @@ from src.config.app_configs import load_app_settings
 from src.internal.db.store import AgenticSearchStore
 from src.internal.core.language_model.interfaces import LLMConfig
 from src.internal.core.language_model.providers import OpenAICompatibleLLM
-from src.internal.memory import service
-from src.internal.memory.service import DEFAULT_MEMORY_USER_ID, maybe_build_encoder
+from src.internal.core.memory import service
+from src.internal.core.memory.service import DEFAULT_MEMORY_USER_ID, maybe_build_encoder
 
 from src.internal.mcp_server.api import mcp_server
 from src.internal.mcp_server.utils import require_access_token

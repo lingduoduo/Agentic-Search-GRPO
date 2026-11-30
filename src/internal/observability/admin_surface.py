@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from src.config import AppSettings
 from src.internal.db import AgenticSearchStore
-from src.internal.tools import tool_registry
+from src.internal.core.tools import tool_registry
 
 
 def citeable_tool_count() -> int:

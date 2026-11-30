@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.internal.retrieval.backends.local import LocalBackend
+from src.internal.core.retrievers.backends.local import LocalBackend
 
 
 def _rows() -> list[dict]:
@@ -55,12 +55,12 @@ class _FakeSparse:
 
 @pytest.fixture
 def backend(monkeypatch) -> LocalBackend:
-    import src.internal.retrieval.backends.local as local_mod
+    import src.internal.core.retrievers.backends.local as local_mod
 
     monkeypatch.setattr(
         local_mod, "_make_sparse_retriever", lambda cfg: _FakeSparse(_rows())
     )
-    from src.internal.document_index.retrieval import SparseRetrieverConfig
+    from src.internal.core.indexing.retrieval import SparseRetrieverConfig
 
     return LocalBackend(SparseRetrieverConfig(index_path="x", corpus_path="y"))
 

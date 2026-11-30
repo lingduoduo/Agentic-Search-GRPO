@@ -32,7 +32,7 @@ def _aiohttp_status_error(status: int) -> aiohttp.ClientResponseError:
 
 def _serp(monkeypatch, outcome):
     """Fake _get_json: raise ``outcome`` if it is an exception, else return it."""
-    from src.internal.tools import search
+    from src.internal.core.tools import search
 
     calls = []
 
@@ -89,7 +89,7 @@ def test_serpapi_success_resets(monkeypatch):
 
 def test_serpapi_missing_key_never_touches_the_breaker(monkeypatch):
     from src.pkg.resilience.circuit_breaker import breaker_snapshots
-    from src.internal.tools import search
+    from src.internal.core.tools import search
 
     monkeypatch.delenv("SERPAPI_API_KEY", raising=False)
     monkeypatch.delenv("SERP_API_KEY", raising=False)
@@ -102,7 +102,7 @@ def test_serpapi_missing_key_never_touches_the_breaker(monkeypatch):
 
 
 def _cascade(browser_outcome):
-    from src.internal.tools.search import SearchPage, make_web_cascade_search
+    from src.internal.core.tools.search import SearchPage, make_web_cascade_search
 
     calls = []
 
@@ -139,7 +139,7 @@ def test_browser_open_breaker_skips_the_call():
 
 
 def test_browser_all_error_pages_count_as_failure():
-    from src.internal.tools.search import SearchPage
+    from src.internal.core.tools.search import SearchPage
 
     fn, _ = _cascade([SearchPage(error="503")])
     with threshold(2):

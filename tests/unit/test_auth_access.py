@@ -12,7 +12,7 @@ from src.internal.auth import user_from_jwt_token
 from src.internal.db import AgenticSearchStore
 from src.internal.db import GroupRecord
 from src.internal.db import UserRecord
-from src.internal.document_index.models import DocumentAccess
+from src.internal.core.indexing.models import DocumentAccess
 
 
 def test_user_jwt_round_trips_identity_and_groups():
