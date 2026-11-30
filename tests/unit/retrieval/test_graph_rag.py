@@ -66,6 +66,26 @@ def test_extract_entities_skips_single_char_acronyms():
     assert "FAISS" in entities
 
 
+def test_extract_entities_skips_section_labels():
+    text = "BACKGROUND: Statins and MRSA. MAIN OUTCOME MEASURES: MRSA rates."
+    assert extract_entities(text) == ["MRSA"]
+
+
+def test_extract_entities_skips_copyright_boilerplate():
+    text = "Statins cut MRSA. Copyright © 2012 Elsevier Inc. All rights reserved."
+    assert extract_entities(text) == ["MRSA"]
+
+
+def test_extract_entities_trims_stopwords_from_phrase_edges():
+    entities = extract_entities("Methods We tested. In Dense Retrieval we trust.")
+    assert entities == ["Dense Retrieval"]
+
+
+def test_extract_entities_skips_two_letter_acronyms_without_digits():
+    entities = extract_entities("Risk fell (OR 0.8, 95% CI 0.7-0.9) with E5 and FAISS.")
+    assert entities == ["E5", "FAISS"]
+
+
 def test_extract_entities_empty_text():
     assert extract_entities("") == []
 
@@ -190,3 +210,49 @@ def test_graph_rag_search_swallows_expansion_errors():
         "dense retrieval", service=svc, top_k=5, max_entity_queries=1
     )
     assert any(r.doc_id == "doc-1" for r in results)
+
+
+def test_graph_rag_search_seed_weight_keeps_seed_ranking_on_top():
+    seed = [_result("seed", title="Alpha Beta", text="Gamma Delta.")]
+    off_topic = [_result("off")]  # top hit for both entity queries
+    uniform = graph_rag_search(
+        "q",
+        service=_service(seed, off_topic, off_topic),
+        top_k=2,
+        max_entity_queries=2,
+        seed_weight=1.0,
+    )
+    weighted = graph_rag_search(
+        "q",
+        service=_service(seed, off_topic, off_topic),
+        top_k=2,
+        max_entity_queries=2,
+        seed_weight=3.0,
+    )
+    assert [r.doc_id for r in uniform] == ["off", "seed"]
+    assert [r.doc_id for r in weighted] == ["seed", "off"]
+
+
+def test_graph_rag_search_logs_expansion_errors(caplog):
+    seed = [_result("doc-1", title="Dense Retrieval", text="Dense Retrieval works.")]
+    svc = MagicMock()
+    svc.search.side_effect = [(seed, "hybrid"), RuntimeError("backend down")]
+    with caplog.at_level("WARNING"):
+        graph_rag_search("q", service=svc, top_k=5, max_entity_queries=1)
+    assert "Dense Retrieval" in caplog.text
+    assert "backend down" in caplog.text
+
+
+def test_graph_rag_search_reports_the_queries_it_ran():
+    seed = [_result("s1", title="Alpha Beta", text="Gamma Delta.")]
+    svc = MagicMock()
+    svc.search.side_effect = [
+        (seed, "hybrid"),
+        ([_result("x")], "hybrid"),
+        RuntimeError("down"),
+    ]
+    executed: list[str] = []
+    graph_rag_search(
+        "q", service=svc, top_k=5, max_entity_queries=2, executed_queries=executed
+    )
+    assert executed == ["q", "Alpha Beta"]

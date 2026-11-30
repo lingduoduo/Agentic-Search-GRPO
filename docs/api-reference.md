@@ -46,7 +46,9 @@ curl -s -X POST http://localhost:8001/internal/search/hybrid \
   -d '{"query": "vector database", "top_k": 5, "over_fetch": 4, "mmr_lambda": 0.5}'
 # → retrieval_mode: "hybrid"
 
-# GraphRAG (entity-graph re-ranking)
+# Graph search: entity query expansion, not a knowledge graph. It scores
+# below plain search on NFCorpus and SciFact (docs/benchmarks/graph-rag-entity-expansion.md).
+# executed_queries lists the seed query plus each entity query that ran.
 curl -s -X POST http://localhost:8001/internal/search/graph \
   -H "Authorization: Bearer $ADMIN_TOKEN" \
   -H "Content-Type: application/json" -d '{"query": "who founded OpenAI", "top_k": 5}'

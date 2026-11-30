@@ -118,11 +118,13 @@ def create_eval_router(
     @router.post("/graph", response_model=SearchResponse, dependencies=deps)
     def search_graph(request: GraphSearchRequest) -> SearchResponse:
         t0 = time.monotonic()
+        executed: list[str] = []
         results = service.graph_search(
             request.query,
             top_k=request.top_k,
             initial_k=request.initial_k,
             max_entity_queries=request.max_entity_queries,
+            executed_queries=executed,
         )
         results, mode = _maybe_rerank(
             results, request.query, request.top_k, "graph", request.rerank
@@ -130,7 +132,7 @@ def create_eval_router(
         return SearchResponse(
             results=[_to_item(r) for r in results],
             retrieval_mode=mode,
-            executed_queries=[request.query],
+            executed_queries=executed,
             latency_ms=round((time.monotonic() - t0) * 1000, 1),
         )
 
