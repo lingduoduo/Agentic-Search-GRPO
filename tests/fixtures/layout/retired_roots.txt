@@ -81,3 +81,11 @@ src.internal.servers.tenants.models
 src.internal.servers.token_rate_limits.models
 src.internal.servers.user_group.models
 src.internal.servers.web_search.models
+src.internal.servers.admin_surface
+src.internal.servers.enterprise_settings
+src.internal.servers.oauth
+src.internal.servers.query_history
+src.internal.servers.tenants
+src.internal.servers.token_rate_limits
+src.internal.servers.user_group
+src.internal.servers.manage

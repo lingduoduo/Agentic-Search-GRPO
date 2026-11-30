@@ -124,7 +124,7 @@ _AUTH_DEPENDENCIES = {
     ("src.internal.middleware.auth_middleware", "require_loopback_client"),
     ("src.internal.servers.scim.api", "create_scim_router.<locals>._auth"),
     (
-        "src.internal.servers.user_group.api",
+        "src.internal.handler.user_group_handler",
         "create_user_group_router.<locals>._require_user",
     ),
 }

@@ -1,4 +1,4 @@
-"""Tests for src/servers/enterprise_settings and src/servers/evals."""
+"""Tests for src/internal/handler/enterprise_settings_handler.py and src/servers/evals."""
 
 from __future__ import annotations
 
@@ -112,7 +112,7 @@ def test_load_runtime_settings_keeps_custom_name(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# enterprise_settings/api.py — via web app
+# handler/enterprise_settings_handler.py — via web app
 # ---------------------------------------------------------------------------
 
 

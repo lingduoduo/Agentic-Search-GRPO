@@ -76,7 +76,7 @@ def test_the_baseline_keeps_what_is_required_without_being_imported():
     """Two packages look droppable to an import scan and are not.
 
     FastAPI needs python-multipart for the UploadFile routes in
-    servers/enterprise_settings/api.py, and pytest-asyncio is load-bearing
+    handler/enterprise_settings_handler.py, and pytest-asyncio is load-bearing
     through asyncio_mode = "auto" in pyproject.toml.
     """
     baseline = _packages(BASELINE)

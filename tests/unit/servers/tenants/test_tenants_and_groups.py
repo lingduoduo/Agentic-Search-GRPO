@@ -1,4 +1,4 @@
-"""Tests for src/servers/tenants and src/servers/user_group."""
+"""Tests for src/internal/handler/tenants_handler.py and user_group_handler.py."""
 
 from __future__ import annotations
 
@@ -87,7 +87,7 @@ def test_tenant_models_instantiate():
 
 
 # ---------------------------------------------------------------------------
-# tenants/api.py — 501 stubs
+# handler/tenants_handler.py — 501 stubs
 # ---------------------------------------------------------------------------
 
 

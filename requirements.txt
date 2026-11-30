@@ -72,7 +72,7 @@ pytest-asyncio>=0.23.0
 #   The MPS backend can segfault for some models / torch / transformers combinations.
 # - `python-multipart` and `urllib3` are never imported directly and are still
 #   required: FastAPI needs the former for the UploadFile routes in
-#   servers/enterprise_settings/api.py, and the latter pins a floor for
+#   handler/enterprise_settings_handler.py, and the latter pins a floor for
 #   requests/transformers.
 
 
