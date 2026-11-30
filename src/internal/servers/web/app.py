@@ -97,7 +97,7 @@ from src.internal.handler.enterprise_settings_handler import (
     create_enterprise_settings_routers,
 )
 from src.internal.servers.evals.api import create_evals_router
-from src.internal.servers.features.hooks.api import create_hooks_router
+from src.internal.handler.feature_hooks_handler import create_hooks_router
 from src.internal.handler.license_handler import create_license_router
 from src.internal.handler.standard_answer_handler import create_manage_router
 from src.internal.middleware.latency_logging import (
@@ -118,8 +118,8 @@ from src.internal.servers.query_and_chat.query_backend import (
 from src.internal.servers.query_and_chat.search_backend import create_search_router
 from src.internal.handler.query_history_handler import create_query_history_router
 from src.internal.handler.reporting_handler import create_reporting_router
-from src.internal.servers.scim.api import create_scim_router
-from src.internal.servers.scim.api import register_scim_exception_handlers
+from src.internal.handler.scim_handler import create_scim_router
+from src.internal.handler.scim_handler import register_scim_exception_handlers
 from src.internal.servers.web.seeding import seed_db
 from src.internal.core.tools.knowledge_base import seed_tools, tool_knowledge_base
 from src.internal.core.tools.registry import tool_registry
@@ -146,9 +146,9 @@ from src.internal.handler.token_rate_limits_handler import (
     create_token_rate_limits_router,
 )
 from src.internal.handler.user_group_handler import create_user_group_router
-from src.internal.servers.users.api import create_users_router
-from src.internal.servers.users.api import _require_auth
-from src.internal.servers.users.api import resolve_active_user
+from src.internal.handler.users_handler import create_users_router
+from src.internal.handler.users_handler import _require_auth
+from src.internal.handler.users_handler import resolve_active_user
 from src.internal.core.tools import SearchPage
 from src.internal.core.tools import fetch_pages_concurrently
 from src.internal.core.tools import search_tool

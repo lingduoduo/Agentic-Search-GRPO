@@ -8,7 +8,7 @@ from src.internal.service.auth import generate_user_jwt_token
 from src.config import AppSettings, AuthSettings
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import UserRecord
-from src.internal.servers.users.api import create_users_router
+from src.internal.handler.users_handler import create_users_router
 
 
 @pytest.mark.parametrize("configured", ["alice", "alice@example.test"])

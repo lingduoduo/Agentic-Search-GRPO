@@ -94,3 +94,6 @@ src.internal.servers.reporting
 src.internal.servers.settings
 src.internal.servers.billing
 src.internal.servers.license
+src.internal.servers.users
+src.internal.servers.features
+src.internal.servers.scim

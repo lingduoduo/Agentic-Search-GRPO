@@ -40,7 +40,7 @@ from src.internal.schema.query_and_chat_schema import SendSearchQueryRequest
 from src.internal.schema.query_and_chat_streaming_schema import SearchDocsPacket
 from src.internal.schema.query_and_chat_streaming_schema import SearchErrorPacket
 from src.internal.schema.query_and_chat_streaming_schema import SearchQueriesPacket
-from src.internal.servers.users.api import resolve_active_user
+from src.internal.handler.users_handler import resolve_active_user
 
 logger = logging.getLogger(__name__)
 

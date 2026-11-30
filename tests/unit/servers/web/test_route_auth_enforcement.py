@@ -128,7 +128,7 @@ def test_lifespan_refuses_unclassified_route(monkeypatch):
 
 
 def test_optional_identity_resolution_is_not_a_guard():
-    from src.internal.servers.users.api import resolve_request_user
+    from src.internal.handler.users_handler import resolve_request_user
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -142,7 +142,7 @@ def test_optional_identity_resolution_is_not_a_guard():
 
 
 def test_unused_nested_guard_is_not_authentication():
-    from src.internal.servers.users.api import _require_auth
+    from src.internal.handler.users_handler import _require_auth
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 

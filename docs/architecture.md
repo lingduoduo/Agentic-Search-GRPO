@@ -32,6 +32,7 @@ src/
     ├── entity/                  # Dataclass records (record_entity, connector_entity) + shared enums
     ├── exception/               # Shared exception handlers and error codes
     ├── extension/               # Infrastructure: cache/, database/, file_store/, observability/, redis/
+    ├── handler/                 # Enterprise/admin route modules, <topic>_handler.py: admin_surface, analytics, billing, enterprise_settings, feature_hooks, license, oauth, query_history, reporting, scim, settings, standard_answer, tenants, token_rate_limits, user_group, users (route factories, auth guards, response shaping)
     ├── core/indexing/           # Document index (FAISS / BM25)
     ├── service/                 # Route-free logic: auth/, access/, feature_flags/, hooks/, limits/, oauth/, scim/, secondary_llm_flows/, tenants/ and the *_service.py modules (the SQLite `AgenticSearchStore` is store_service.py; records live in entity/record_entity.py)
     ├── task/                    # Background jobs (hook_lifecycle_task.py)
@@ -49,26 +50,10 @@ src/
     └── servers/
         ├── app.py               # Shared helpers for the standalone search servers
         ├── sse.py               # The one SSE framer: anti-buffering headers + idle keepalive
-        ├── admin_surface/       # Admin summary endpoint
-        ├── analytics/           # Usage analytics API
-        ├── billing/             # Stripe billing proxy
-        ├── enterprise_settings/ # Enterprise configuration endpoints
         ├── evals/               # Evaluation endpoints
-        ├── features/            # Feature-flag endpoints
-        ├── license/             # License validation & seat management
-        ├── manage/              # Administrative management endpoints
-        ├── oauth/               # OAuth 2.0 connector authorization
         ├── query_and_chat/      # Search and chat endpoints
-        ├── query_history/       # Query history & export
-        ├── reporting/           # Usage report ZIP generation
         ├── retrieval/           # Dense/sparse/rerank server entry points
-        ├── scim/                # SCIM 2.0 user & group provisioning
-        ├── settings/            # Settings endpoints
-        ├── tenants/             # Multi-tenant provisioning & management
-        ├── token_rate_limits/   # Per-user token rate limiting
         ├── tools/               # Tool-engine HTTP surface (/tool/*)
-        ├── user_group/          # Group management
-        ├── users/               # User management
         ├── web/                 # FastAPI app assembly
         └── web_search/          # Web search servers (Google, SerpAPI, browser)
 bin/                             # Shell helpers (eval, training data generation)

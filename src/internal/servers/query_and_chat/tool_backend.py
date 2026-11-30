@@ -31,7 +31,7 @@ from src.internal.schema.query_and_chat_schema import (
     ToolHistoryResponse,
     ToolSessionSummary,
 )
-from src.internal.servers.users.api import resolve_active_user
+from src.internal.handler.users_handler import resolve_active_user
 
 logger = logging.getLogger(__name__)
 

@@ -20,16 +20,12 @@ POST  /manage/admin/reset-test-data    – clear all users (integration test mod
 
 from __future__ import annotations
 
-import hashlib
-import hmac
 import os
-import secrets
 from dataclasses import replace
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.security import OAuth2PasswordRequestForm
-from pydantic import BaseModel
 
 from src.internal.service.auth import (
     AuthenticatedUser,
@@ -40,45 +36,17 @@ from src.config import AppSettings
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import UserRecord
 from src.internal.middleware.auth_middleware import is_admin_user
+from src.internal.schema.users_schema import InviteRequest
+from src.internal.schema.users_schema import PaginatedUsers
+from src.internal.schema.users_schema import RegisterRequest
+from src.internal.schema.users_schema import SetRoleRequest
+from src.internal.schema.users_schema import SetStatusRequest
+from src.internal.schema.users_schema import UserResponse
+from src.internal.service.users_service import _hash_password
+from src.internal.service.users_service import _verify_password
 
 _COOKIE_NAME = "fastapiusersauth"
 _TOKEN_TTL = 86400 * 7  # 7 days
-_PASSWORD_ITERATIONS = 600_000
-
-
-# ---------------------------------------------------------------------------
-# Password helpers (stdlib only)
-# ---------------------------------------------------------------------------
-
-
-def _hash_password(password: str) -> str:
-    salt = secrets.token_bytes(16)
-    dk = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, _PASSWORD_ITERATIONS)
-    return f"pbkdf2_sha256${_PASSWORD_ITERATIONS}${salt.hex()}${dk.hex()}"
-
-
-def _verify_password(password: str, stored_hash: str) -> bool:
-    if not isinstance(stored_hash, str):
-        return False
-    try:
-        if "$" not in stored_hash:
-            # Legacy fixed-salt hashes are upgraded after successful login.
-            expected = bytes.fromhex(stored_hash)
-            salt, iterations = b"agentic-search", 100_000
-        else:
-            algorithm, count, encoded_salt, encoded_hash = stored_hash.split("$")
-            if algorithm != "pbkdf2_sha256" or count != str(_PASSWORD_ITERATIONS):
-                return False
-            salt, expected = bytes.fromhex(encoded_salt), bytes.fromhex(encoded_hash)
-            if len(salt) != 16:
-                return False
-            iterations = _PASSWORD_ITERATIONS
-        if len(expected) != 32:
-            return False
-    except ValueError:
-        return False
-    actual = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, iterations)
-    return hmac.compare_digest(actual, expected)
 
 
 # ---------------------------------------------------------------------------
@@ -156,43 +124,6 @@ def _require_admin_role(
     if not is_admin_user(user, app_settings):
         raise HTTPException(status_code=403, detail="Admin access required.")
     return user
-
-
-# ---------------------------------------------------------------------------
-# Request / response models
-# ---------------------------------------------------------------------------
-
-
-class RegisterRequest(BaseModel):
-    email: str
-    username: str | None = None
-    password: str
-
-
-class UserResponse(BaseModel):
-    id: str
-    email: str
-    role: str
-    is_active: bool
-
-
-class SetRoleRequest(BaseModel):
-    user_email: str
-    new_role: str
-    explicit_override: bool = False
-
-
-class SetStatusRequest(BaseModel):
-    user_email: str
-
-
-class InviteRequest(BaseModel):
-    emails: list[str]
-
-
-class PaginatedUsers(BaseModel):
-    items: list[UserResponse]
-    total_items: int
 
 
 # ---------------------------------------------------------------------------

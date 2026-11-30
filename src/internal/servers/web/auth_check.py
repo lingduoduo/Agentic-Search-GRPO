@@ -122,15 +122,15 @@ _AUTH_DEPENDENCIES = {
     ),
     # Same-host callers only: the in-process retrieval routes are internal.
     ("src.internal.middleware.auth_middleware", "require_loopback_client"),
-    ("src.internal.servers.scim.api", "create_scim_router.<locals>._auth"),
+    ("src.internal.handler.scim_handler", "create_scim_router.<locals>._auth"),
     (
         "src.internal.handler.user_group_handler",
         "create_user_group_router.<locals>._require_user",
     ),
 }
 _INLINE_GUARDS = _AUTH_DEPENDENCIES | {
-    ("src.internal.servers.users.api", "_require_auth"),
-    ("src.internal.servers.users.api", "_require_admin_role"),
+    ("src.internal.handler.users_handler", "_require_auth"),
+    ("src.internal.handler.users_handler", "_require_admin_role"),
     ("src.internal.middleware.auth_middleware", "caller_may_use_session"),
     (
         "src.internal.servers.query_and_chat.chat_backend",

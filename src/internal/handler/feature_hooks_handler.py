@@ -14,126 +14,27 @@ API keys, and an hooks registry spec system. This port:
 
 from __future__ import annotations
 
-import ipaddress
-import logging
-import socket
-from enum import Enum
 from uuid import uuid4
 
-import httpx
 from fastapi import APIRouter
 from fastapi import Depends
 from fastapi import HTTPException
 from fastapi import Query
 from fastapi import Response
-from pydantic import BaseModel
-from pydantic import Field
-from pydantic import SecretStr
 
 from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import HookRecord
-from src.internal.service.hooks.executor import HookFailStrategy
 from src.internal.service.hooks.executor import HookPoint
 from src.internal.middleware.auth_middleware import make_require_admin
-
-logger = logging.getLogger(__name__)
-
-_DEFAULT_TIMEOUT = 5.0
-
-
-# ---------------------------------------------------------------------------
-# SSRF guard
-# ---------------------------------------------------------------------------
-
-
-def _check_ssrf_safety(url: str) -> None:
-    """Raise HTTPException 400 if *url* resolves to a private/loopback address."""
-    try:
-        from urllib.parse import urlparse
-
-        parsed = urlparse(url)
-        if parsed.scheme not in ("http", "https"):
-            raise HTTPException(
-                status_code=400, detail="Only http/https URLs are allowed."
-            )
-        host = parsed.hostname
-        if not host:
-            raise HTTPException(status_code=400, detail="URL must have a hostname.")
-        try:
-            addr = ipaddress.ip_address(host)
-        except ValueError:
-            addr = ipaddress.ip_address(socket.gethostbyname(host))
-        if addr.is_private or addr.is_loopback or addr.is_link_local:
-            raise HTTPException(
-                status_code=400,
-                detail=f"Endpoint URL resolves to a private/loopback address ({addr}). "
-                "Use a publicly reachable URL.",
-            )
-    except HTTPException:
-        raise
-    except OSError as exc:
-        raise HTTPException(
-            status_code=400, detail=f"Could not resolve host: {exc}"
-        ) from exc
-
-
-# ---------------------------------------------------------------------------
-# Models
-# ---------------------------------------------------------------------------
-
-
-class HookValidateStatus(str, Enum):
-    passed = "passed"
-    auth_failed = "auth_failed"
-    timeout = "timeout"
-    cannot_connect = "cannot_connect"
-
-
-class HookValidateResponse(BaseModel):
-    status: HookValidateStatus
-    error_message: str | None = None
-
-
-class HookCreateRequest(BaseModel):
-    name: str = Field(..., min_length=1)
-    hook_point: HookPoint
-    endpoint_url: str
-    api_key: SecretStr | None = None
-    fail_strategy: HookFailStrategy = HookFailStrategy.SOFT
-    timeout_seconds: float = Field(default=_DEFAULT_TIMEOUT, gt=0, le=60)
-
-
-class HookUpdateRequest(BaseModel):
-    name: str | None = None
-    endpoint_url: str | None = None
-    api_key: SecretStr | None = None
-    fail_strategy: HookFailStrategy | None = None
-    timeout_seconds: float | None = Field(default=None, gt=0, le=60)
-    is_active: bool | None = None
-
-
-class HookResponse(BaseModel):
-    id: str
-    name: str
-    hook_point: str
-    endpoint_url: str
-    api_key_masked: str | None = None
-    fail_strategy: str
-    timeout_seconds: float
-    is_active: bool
-    is_reachable: bool | None
-    creator_id: str | None
-    created_at: str | None
-    updated_at: str | None
-
-
-class HookPointMetaResponse(BaseModel):
-    hook_point: str
-    display_name: str
-    description: str
-
+from src.internal.schema.feature_hooks_schema import HookCreateRequest
+from src.internal.schema.feature_hooks_schema import HookPointMetaResponse
+from src.internal.schema.feature_hooks_schema import HookResponse
+from src.internal.schema.feature_hooks_schema import HookUpdateRequest
+from src.internal.schema.feature_hooks_schema import HookValidateResponse
+from src.internal.schema.feature_hooks_schema import HookValidateStatus
+from src.internal.service.hooks.hooks_service import _validate_endpoint
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -161,38 +62,6 @@ def _record_to_response(hook: HookRecord) -> HookResponse:
         created_at=hook.created_at,
         updated_at=hook.updated_at,
     )
-
-
-def _validate_endpoint(
-    endpoint_url: str,
-    api_key: str | None,
-    timeout_seconds: float,
-) -> HookValidateResponse:
-    """POST an empty body to endpoint_url to check reachability."""
-    _check_ssrf_safety(endpoint_url)
-    headers: dict[str, str] = {}
-    if api_key:
-        headers["Authorization"] = f"Bearer {api_key}"
-    try:
-        with httpx.Client(timeout=timeout_seconds, follow_redirects=False) as client:
-            response = client.post(endpoint_url, headers=headers)
-        if response.status_code in (401, 403):
-            return HookValidateResponse(
-                status=HookValidateStatus.auth_failed,
-                error_message=f"Authentication failed (HTTP {response.status_code}).",
-            )
-        return HookValidateResponse(status=HookValidateStatus.passed)
-    except httpx.TimeoutException as exc:
-        logger.warning("Hook validation timed out for %s: %s", endpoint_url, exc)
-        return HookValidateResponse(
-            status=HookValidateStatus.timeout,
-            error_message="Endpoint timed out — consider increasing timeout_seconds.",
-        )
-    except Exception as exc:
-        logger.warning("Hook validation failed for %s: %s", endpoint_url, exc)
-        return HookValidateResponse(
-            status=HookValidateStatus.cannot_connect, error_message=str(exc)
-        )
 
 
 def _get_hook_or_404(store: AgenticSearchStore, hook_id: str) -> HookRecord:

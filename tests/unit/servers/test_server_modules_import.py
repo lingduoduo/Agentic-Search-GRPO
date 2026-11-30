@@ -1,4 +1,4 @@
-"""Every module under src/internal/servers/ must import.
+"""Every module under src/internal/servers/ and src/internal/handler/ must import.
 
 An un-importable module can sit in the tree indefinitely: nothing imports it, so
 nothing notices. That is how a 922-line eval cluster survived with a hard
@@ -19,6 +19,9 @@ from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _SERVERS_ROOT = _REPO_ROOT / "src/internal/servers"
+# Route modules split out of servers/ keep the same guard where they now live.
+_HANDLER_ROOT = _REPO_ROOT / "src/internal/handler"
+_PROBED = ("src.internal.servers", "src.internal.handler")
 
 # Runs in a fresh interpreter: import every module, report the ones that fail.
 # BaseException, not Exception -- a module that calls sys.exit() at import time
@@ -26,11 +29,11 @@ _SERVERS_ROOT = _REPO_ROOT / "src/internal/servers"
 # `except Exception` would let it pass.
 _PROBE = """
 import importlib, pathlib, sys
-root = pathlib.Path(sys.argv[1])
-repo = pathlib.Path(sys.argv[2])
+repo = pathlib.Path(sys.argv[1])
+roots = [pathlib.Path(arg) for arg in sys.argv[2:]]
 failures = []
 count = 0
-for path in sorted(root.rglob("*.py")):
+for path in sorted(p for root in roots for p in root.rglob("*.py")):
     if "__pycache__" in path.parts:
         continue
     module = ".".join(path.relative_to(repo).with_suffix("").parts)
@@ -48,7 +51,14 @@ for line in failures:
 
 def _run_probe() -> tuple[int, list[str]]:
     result = subprocess.run(
-        [sys.executable, "-c", _PROBE, str(_SERVERS_ROOT), str(_REPO_ROOT)],
+        [
+            sys.executable,
+            "-c",
+            _PROBE,
+            str(_REPO_ROOT),
+            str(_SERVERS_ROOT),
+            str(_HANDLER_ROOT),
+        ],
         capture_output=True,
         text=True,
         cwd=_REPO_ROOT,
@@ -63,7 +73,9 @@ def test_every_server_module_imports():
     count, failures = _run_probe()
 
     # Guard the guard: a broken path would make the assertion below vacuous.
-    assert count > 50, f"only {count} modules discovered under {_SERVERS_ROOT}"
+    assert count > 50, (
+        f"only {count} modules discovered under {_SERVERS_ROOT}, {_HANDLER_ROOT}"
+    )
     assert failures == [], "modules that do not import:\n  " + "\n  ".join(failures)
 
 
@@ -74,9 +86,9 @@ def test_the_guard_does_not_import_the_tree_into_this_process():
     neighbouring test -- one that spawns a 384 MB child and races a sampling
     watchdog against it -- fail intermittently on a memory-constrained machine.
     """
-    before = {m for m in sys.modules if m.startswith("src.internal.servers")}
+    before = {m for m in sys.modules if m.startswith(_PROBED)}
 
     _run_probe()
 
-    after = {m for m in sys.modules if m.startswith("src.internal.servers")}
+    after = {m for m in sys.modules if m.startswith(_PROBED)}
     assert after == before, f"guard imported into the test process: {after - before}"

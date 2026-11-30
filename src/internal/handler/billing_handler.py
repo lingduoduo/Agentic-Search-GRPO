@@ -13,7 +13,6 @@ Changes from the original:
 from __future__ import annotations
 
 import asyncio
-import logging
 
 import httpx
 from fastapi import APIRouter
@@ -47,8 +46,6 @@ from src.internal.service.billing_service import _close_billing_circuit
 from src.internal.service.billing_service import _is_billing_circuit_open
 from src.internal.service.billing_service import _open_billing_circuit
 from src.internal.middleware.auth_middleware import make_require_admin
-
-logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Stripe publishable key cache

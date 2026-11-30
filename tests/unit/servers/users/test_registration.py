@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from src.config import AppSettings
 from src.internal.service.store_service import AgenticSearchStore
-from src.internal.servers.users import api
+from src.internal.handler import users_handler as api
 
 
 @pytest.mark.parametrize("separate_connections", [False, True])
