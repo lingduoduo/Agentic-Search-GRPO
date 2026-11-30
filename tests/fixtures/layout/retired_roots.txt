@@ -16,3 +16,4 @@ src.internal.chat
 src.internal.prompts
 src.internal.routing
 src.internal.core.rag.pipeline
+src.internal.core.rag.search

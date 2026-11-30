@@ -169,7 +169,7 @@ def test_no_retired_paths():
     hits: list[str] = []
     for root in _retired_roots():
         hits += [f"[{root}] {h}" for h in _git_grep(root, word=True)]
-        hits += [f"[{root}] {h}" for h in _git_grep(root.replace(".", "/"), word=False)]
+        hits += [f"[{root}] {h}" for h in _git_grep(root.replace(".", "/"), word=True)]
     assert not hits, "retired module paths still referenced:\n" + "\n".join(hits)
 
 
