@@ -160,7 +160,8 @@ def run(mapping: list[tuple[str, str]], root: Path, dry_run: bool) -> int:
         if not path.is_file() or path.is_symlink():
             continue
         try:
-            text = path.read_text(encoding="utf-8")
+            with path.open(encoding="utf-8", newline="") as fh:
+                text = fh.read()
         except (UnicodeDecodeError, OSError):
             continue
         new_text, count = rewrite_count(text, mapping)
@@ -168,7 +169,8 @@ def run(mapping: list[tuple[str, str]], root: Path, dry_run: bool) -> int:
             total += count
             print(f"rewrite {rel}: {count}")
             if not dry_run:
-                path.write_text(new_text, encoding="utf-8")
+                with path.open("w", encoding="utf-8", newline="") as fh:
+                    fh.write(new_text)
     print(f"{'would rewrite' if dry_run else 'rewrote'} {total} reference(s)")
     return 0
 

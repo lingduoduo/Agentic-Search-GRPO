@@ -16,57 +16,54 @@ spec.loader.exec_module(move_modules)
 rewrite = move_modules.rewrite
 
 M = [
-    ("src.internal.llm", "src.internal.core.language_model"),
+    ("src.zz_fixture.alpha", "src.zz_fixture.beta"),
     (
-        "src.internal.llm.multi_llm",
-        "src.internal.core.language_model.litellm_backend",
+        "src.zz_fixture.alpha.leaf",
+        "src.zz_fixture.beta.moved_leaf",
     ),
 ]
 
 
 def test_longest_prefix_wins():
     assert (
-        rewrite("from src.internal.llm.multi_llm import X", M)
-        == "from src.internal.core.language_model.litellm_backend import X"
+        rewrite("from src.zz_fixture.alpha.leaf import X", M)
+        == "from src.zz_fixture.beta.moved_leaf import X"
     )
 
 
 def test_word_boundary():
-    assert rewrite("src.internal.llm_utils", M) == "src.internal.llm_utils"
+    assert rewrite("src.zz_fixture.alpha_utils", M) == "src.zz_fixture.alpha_utils"
 
 
 def test_slash_form():
     assert (
-        rewrite("see src/internal/llm/utils.py", M)
-        == "see src/internal/core/language_model/utils.py"
+        rewrite("see src/zz_fixture/alpha/utils.py", M)
+        == "see src/zz_fixture/beta/utils.py"
     )
 
 
 def test_slash_form_word_boundary():
-    m = [("src.internal.search", "src.internal.retrieval.search")]
-    assert rewrite("src/internal/search_x/a.py", m) == "src/internal/search_x/a.py"
+    m = [("src.zz_fixture.search", "src.zz_fixture.gamma.search")]
+    assert rewrite("src/zz_fixture/search_x/a.py", m) == "src/zz_fixture/search_x/a.py"
     assert (
-        rewrite("src/internal/search/a.py", m) == "src/internal/retrieval/search/a.py"
+        rewrite("src/zz_fixture/search/a.py", m) == "src/zz_fixture/gamma/search/a.py"
     )
-    assert rewrite("src/internal/search.py", m) == "src/internal/retrieval/search.py"
+    assert rewrite("src/zz_fixture/search.py", m) == "src/zz_fixture/gamma/search.py"
 
 
 def test_patch_string():
     assert (
-        rewrite('patch("src.internal.llm.utils.f")', M)
-        == 'patch("src.internal.core.language_model.utils.f")'
+        rewrite('patch("src.zz_fixture.alpha.utils.f")', M)
+        == 'patch("src.zz_fixture.beta.utils.f")'
     )
 
 
 def test_not_rewritten_inside_longer_dotted_path():
-    assert rewrite("other.src.internal.llm.x", M) == "other.src.internal.llm.x"
+    assert rewrite("other.src.zz_fixture.alpha.x", M) == "other.src.zz_fixture.alpha.x"
 
 
 def test_slash_form_after_dot_slash_prefix():
-    assert (
-        rewrite("./src/internal/llm/a.py", M)
-        == "./src/internal/core/language_model/a.py"
-    )
+    assert rewrite("./src/zz_fixture/alpha/a.py", M) == "./src/zz_fixture/beta/a.py"
 
 
 # --- CLI, exercised against a throwaway repo ------------------------------
@@ -170,3 +167,12 @@ def test_cli_fails_when_target_exists(repo: Path):
     assert result.returncode != 0
     assert "target already exists" in result.stderr
     assert (repo / "src/old/mod.py").exists()
+
+
+def test_cli_preserves_crlf_line_endings(repo: Path):
+    crlf = repo / "docs" / "crlf.md"
+    crlf.write_bytes(b"see src/old/mod.py\r\nsecond line\r\n")
+    _vcs(repo, "add", "-A")
+    _vcs(repo, "commit", "-qm", "crlf")
+    assert _run(repo, "src.old -> src.new\n").returncode == 0
+    assert crlf.read_bytes() == b"see src/new/mod.py\r\nsecond line\r\n"
