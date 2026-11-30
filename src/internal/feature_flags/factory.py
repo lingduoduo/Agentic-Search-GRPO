@@ -155,7 +155,7 @@ def get_feature_flag_provider(
     provided, it is consulted after env overrides.
     """
 
-    from .posthog_provider import PostHogFeatureFlagProvider
+    from src.internal.feature_flags.posthog_provider import PostHogFeatureFlagProvider
 
     providers: list[FeatureFlagProvider] = [EnvFeatureFlagProvider(env or os.environ)]
     settings = load_app_settings(env)

@@ -9,8 +9,8 @@ from src.internal.document_index.retrieval import (
     SparseRetrieverConfig,
 )
 
-from ..acl import acl_allows
-from .base import RetrievalBackend, RetrievalResult
+from src.internal.retrieval.acl import acl_allows
+from src.internal.retrieval.backends.base import RetrievalBackend, RetrievalResult
 
 
 def _make_sparse_retriever(config: SparseRetrieverConfig) -> SparseRetriever:

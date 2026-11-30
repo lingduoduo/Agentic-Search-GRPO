@@ -13,13 +13,17 @@ from pathlib import Path
 
 import numpy as np
 
-from .descriptions import (
+from src.internal.document_index.hierarchy.descriptions import (
     DESCRIPTION_POLICY_VERSION,
     assess_description,
     select_description_samples,
 )
-from .formats import first_sentence, normalize_document, split_passages
-from .maintenance import (
+from src.internal.document_index.hierarchy.formats import (
+    first_sentence,
+    normalize_document,
+    split_passages,
+)
+from src.internal.document_index.hierarchy.maintenance import (
     _hash,
     balance_levels,
     centroid,

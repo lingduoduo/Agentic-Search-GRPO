@@ -1,4 +1,4 @@
-from ..constants import LlmProviderNames
+from src.internal.llm.constants import LlmProviderNames
 
 OPENAI_PROVIDER_NAME = "openai"
 

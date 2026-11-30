@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from .enums import AgentBehavior
-from .enums import AnswerStyle
-from .models import AgentBehaviorConfig
-from .models import ChatMessage
-from .models import EvidenceSource
-from .models import PromptBundle
-from .models import SearchContextBundle
+from src.context.enums import AgentBehavior
+from src.context.enums import AnswerStyle
+from src.context.models import AgentBehaviorConfig
+from src.context.models import ChatMessage
+from src.context.models import EvidenceSource
+from src.context.models import PromptBundle
+from src.context.models import SearchContextBundle
 
 
 def build_agent_behavior_prompt(config: AgentBehaviorConfig) -> str:

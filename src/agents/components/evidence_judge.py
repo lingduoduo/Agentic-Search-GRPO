@@ -10,13 +10,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ...context.search import SearchContext
-from ...agents.components.result_evaluation import (
+from src.context.search import SearchContext
+from src.agents.components.result_evaluation import (
     SearchEvaluationConfig,
     SearchResultEvaluator,
     SearchRoundEvaluation,
 )
-from ..core.state import AgentState
+from src.agents.core.state import AgentState
 
 
 @dataclass(frozen=True)

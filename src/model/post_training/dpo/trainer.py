@@ -33,8 +33,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from ..log_probs import get_response_log_probs
-from .data import PreferenceExample
+from src.model.post_training.log_probs import get_response_log_probs
+from src.model.post_training.dpo.data import PreferenceExample
 
 
 @dataclass(frozen=True)

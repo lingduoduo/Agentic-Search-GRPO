@@ -1,9 +1,9 @@
 """OAuth provider registry."""
 
-from .confluence_cloud import ConfluenceCloudOAuth
-from .google_drive import GoogleDriveOAuth
-from .provider import ConnectorOAuthProvider, OAuthSession
-from .slack import SlackOAuth
+from src.internal.servers.oauth.confluence_cloud import ConfluenceCloudOAuth
+from src.internal.servers.oauth.google_drive import GoogleDriveOAuth
+from src.internal.servers.oauth.provider import ConnectorOAuthProvider, OAuthSession
+from src.internal.servers.oauth.slack import SlackOAuth
 
 OAUTH_PROVIDERS: dict[str, type[ConnectorOAuthProvider]] = {
     provider.PROVIDER_ID: provider

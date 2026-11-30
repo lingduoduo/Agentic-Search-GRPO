@@ -68,8 +68,10 @@ def test_document_tool_is_registered_by_mcp_startup_modules():
     """Startup wiring imports the decorated tool rather than relying on test imports."""
     server_dir = Path(documents.__file__).resolve().parents[1]
 
-    assert _imports_documents(server_dir / "api.py", "tools")
-    assert _imports_documents(server_dir / "tools" / "__init__.py", None)
+    assert _imports_documents(server_dir / "api.py", "src.internal.mcp_server.tools")
+    assert _imports_documents(
+        server_dir / "tools" / "__init__.py", "src.internal.mcp_server.tools"
+    )
 
 
 @pytest.mark.asyncio

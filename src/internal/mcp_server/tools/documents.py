@@ -18,8 +18,8 @@ from pathlib import PurePath
 from typing import Any, Callable
 from urllib.parse import urlsplit
 
-from .. import document_parser_runtime
-from ..api import mcp_server
+from src.internal.mcp_server import document_parser_runtime
+from src.internal.mcp_server.api import mcp_server
 
 # Request/response bounds. The encoded cap is the largest padded base64 string
 # that can represent MAX_INPUT_BYTES and is checked before decoding allocates.

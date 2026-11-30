@@ -9,38 +9,38 @@ from collections.abc import Callable
 from src.internal.configs.timeouts import get_timeout_policies
 from src.internal.observability.stage_metrics import mark_answer_generation
 
-from .models import AnswerGenerationRequest
-from .models import AnswerGenerationResult
-from .models import GenerationTimings
-from .models import AnswerClaim
-from .models import ChatMessage
-from .models import ContextDocument
-from .models import ContextSection
-from .models import EvidenceSnippet
-from .models import EvidenceSource
-from .models import LLMClient
-from .models import LLMResponse
-from .models import LLMTimeoutError
-from .models import PromptBundle
-from .models import SearchContextBundle
-from .models import SearchFilters
-from .models import SearchRequest
-from .models import VerificationStatus
-from .models import VerificationResult
-from .models import GroundedGenerationConfig
-from .prompts import build_corrective_answer_prompt
-from .prompts import build_chat_prompt
-from .prompts import build_structured_answer_prompt
-from .retrieval.search_runner import build_search_context
-from .retrieval.search_runner import build_search_contexts
-from .streaming_draft import IncrementalDraftReader
-from .tool_evidence import ToolRegistry
-from .tool_evidence import ToolSelector
-from .utils import extract_citations
-from .structured_output import SchemaUnsupportedError
-from .structured_output import StructuredOutputCapability
-from .structured_output import StructuredOutputRequest
-from .structured_output import answer_draft_json_schema
+from src.context.models import AnswerGenerationRequest
+from src.context.models import AnswerGenerationResult
+from src.context.models import GenerationTimings
+from src.context.models import AnswerClaim
+from src.context.models import ChatMessage
+from src.context.models import ContextDocument
+from src.context.models import ContextSection
+from src.context.models import EvidenceSnippet
+from src.context.models import EvidenceSource
+from src.context.models import LLMClient
+from src.context.models import LLMResponse
+from src.context.models import LLMTimeoutError
+from src.context.models import PromptBundle
+from src.context.models import SearchContextBundle
+from src.context.models import SearchFilters
+from src.context.models import SearchRequest
+from src.context.models import VerificationStatus
+from src.context.models import VerificationResult
+from src.context.models import GroundedGenerationConfig
+from src.context.prompts import build_corrective_answer_prompt
+from src.context.prompts import build_chat_prompt
+from src.context.prompts import build_structured_answer_prompt
+from src.context.retrieval.search_runner import build_search_context
+from src.context.retrieval.search_runner import build_search_contexts
+from src.context.streaming_draft import IncrementalDraftReader
+from src.context.tool_evidence import ToolRegistry
+from src.context.tool_evidence import ToolSelector
+from src.context.utils import extract_citations
+from src.context.structured_output import SchemaUnsupportedError
+from src.context.structured_output import StructuredOutputCapability
+from src.context.structured_output import StructuredOutputRequest
+from src.context.structured_output import answer_draft_json_schema
 
 
 async def retrieve_context(
@@ -86,7 +86,7 @@ def generate_answer(
     config = request.grounded_generation
     evidence = request.evidence
     if evidence is None:
-        from .safety import evidence_from_context
+        from src.context.safety import evidence_from_context
 
         evidence = evidence_from_context(request.context)
     tool_evidence = [item for item in evidence if item.provenance == "tool"]
@@ -152,7 +152,7 @@ def generate_answer(
 
     grounding_report = None
     if request.verify_grounding:
-        from .grounding import GroundingVerifier
+        from src.context.grounding import GroundingVerifier
 
         report = GroundingVerifier().verify(
             answer, request.context, tool_evidence=tool_evidence
@@ -188,7 +188,7 @@ def _generate_guarded_answer(
 ) -> tuple[
     str, float, VerificationStatus, int, bool, bool, bool, str | None, GenerationTimings
 ]:
-    from .safety import (
+    from src.context.safety import (
         TIMEOUT_DEGRADED_ANSWER,
         parse_answer_draft,
         render_claim,
@@ -416,7 +416,7 @@ def _verifier_feedback(result: VerificationResult) -> str:
 
 
 def _canonical_abstention() -> str:
-    from .safety import CANONICAL_ABSTENTION
+    from src.context.safety import CANONICAL_ABSTENTION
 
     return CANONICAL_ABSTENTION
 
@@ -439,8 +439,8 @@ async def answer_with_retrieval(
     user_memory: str | None = None,
     retrieval_query: str | None = None,
 ) -> AnswerGenerationResult:
-    from .safety import evidence_from_context
-    from .tool_evidence import collect_tool_evidence
+    from src.context.safety import evidence_from_context
+    from src.context.tool_evidence import collect_tool_evidence
     from src.internal.observability.tracer import get_tracer
 
     tracer = get_tracer()
@@ -543,8 +543,8 @@ def _generate_extractive_answer(
     overlap_threshold: float,
 ) -> tuple[str, VerificationResult]:
     """Select and verify extractive claims from the normalized evidence bundle."""
-    from .models import AnswerDraft
-    from .safety import render_verified_answer, verify_answer_draft
+    from src.context.models import AnswerDraft
+    from src.context.safety import render_verified_answer, verify_answer_draft
 
     claims = _rank_normalized_evidence(question, evidence, max_snippets=3)
     draft = AnswerDraft(claims=claims, abstain=not claims)

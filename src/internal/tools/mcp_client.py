@@ -33,8 +33,8 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..configs.timeouts import get_timeout_policies
-from .base import (
+from src.internal.configs.timeouts import get_timeout_policies
+from src.internal.tools.base import (
     FailureCategory,
     FunctionTool,
     ResultKind,
@@ -42,7 +42,7 @@ from .base import (
     ToolErrorText,
     ToolFailure,
 )
-from .registry import ToolRegistry
+from src.internal.tools.registry import ToolRegistry
 
 logger = logging.getLogger(__name__)
 

@@ -11,7 +11,7 @@ from src.context import ContextDocument
 from src.context.utils import mmr_rerank
 from src.internal.resilience.circuit_breaker import CircuitOpenError
 
-from .models import CandidateSet, RankedEvidence
+from src.internal.search.models import CandidateSet, RankedEvidence
 
 logger = logging.getLogger(__name__)
 

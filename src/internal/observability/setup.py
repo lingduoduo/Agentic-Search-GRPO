@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import base64
 
-from .tracer import OtelTracer, set_tracer
+from src.internal.observability.tracer import OtelTracer, set_tracer
 
 
 def setup_phoenix(

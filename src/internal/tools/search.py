@@ -15,18 +15,18 @@ from urllib.parse import urlencode
 from urllib.parse import urlsplit
 from urllib.parse import urlunsplit
 
-from ...context.search import SearchResult
-from ...context.retrieval.client import SearchClient, SearchClientConfig, aiohttp
-from ..cache.serving import serving_cache
-from ..observability.prometheus import observe_stale_serve
-from ..configs.timeouts import get_timeout_policies
-from ..retrieval.fusion import rrf_rank
-from ..resilience.circuit_breaker import (
+from src.context.search import SearchResult
+from src.context.retrieval.client import SearchClient, SearchClientConfig, aiohttp
+from src.internal.cache.serving import serving_cache
+from src.internal.observability.prometheus import observe_stale_serve
+from src.internal.configs.timeouts import get_timeout_policies
+from src.internal.retrieval.fusion import rrf_rank
+from src.internal.resilience.circuit_breaker import (
     CircuitOpenError,
     get_breaker,
     is_failure_status,
 )
-from .base import (
+from src.internal.tools.base import (
     FailureCategory,
     FunctionTool,
     InvalidToolInput,
@@ -38,9 +38,9 @@ from .base import (
     ToolSchema,
     is_timeout_exception,
 )
-from .html_text import _html_to_text
-from .public_data._http import guarded
-from .validation import validate_arguments
+from src.internal.tools.html_text import _html_to_text
+from src.internal.tools.public_data._http import guarded
+from src.internal.tools.validation import validate_arguments
 
 
 @dataclass(frozen=True)
@@ -349,7 +349,7 @@ async def resolve_auto_domains(
         return domains, None
     if len(domains) != 1:
         raise InvalidToolInput("auto cannot be combined with named categories")
-    from .category_selection import select_for_query
+    from src.internal.tools.category_selection import select_for_query
 
     selected, status = await asyncio.to_thread(select_for_query, query)
     return selected, {"selected": selected, "status": status}
@@ -722,7 +722,7 @@ def search_domains_parameter() -> dict[str, object]:
 
 def category_sites_enabled() -> bool:
     """Whether category searches may restrict to their source sites."""
-    from ..configs.app_configs import load_app_settings
+    from src.internal.configs.app_configs import load_app_settings
 
     return load_app_settings().services.category_sites
 
@@ -1676,7 +1676,7 @@ class DomainSearch:
         restricted_search_fn=None,
     ):
         if tools is None:
-            from .public_data import public_data_tools
+            from src.internal.tools.public_data import public_data_tools
 
             tools = public_data_tools()
         by_name = {

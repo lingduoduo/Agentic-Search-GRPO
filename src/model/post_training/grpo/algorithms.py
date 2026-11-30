@@ -18,8 +18,8 @@ from dataclasses import field as dataclass_field
 from typing import TYPE_CHECKING, Any, Callable
 from uuid import uuid4
 
-from ....agents.core.base import AgentLoopBase, AgentLoopOutput
-from ..reward import (
+from src.agents.core.base import AgentLoopBase, AgentLoopOutput
+from src.model.post_training.reward import (
     BatchJudgeFn,
     JudgeFn,
     SearchRewardFunction,
@@ -30,7 +30,7 @@ from ..reward import (
 if TYPE_CHECKING:
     # data.py imports torch eagerly, and PromptBatch is only ever an
     # annotation here; a runtime import would break the torch-blocked guard.
-    from ..data import PromptBatch
+    from src.model.post_training.data import PromptBatch
 
 
 @dataclass(frozen=True)
@@ -407,7 +407,7 @@ class GoldAgreementJudge:
     partial_weight: float = 0.6
 
     def score(self, answer: str, gold: str) -> float:
-        from ..reward import normalize_answer_text, token_f1_score
+        from src.model.post_training.reward import normalize_answer_text, token_f1_score
 
         pred_norm = normalize_answer_text(answer)
         gold_norm = normalize_answer_text(gold)

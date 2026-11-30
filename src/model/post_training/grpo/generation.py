@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 import torch
 
-from ..ppo.core_algos import (
+from src.model.post_training.ppo.core_algos import (
     LOG_RATIO_CLAMP as _LOG_RATIO_CLAMP,
     AdaptiveKLController as AdaptiveKLController,
     FixedKLController as FixedKLController,
@@ -29,8 +29,8 @@ from ..ppo.core_algos import (
     masked_mean,
     masked_whiten,
 )
-from ..reward import group_relative_advantages
-from .core_algos import (
+from src.model.post_training.reward import group_relative_advantages
+from src.model.post_training.grpo.core_algos import (
     compute_grpo_token_advantages as compute_grpo_token_advantages,
 )
 
@@ -800,8 +800,11 @@ def score_group_rollout(
         advantage_config: Optional :class:`GRPOAdvantageConfig`.
         batch_judge_fn:   Optional batch judge for LLM-based scoring.
     """
-    from .algorithms import GRPORolloutSample, score_prompt_group
-    from ..reward import SearchRewardFunction
+    from src.model.post_training.grpo.algorithms import (
+        GRPORolloutSample,
+        score_prompt_group,
+    )
+    from src.model.post_training.reward import SearchRewardFunction
 
     if not grouped_rollouts:
         return []
@@ -1246,7 +1249,7 @@ async def async_run_prompt_rollout_group(
     import asyncio
     import copy
 
-    from .algorithms import build_grpo_sampling_params
+    from src.model.post_training.grpo.algorithms import build_grpo_sampling_params
 
     n_prompts = len(prompt_batches)
     if n_prompts == 0:
@@ -1316,7 +1319,7 @@ def _left_pad_rows(rows: list[torch.Tensor], pad_id: int) -> torch.Tensor:
 
 def _single_prompt_batch(prompt_batch: Any, index: int) -> Any:
     """Slice one prompt out of a PromptBatch, preserving batch structure."""
-    from ..data import PromptBatch
+    from src.model.post_training.data import PromptBatch
 
     return PromptBatch(
         input_ids=prompt_batch.input_ids[index : index + 1].clone(),
@@ -1343,7 +1346,7 @@ def _score_grouped_rollouts_core(
     safety_config: GRPORolloutSafetyConfig | None,
 ) -> tuple[list[GRPOPromptGroupResult], list[ScoredGroupedRollout]]:
     """Score grouped rollouts and apply safety penalties once per group."""
-    from .algorithms import GRPOAdvantageConfig
+    from src.model.post_training.grpo.algorithms import GRPOAdvantageConfig
 
     resolved_advantage = advantage_config or GRPOAdvantageConfig(
         mode="group_outcome",
@@ -3561,7 +3564,7 @@ class LLMGenerationManager:
         generates its own search / reasoning / stopping / answer trajectory
         inside the loop.
         """
-        from ..data import prompt_batch_to_search_batch
+        from src.model.post_training.data import prompt_batch_to_search_batch
 
         gen_batch = prompt_batch_to_search_batch(prompt_batch)
         return self.run_llm_loop(
@@ -3605,7 +3608,7 @@ class LLMGenerationManager:
         metadata on the returned rollout batch so custom backends can consume
         them if needed.
         """
-        from .algorithms import build_grpo_sampling_params
+        from src.model.post_training.grpo.algorithms import build_grpo_sampling_params
 
         if num_rollouts <= 0:
             raise ValueError("num_rollouts must be positive.")
@@ -3675,7 +3678,7 @@ class LLMGenerationManager:
             current_step:  Training step for curriculum scheduling.
             total_steps:   Total training steps for curriculum scheduling.
         """
-        from ..data import prompt_batch_to_search_batch
+        from src.model.post_training.data import prompt_batch_to_search_batch
 
         old_temperature = float(self.config.temperature)
         try:

@@ -13,7 +13,11 @@ import numpy as np
 from src.internal.tools.search import DOMAIN_REGISTRY
 from src.model.pre_training.intents.model import encode_texts
 
-from .model import CategoryIndex, _normalize, load_category_examples
+from src.model.pre_training.categories.model import (
+    CategoryIndex,
+    _normalize,
+    load_category_examples,
+)
 
 GRID_TOP_K = (1, 2, 3, 5)
 GRID_MARGIN = (0.00, 0.01, 0.02, 0.03, 0.05)

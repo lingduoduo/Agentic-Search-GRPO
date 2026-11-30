@@ -19,9 +19,16 @@ import hashlib
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
 
-from .cohort import CohortConfig, EvalRecord, generate_cohort
-from .instruction_following import CONSTRAINT_NAMES, check_constraints
-from .stats import (
+from src.model.post_training.eval.cohort import (
+    CohortConfig,
+    EvalRecord,
+    generate_cohort,
+)
+from src.model.post_training.eval.instruction_following import (
+    CONSTRAINT_NAMES,
+    check_constraints,
+)
+from src.model.post_training.eval.stats import (
     benjamini_hochberg,
     cliffs_delta,
     cluster_bootstrap_ci,

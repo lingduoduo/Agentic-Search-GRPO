@@ -14,11 +14,11 @@ from collections.abc import Callable, Iterable
 from functools import lru_cache
 from typing import Any, TYPE_CHECKING
 
-from .constants import LlmProviderNames
+from src.internal.llm.constants import LlmProviderNames
 
 if TYPE_CHECKING:
-    from .interfaces import LLM, LLMUserIdentity
-    from .model_response import ModelResponse
+    from src.internal.llm.interfaces import LLM, LLMUserIdentity
+    from src.internal.llm.model_response import ModelResponse
 
 logger = logging.getLogger(__name__)
 
@@ -329,7 +329,7 @@ def collect_llm_credential_values(llm: "LLM | None") -> list[str]:
 
 def test_llm(llm: "LLM") -> str | None:
     """Probe an LLM and return ``None`` on success or a sanitized error message."""
-    from .models import UserMessage
+    from src.internal.llm.models import UserMessage
 
     secrets = collect_llm_credential_values(llm)
     error_msg: str | None = None
@@ -474,7 +474,7 @@ def get_max_input_tokens(
 
 def get_bedrock_token_limit(model_id: str) -> int:
     """Determine token limit for a Bedrock model from ID suffix, LiteLLM, or hardcoded map."""
-    from .constants import BEDROCK_MODEL_TOKEN_LIMITS
+    from src.internal.llm.constants import BEDROCK_MODEL_TOKEN_LIMITS
 
     model_id_lower = model_id.lower()
 

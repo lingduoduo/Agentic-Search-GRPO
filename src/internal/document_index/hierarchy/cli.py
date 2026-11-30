@@ -10,8 +10,12 @@ import argparse
 import json
 from pathlib import Path
 
-from .build import HierarchyArtifact, HierarchyConfig, build_hierarchy
-from .formats import normalize_document
+from src.internal.document_index.hierarchy.build import (
+    HierarchyArtifact,
+    HierarchyConfig,
+    build_hierarchy,
+)
+from src.internal.document_index.hierarchy.formats import normalize_document
 
 
 def _parser():
@@ -169,11 +173,13 @@ def main(argv=None):
         embedder = None
         describer = None
         if semantic_needed:
-            from .models import SentenceEmbedding
+            from src.internal.document_index.hierarchy.models import SentenceEmbedding
 
             embedder = SentenceEmbedding(config.embedding_model, device=args.device)
         if config.description_model:
-            from .models import LocalHierarchyDescriber
+            from src.internal.document_index.hierarchy.models import (
+                LocalHierarchyDescriber,
+            )
 
             describer = LocalHierarchyDescriber(
                 config.description_model, device=args.device

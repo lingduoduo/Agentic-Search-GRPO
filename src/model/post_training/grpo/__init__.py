@@ -41,35 +41,35 @@ _LAZY_EXPORTS: dict[str, str] = {
     # the KL controllers and the masked-tensor primitives are one layer down in
     # `src.model.post_training.ppo`, and are NOT re-exported here: a variant should not
     # advertise its base layer's API as its own.
-    "compute_grpo_token_advantages": "core_algos",
-    "compute_grpo_policy_loss": "core_algos",
-    "compute_reinforce_policy_loss": "core_algos",
-    "compute_reinforce_policy_loss_core": "core_algos",
+    "compute_grpo_token_advantages": "src.model.post_training.grpo.core_algos",
+    "compute_grpo_policy_loss": "src.model.post_training.grpo.core_algos",
+    "compute_reinforce_policy_loss": "src.model.post_training.grpo.core_algos",
+    "compute_reinforce_policy_loss_core": "src.model.post_training.grpo.core_algos",
     # training — trainers, local controller, and durable loop
-    "LocalGRPOController": "training",
-    "RolloutResult": "training",
+    "LocalGRPOController": "src.model.post_training.grpo.training",
+    "RolloutResult": "src.model.post_training.grpo.training",
     # bandit, HuggingFace causal-LM, and live SearchAgentLoop rollouts
-    "GRPOTrainer": "training",
-    "Policy": "training",
-    "compute_group_advantages": "training",
-    "grpo_clipped_policy_loss": "training",
-    "make_grpo_trainer": "training",
-    "reverse_kl_penalty": "training",
-    "LLMGRPOConfig": "training",
-    "LLMGRPOTrainer": "training",
-    "LLMRolloutResult": "training",
-    "get_response_log_probs": "..log_probs",
-    "SearchAgentGRPOTrainer": "training",
+    "GRPOTrainer": "src.model.post_training.grpo.training",
+    "Policy": "src.model.post_training.grpo.training",
+    "compute_group_advantages": "src.model.post_training.grpo.training",
+    "grpo_clipped_policy_loss": "src.model.post_training.grpo.training",
+    "make_grpo_trainer": "src.model.post_training.grpo.training",
+    "reverse_kl_penalty": "src.model.post_training.grpo.training",
+    "LLMGRPOConfig": "src.model.post_training.grpo.training",
+    "LLMGRPOTrainer": "src.model.post_training.grpo.training",
+    "LLMRolloutResult": "src.model.post_training.grpo.training",
+    "get_response_log_probs": "src.model.post_training.log_probs",
+    "SearchAgentGRPOTrainer": "src.model.post_training.grpo.training",
     # judge — RLAIF scoring, moved in from the shared top level. Deferred
     # like everything else here: it reaches ``reward``, which reaches the
     # agent loop.
-    "GoldAgreementJudge": "algorithms",
-    "JudgeParseError": "algorithms",
-    "LLMJudge": "algorithms",
-    "SimulatedPreferenceJudge": "algorithms",
-    "is_degenerate_group": "algorithms",
-    "judge_gold_agreement": "algorithms",
-    "parse_judge_score": "algorithms",
+    "GoldAgreementJudge": "src.model.post_training.grpo.algorithms",
+    "JudgeParseError": "src.model.post_training.grpo.algorithms",
+    "LLMJudge": "src.model.post_training.grpo.algorithms",
+    "SimulatedPreferenceJudge": "src.model.post_training.grpo.algorithms",
+    "is_degenerate_group": "src.model.post_training.grpo.algorithms",
+    "judge_gold_agreement": "src.model.post_training.grpo.algorithms",
+    "parse_judge_score": "src.model.post_training.grpo.algorithms",
 }
 
 __all__ = sorted(_LAZY_EXPORTS)
@@ -80,7 +80,6 @@ def __getattr__(name: str) -> Any:
         module_name = _LAZY_EXPORTS[name]
     except KeyError as exc:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}") from exc
-    module_path = module_name if module_name.startswith("..") else f".{module_name}"
-    value = getattr(import_module(module_path, __name__), name)
+    value = getattr(import_module(module_name), name)
     globals()[name] = value
     return value

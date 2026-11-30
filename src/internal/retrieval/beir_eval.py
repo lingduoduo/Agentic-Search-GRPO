@@ -20,8 +20,8 @@ import logging
 import os
 from pathlib import Path
 
-from .eval_metrics import ndcg_at_k, recall_at_k, mrr
-from .service import RetrievalService
+from src.internal.retrieval.eval_metrics import ndcg_at_k, recall_at_k, mrr
+from src.internal.retrieval.service import RetrievalService
 
 logger = logging.getLogger(__name__)
 

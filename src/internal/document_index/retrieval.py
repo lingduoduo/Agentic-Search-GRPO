@@ -374,7 +374,10 @@ class SparseRetriever:
 
 def build_retriever(config: Any) -> DenseRetriever | SparseRetriever | Any:
     """Instantiate the local retriever matching the supplied configuration."""
-    from .hybrid_retriever import HybridRetriever, HybridRetrieverConfig
+    from src.internal.document_index.hybrid_retriever import (
+        HybridRetriever,
+        HybridRetrieverConfig,
+    )
 
     if isinstance(config, HybridRetrieverConfig):
         return HybridRetriever(config)

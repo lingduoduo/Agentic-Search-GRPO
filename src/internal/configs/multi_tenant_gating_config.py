@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .license_enforcement_config import path_matches_prefix
+from src.internal.configs.license_enforcement_config import path_matches_prefix
 
 MULTI_TENANT_GATING_ALLOWED_PREFIXES: frozenset[str] = frozenset(
     {

@@ -1,9 +1,9 @@
-from .interface import CacheBackend
-from .interface import CacheBackendType
-from .interface import CacheLock
-from .interface import InMemoryCache
-from .interface import get_cache_backend
-from .interface import set_cache_backend
+from src.internal.cache.interface import CacheBackend
+from src.internal.cache.interface import CacheBackendType
+from src.internal.cache.interface import CacheLock
+from src.internal.cache.interface import InMemoryCache
+from src.internal.cache.interface import get_cache_backend
+from src.internal.cache.interface import set_cache_backend
 
 __all__ = [
     "CacheBackend",

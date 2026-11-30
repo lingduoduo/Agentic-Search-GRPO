@@ -37,7 +37,7 @@ def default_tool_catalog() -> list[ServerDefinition]:
     Read at call time so it reflects tools registered at runtime (e.g. OpenAPI
     providers). Empty until the registry is seeded / a tool is registered.
     """
-    from .registry import tool_registry
+    from src.internal.tools.registry import tool_registry
 
     return catalog_from_registry(tool_registry)
 

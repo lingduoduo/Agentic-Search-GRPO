@@ -16,10 +16,10 @@ from src.context.structured_output import (
 )
 from src.internal.configs.timeouts import get_timeout_policies
 
-from .constants import LlmProviderNames
-from .interfaces import LLM, LLMConfig, LLMUserIdentity
-from .model_response import ModelResponse, ModelResponseStream, Usage
-from .models import (
+from src.internal.llm.constants import LlmProviderNames
+from src.internal.llm.interfaces import LLM, LLMConfig, LLMUserIdentity
+from src.internal.llm.model_response import ModelResponse, ModelResponseStream, Usage
+from src.internal.llm.models import (
     ANTHROPIC_ADAPTIVE_REASONING_EFFORT,
     ANTHROPIC_REASONING_EFFORT_BUDGET,
     LanguageModelInput,
@@ -27,13 +27,13 @@ from .models import (
     ReasoningEffort,
     ToolChoiceOptions,
 )
-from .request_context import get_llm_mock_response
-from .utils import (
+from src.internal.llm.request_context import get_llm_mock_response
+from src.internal.llm.utils import (
     build_litellm_passthrough_kwargs,
     is_true_openai_model,
     model_is_reasoning_model,
 )
-from .well_known_providers.constants import (
+from src.internal.llm.well_known_providers.constants import (
     AWS_ACCESS_KEY_ID_KWARG,
     AWS_ACCESS_KEY_ID_KWARG_ENV_VAR_FORMAT,
     AWS_BEARER_TOKEN_BEDROCK_KWARG_ENV_VAR_FORMAT,
@@ -258,7 +258,7 @@ def _prompt_contains_tool_call_history(prompt: LanguageModelInput) -> bool:
     cryptographic signatures that can't be reconstructed), we must skip
     the thinking param whenever history contains prior tool-calling turns.
     """
-    from .models import AssistantMessage
+    from src.internal.llm.models import AssistantMessage
 
     msgs = prompt if isinstance(prompt, list) else [prompt]
     return any(isinstance(msg, AssistantMessage) and msg.tool_calls for msg in msgs)
@@ -460,7 +460,7 @@ class LitellmLLM(LLM):
         from litellm.exceptions import RateLimitError
         from litellm.exceptions import Timeout
 
-        from .litellm_singleton import litellm
+        from src.internal.llm.litellm_singleton import litellm
 
         #########################
         # Flags that modify the final arguments
@@ -802,7 +802,7 @@ class LitellmLLM(LLM):
         from litellm import HTTPHandler
         from litellm import ModelResponse as LiteLLMModelResponse
 
-        from .model_response import from_litellm_model_response
+        from src.internal.llm.model_response import from_litellm_model_response
 
         # HTTPHandler Threading & Connection Pool Notes:
         # =============================================
@@ -898,7 +898,7 @@ class LitellmLLM(LLM):
         from litellm import CustomStreamWrapper as LiteLLMCustomStreamWrapper
         from litellm import HTTPHandler
 
-        from .model_response import from_litellm_model_response_stream
+        from src.internal.llm.model_response import from_litellm_model_response_stream
 
         # HTTPHandler Threading & Connection Pool Notes:
         # =============================================

@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ...context.search import AgentContext
-from ..core.state import AgentState, Citation
+from src.context.search import AgentContext
+from src.agents.core.state import AgentState, Citation
 
 
 @dataclass(frozen=True)

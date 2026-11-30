@@ -10,10 +10,10 @@ from typing import Protocol
 from src.context.search import SearchResult
 from src.internal.configs.timeouts import get_timeout_policies
 
-from .enums import AgentBehavior
-from .enums import AnswerStyle
-from .enums import SearchType
-from .structured_output import StructuredCompletionMetadata
+from src.context.enums import AgentBehavior
+from src.context.enums import AnswerStyle
+from src.context.enums import SearchType
+from src.context.structured_output import StructuredCompletionMetadata
 
 
 @dataclass(frozen=True)

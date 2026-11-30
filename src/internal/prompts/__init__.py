@@ -1,10 +1,10 @@
 """Prompt templates for Agentic Search LLM calls."""
 
-from .query_expansion import KEYWORD_EXPANSION_PROMPT
-from .query_expansion import QUERY_TYPE_PROMPT
-from .search_flow_classification import CHAT_CLASS
-from .search_flow_classification import SEARCH_CHAT_PROMPT
-from .search_flow_classification import SEARCH_CLASS
+from src.internal.prompts.query_expansion import KEYWORD_EXPANSION_PROMPT
+from src.internal.prompts.query_expansion import QUERY_TYPE_PROMPT
+from src.internal.prompts.search_flow_classification import CHAT_CLASS
+from src.internal.prompts.search_flow_classification import SEARCH_CHAT_PROMPT
+from src.internal.prompts.search_flow_classification import SEARCH_CLASS
 
 __all__ = [
     "CHAT_CLASS",

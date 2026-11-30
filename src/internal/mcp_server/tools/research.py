@@ -18,9 +18,9 @@ from typing import Any
 from src.internal.llm.interfaces import LLMConfig
 from src.internal.llm.providers import OpenAICompatibleLLM
 from src.internal.servers.secondary_llm_flows.query_expansion import expand_keywords
-from ..api import mcp_server
-from ..retrieval_client import AuthenticatedRetrievalError
-from ..retrieval_client import authenticated_retrieve
+from src.internal.mcp_server.api import mcp_server
+from src.internal.mcp_server.retrieval_client import AuthenticatedRetrievalError
+from src.internal.mcp_server.retrieval_client import authenticated_retrieve
 
 logger = logging.getLogger(__name__)
 

@@ -19,9 +19,9 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from .data import build_index, load_intent_examples
-from .evaluation import run_index_evaluation
-from .model import DEFAULT_ENCODER, modules_for_route
+from src.model.pre_training.intents.data import build_index, load_intent_examples
+from src.model.pre_training.intents.evaluation import run_index_evaluation
+from src.model.pre_training.intents.model import DEFAULT_ENCODER, modules_for_route
 
 # ---------------------------------------------------------------------------
 # Seed — propose module labels for existing training examples.

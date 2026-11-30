@@ -1,6 +1,6 @@
 """Local metadata persistence for Agentic Search."""
 
-from .models import (
+from src.internal.db.models import (
     ChatMessageRecord,
     ChatSessionRecord,
     GroupRecord,
@@ -9,7 +9,7 @@ from .models import (
     UserProfileEntryRecord,
     UserRecord,
 )
-from .store import AgenticSearchStore
+from src.internal.db.store import AgenticSearchStore
 
 __all__ = [
     "AgenticSearchStore",

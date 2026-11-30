@@ -12,9 +12,9 @@ still run this file first, so anything expensive added here would be paid for by
 all of them.
 """
 
-from .context import RetrievalContext, build_retrieval_context
-from .pipeline import SearchPipeline
-from .process_search_query import (
+from src.internal.search.context import RetrievalContext, build_retrieval_context
+from src.internal.search.pipeline import SearchPipeline
+from src.internal.search.process_search_query import (
     SearchQueryResult,
     classify_query_type,
     classify_search_flow,

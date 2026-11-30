@@ -103,7 +103,7 @@ def user_from_jwt_token(
     secret: str | None = None,
 ) -> AuthenticatedUser:
     if secret is None:
-        from .workload_identity import workload_user, token_header
+        from src.internal.auth.workload_identity import workload_user, token_header
 
         header = token_header(token)
         if header.get("alg") != JWT_ALGORITHM:

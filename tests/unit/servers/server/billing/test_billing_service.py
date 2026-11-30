@@ -12,8 +12,8 @@ from unittest.mock import patch
 import httpx
 import pytest
 
-from .conftest import make_mock_http_client
-from .conftest import make_mock_response
+from tests.unit.servers.server.billing.conftest import make_mock_http_client
+from tests.unit.servers.server.billing.conftest import make_mock_response
 
 
 class TestMakeBillingRequest:

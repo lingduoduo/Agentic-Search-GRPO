@@ -24,7 +24,11 @@ from src.shared_configs.intent import (
     DEFAULT_TOP_K,
 )
 
-from .timeouts import TimeoutPolicies, get_timeout_policies, load_timeout_policies
+from src.internal.configs.timeouts import (
+    TimeoutPolicies,
+    get_timeout_policies,
+    load_timeout_policies,
+)
 
 EnvMapping = Mapping[str, str]
 

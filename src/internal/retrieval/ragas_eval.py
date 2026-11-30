@@ -29,7 +29,7 @@ import logging
 from dataclasses import dataclass
 from pathlib import Path
 
-from .service import RetrievalService
+from src.internal.retrieval.service import RetrievalService
 
 logger = logging.getLogger(__name__)
 

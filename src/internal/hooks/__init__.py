@@ -1,14 +1,14 @@
 """External hook execution helpers."""
 
-from .executor import HookConfig
-from .executor import HookExecutionError
-from .executor import HookExecutionRecord
-from .executor import HookFailStrategy
-from .executor import HookPoint
-from .executor import HookRegistry
-from .executor import HookSkipped
-from .executor import HookSoftFailed
-from .executor import execute_hook
+from src.internal.hooks.executor import HookConfig
+from src.internal.hooks.executor import HookExecutionError
+from src.internal.hooks.executor import HookExecutionRecord
+from src.internal.hooks.executor import HookFailStrategy
+from src.internal.hooks.executor import HookPoint
+from src.internal.hooks.executor import HookRegistry
+from src.internal.hooks.executor import HookSkipped
+from src.internal.hooks.executor import HookSoftFailed
+from src.internal.hooks.executor import execute_hook
 
 __all__ = [
     "HookConfig",

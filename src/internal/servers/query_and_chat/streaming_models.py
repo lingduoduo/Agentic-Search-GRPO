@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from pydantic import ConfigDict
 from pydantic import Field
 
-from .models import SearchDocWithContent
+from src.internal.servers.query_and_chat.models import SearchDocWithContent
 
 
 # ---------------------------------------------------------------------------

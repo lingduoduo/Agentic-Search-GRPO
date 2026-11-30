@@ -9,7 +9,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from .evaluation import (
+from src.model.pre_training.categories.evaluation import (
     BAR_COVERAGE,
     BAR_MEAN_PICKS,
     V2_BAR_HIT,
@@ -24,7 +24,7 @@ from .evaluation import (
     tune,
     tune_multilabel,
 )
-from .model import (
+from src.model.pre_training.categories.model import (
     DEFAULT_SELECT_MARGIN,
     DEFAULT_TOP_K,
     INDEX_FILENAME,

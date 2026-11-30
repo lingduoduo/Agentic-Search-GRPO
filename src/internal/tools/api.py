@@ -13,9 +13,9 @@ from dataclasses import dataclass, field
 from typing import Any
 from uuid import UUID, uuid4
 
-from ...context.retrieval.client import aiohttp
-from ..configs.timeouts import get_timeout_policies
-from .base import ResultKind, Tool, ToolEffect, ToolSchema
+from src.context.retrieval.client import aiohttp
+from src.internal.configs.timeouts import get_timeout_policies
+from src.internal.tools.base import ResultKind, Tool, ToolEffect, ToolSchema
 
 HTTP_METHODS = {"get", "head", "options", "post", "put", "patch", "delete"}
 _NAME_RE = re.compile(r"[^A-Za-z0-9_]+")

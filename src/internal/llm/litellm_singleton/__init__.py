@@ -6,8 +6,8 @@ All other modules should import litellm from here instead of directly.
 
 import litellm
 
-from .config import initialize_litellm
-from .monkey_patches import apply_monkey_patches
+from src.internal.llm.litellm_singleton.config import initialize_litellm
+from src.internal.llm.litellm_singleton.monkey_patches import apply_monkey_patches
 
 initialize_litellm()
 apply_monkey_patches()

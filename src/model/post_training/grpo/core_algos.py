@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import torch
 
-from ..ppo.core_algos import (
+from src.model.post_training.ppo.core_algos import (
     PPOPolicyLossConfig,
     compute_trajectory_policy_loss,
     masked_mean,

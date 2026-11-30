@@ -19,7 +19,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from .model import (
+from src.model.pre_training.intents.model import (
     DEFAULT_ENCODER,
     INDEX_FILENAME,
     INTENT_LABELS,

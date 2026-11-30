@@ -15,8 +15,8 @@ Two halves, split by when the training happens:
 whatever produced it.
 """
 
-from .pre_training.intents import IntentExample as IntentExample
-from .pre_training.intents import load_intent_examples as load_intent_examples
-from .pre_training.intents.metrics import (
+from src.model.pre_training.intents import IntentExample as IntentExample
+from src.model.pre_training.intents import load_intent_examples as load_intent_examples
+from src.model.pre_training.intents.metrics import (
     IntentPredictionRecord as IntentPredictionRecord,
 )

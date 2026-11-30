@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ...context.search import SearchContext
+from src.context.search import SearchContext
 
 
 @dataclass(frozen=True)

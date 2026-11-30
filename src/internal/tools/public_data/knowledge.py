@@ -11,8 +11,14 @@ import re
 from datetime import datetime
 from xml.etree import ElementTree
 
-from ..base import FunctionTool, ResultKind, ToolEffect
-from ._http import MAX_CONTENT_CHARS, PublicDataError, get_json, get_text, guarded
+from src.internal.tools.base import FunctionTool, ResultKind, ToolEffect
+from src.internal.tools.public_data._http import (
+    MAX_CONTENT_CHARS,
+    PublicDataError,
+    get_json,
+    get_text,
+    guarded,
+)
 
 WIKIPEDIA_API = "https://{language}.wikipedia.org/w/api.php"
 ARXIV_API = "https://export.arxiv.org/api/query"

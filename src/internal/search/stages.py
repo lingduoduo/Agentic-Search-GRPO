@@ -21,7 +21,7 @@ from src.internal.search.process_search_query import weighted_reciprocal_rank_fu
 if TYPE_CHECKING:
     from src.model.serving import ServerManager
 
-from .models import CandidateSet, GeneratedAnswer, RankedEvidence
+from src.internal.search.models import CandidateSet, GeneratedAnswer, RankedEvidence
 
 
 @runtime_checkable

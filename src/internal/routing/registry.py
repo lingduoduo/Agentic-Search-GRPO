@@ -6,7 +6,7 @@ import json
 import logging
 import os
 
-from .route import RetrieverTarget, Route
+from src.internal.routing.route import RetrieverTarget, Route
 
 logger = logging.getLogger(__name__)
 

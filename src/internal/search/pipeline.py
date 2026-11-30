@@ -7,9 +7,9 @@ from typing import Any, Protocol
 
 from src.context import ChatMessage
 
-from .models import CandidateSet, GeneratedAnswer, RankedEvidence
+from src.internal.search.models import CandidateSet, GeneratedAnswer, RankedEvidence
 
-from .context import build_retrieval_context
+from src.internal.search.context import build_retrieval_context
 
 logger = logging.getLogger(__name__)
 

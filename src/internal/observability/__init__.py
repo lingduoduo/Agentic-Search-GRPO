@@ -9,13 +9,18 @@ from __future__ import annotations
 
 from importlib import import_module
 
-from .tracer import NoOpTracer, OtelTracer, get_tracer, set_tracer
+from src.internal.observability.tracer import (
+    NoOpTracer,
+    OtelTracer,
+    get_tracer,
+    set_tracer,
+)
 
 _LAZY = {
-    "AdminSurfaceCard": ".admin_surface",
-    "AdminSurfaceMetric": ".admin_surface",
-    "AdminSurfaceSummary": ".admin_surface",
-    "build_admin_surface_summary": ".admin_surface",
+    "AdminSurfaceCard": "src.internal.observability.admin_surface",
+    "AdminSurfaceMetric": "src.internal.observability.admin_surface",
+    "AdminSurfaceSummary": "src.internal.observability.admin_surface",
+    "build_admin_surface_summary": "src.internal.observability.admin_surface",
 }
 
 __all__ = [
@@ -34,4 +39,4 @@ def __getattr__(name: str):
     module = _LAZY.get(name)
     if module is None:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    return getattr(import_module(module, __name__), name)
+    return getattr(import_module(module), name)

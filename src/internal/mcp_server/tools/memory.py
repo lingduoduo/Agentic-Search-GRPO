@@ -14,8 +14,8 @@ from src.internal.llm.providers import OpenAICompatibleLLM
 from src.internal.memory import service
 from src.internal.memory.service import DEFAULT_MEMORY_USER_ID, maybe_build_encoder
 
-from ..api import mcp_server
-from ..utils import require_access_token
+from src.internal.mcp_server.api import mcp_server
+from src.internal.mcp_server.utils import require_access_token
 
 logger = logging.getLogger(__name__)
 

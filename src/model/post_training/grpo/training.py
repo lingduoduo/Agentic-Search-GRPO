@@ -17,21 +17,21 @@ import torch.optim as optim
 
 from src.agents.core.base import AgentLoopBase
 
-from ..log_probs import get_response_log_probs
-from ..reward import group_relative_advantages
-from ..ppo.core_algos import (
+from src.model.post_training.log_probs import get_response_log_probs
+from src.model.post_training.reward import group_relative_advantages
+from src.model.post_training.ppo.core_algos import (
     PPOPolicyLossConfig,
     compute_ppo_policy_loss_core,
     kl_penalty,
     masked_mean,
 )
-from .algorithms import (
+from src.model.post_training.grpo.algorithms import (
     GRPOAdvantageConfig,
     sample_prompt_group,
     score_prompt_group,
 )
-from .core_algos import compute_grpo_token_advantages
-from .generation import (
+from src.model.post_training.grpo.core_algos import compute_grpo_token_advantages
+from src.model.post_training.grpo.generation import (
     GRPORolloutSafetyConfig,
     GRPOTrainingStepResult,
     LogProbCapable,
@@ -44,7 +44,7 @@ from .generation import (
 if TYPE_CHECKING:
     from src.model.post_training.reward import JudgeFn, SearchRewardFunction
 
-    from .generation import LLMGenerationManager
+    from src.model.post_training.grpo.generation import LLMGenerationManager
 
 logger = logging.getLogger(__name__)
 

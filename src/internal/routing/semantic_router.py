@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from .route import Route
+from src.internal.routing.route import Route
 
 
 def _cosine(a: list[float], b: list[float]) -> float:

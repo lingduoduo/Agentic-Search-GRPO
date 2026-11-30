@@ -28,15 +28,19 @@ from src.shared_configs.intent import (
     DEFAULT_MIN_MODULE_SCORE as _DEFAULT_MIN_MODULE_SCORE,
 )
 
-from .data import fingerprint, load_intent_eval_queries, load_out_of_scope_probes
-from .metrics import (
+from src.model.pre_training.intents.data import (
+    fingerprint,
+    load_intent_eval_queries,
+    load_out_of_scope_probes,
+)
+from src.model.pre_training.intents.metrics import (
     IntentPredictionRecord,
     ModulePredictionRecord,
     module_metrics_report,
     realistic_accuracy_report,
     separability_report,
 )
-from .model import (
+from src.model.pre_training.intents.model import (
     INDEX_FILENAME,
     TOP_K,
     DEFAULT_ENCODER,

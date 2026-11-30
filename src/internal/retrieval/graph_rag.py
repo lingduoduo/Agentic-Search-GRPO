@@ -21,9 +21,9 @@ import logging
 import re
 from dataclasses import dataclass, field
 
-from .backends.base import RetrievalResult
-from .fusion import variant_weighted_rrf_fuse
-from .service import RetrievalService
+from src.internal.retrieval.backends.base import RetrievalResult
+from src.internal.retrieval.fusion import variant_weighted_rrf_fuse
+from src.internal.retrieval.service import RetrievalService
 
 logger = logging.getLogger(__name__)
 

@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
-from ..core.state import AgentState, Retriever
+from src.agents.core.state import AgentState, Retriever
 
 
 def _normalize_query(query: str) -> str:

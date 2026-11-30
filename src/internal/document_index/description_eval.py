@@ -13,7 +13,10 @@ import re
 import time
 from dataclasses import asdict
 
-from .decision_retriever import DecisionRetriever, DecisionRetrieverConfig
+from src.internal.document_index.decision_retriever import (
+    DecisionRetriever,
+    DecisionRetrieverConfig,
+)
 
 
 def _fingerprint(value):
@@ -24,7 +27,9 @@ def _fingerprint(value):
 
 def builtin_variants(artifact):
     """Build description-only controls without embedding or changing membership."""
-    from .hierarchy.descriptions import select_description_samples
+    from src.internal.document_index.hierarchy.descriptions import (
+        select_description_samples,
+    )
 
     children = {}
     for group in artifact.groups:

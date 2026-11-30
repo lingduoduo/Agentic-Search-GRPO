@@ -14,11 +14,15 @@ from pydantic import BaseModel
 
 from src.context.structured_output import StructuredOutputCapability
 
-from .constants import LlmProviderNames
-from .models import LanguageModelInput, ReasoningEffort, ToolChoiceOptions
+from src.internal.llm.constants import LlmProviderNames
+from src.internal.llm.models import (
+    LanguageModelInput,
+    ReasoningEffort,
+    ToolChoiceOptions,
+)
 
 if TYPE_CHECKING:
-    from .model_response import ModelResponse
+    from src.internal.llm.model_response import ModelResponse
 
 
 class LLMUserIdentity(BaseModel):

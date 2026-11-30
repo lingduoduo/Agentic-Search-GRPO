@@ -8,16 +8,16 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING
 
-from .backends.base import RetrievalBackend, RetrievalResult
-from .fusion import (
+from src.internal.retrieval.backends.base import RetrievalBackend, RetrievalResult
+from src.internal.retrieval.fusion import (
     FusionWeights,
     mmr_rerank,
     rrf_fuse,
     variant_weighted_rrf_fuse,
     weighted_rrf_fuse,
 )
-from .query_optimizer import QueryOptimizer
-from .result_cache import ResultCache
+from src.internal.retrieval.query_optimizer import QueryOptimizer
+from src.internal.retrieval.result_cache import ResultCache
 
 if TYPE_CHECKING:
     from src.internal.retrieval.reranker import Reranker
@@ -34,7 +34,7 @@ def _build_local_backend(
         SparseRetrieverConfig,
     )
 
-    from .backends.local import LocalBackend
+    from src.internal.retrieval.backends.local import LocalBackend
 
     sparse_config = SparseRetrieverConfig(
         index_path=os.environ["BM25_INDEX_PATH"],
@@ -279,7 +279,7 @@ class RetrievalService:
             and embed_fn is not None
             and len(variants) > 1
         ):
-            from .fusion import dedup_variants
+            from src.internal.retrieval.fusion import dedup_variants
 
             threshold = float(os.environ.get("QT_SEMANTIC_DEDUP_THRESHOLD", "0.95"))
             variants = dedup_variants(variants, embed_fn, threshold=threshold)
@@ -371,7 +371,7 @@ class RetrievalService:
         executed_queries: list[str] | None = None,
     ) -> list[RetrievalResult]:
         """Graph-augmented retrieval: seed search → entity expansion → RRF fusion."""
-        from .graph_rag import graph_rag_search
+        from src.internal.retrieval.graph_rag import graph_rag_search
 
         return graph_rag_search(
             query,

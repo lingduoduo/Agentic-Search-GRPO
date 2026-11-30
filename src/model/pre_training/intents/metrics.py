@@ -30,7 +30,7 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 
-from .model import INTENT_LABELS, SEMANTIC_MODULES
+from src.model.pre_training.intents.model import INTENT_LABELS, SEMANTIC_MODULES
 
 
 @dataclass(frozen=True)

@@ -18,75 +18,37 @@ nothing on the request path should pay for that. Import them by module::
 
 from __future__ import annotations
 
-from .data import (
-    IntentEvalQuery as IntentEvalQuery,
-)
-from .data import (
-    IntentExample as IntentExample,
-)
-from .data import (
-    build_index as build_index,
-)
-from .data import (
-    fingerprint as fingerprint,
-)
-from .data import (
+from src.model.pre_training.intents.data import IntentEvalQuery as IntentEvalQuery
+from src.model.pre_training.intents.data import IntentExample as IntentExample
+from src.model.pre_training.intents.data import build_index as build_index
+from src.model.pre_training.intents.data import fingerprint as fingerprint
+from src.model.pre_training.intents.data import (
     load_canonical_examples as load_canonical_examples,
 )
-from .data import (
+from src.model.pre_training.intents.data import (
     load_intent_eval_queries as load_intent_eval_queries,
 )
-from .data import (
+from src.model.pre_training.intents.data import (
     load_intent_examples as load_intent_examples,
 )
-from .data import (
+from src.model.pre_training.intents.data import (
     load_out_of_scope_probes as load_out_of_scope_probes,
 )
-from .model import (
-    ACTION_MODULES as ACTION_MODULES,
-)
-from .model import (
-    DEFAULT_ENCODER as DEFAULT_ENCODER,
-)
-from .model import (
-    INDEX_FILENAME as INDEX_FILENAME,
-)
-from .model import (
-    INTENT_LABELS as INTENT_LABELS,
-)
-from .model import (
+from src.model.pre_training.intents.model import ACTION_MODULES as ACTION_MODULES
+from src.model.pre_training.intents.model import DEFAULT_ENCODER as DEFAULT_ENCODER
+from src.model.pre_training.intents.model import INDEX_FILENAME as INDEX_FILENAME
+from src.model.pre_training.intents.model import INTENT_LABELS as INTENT_LABELS
+from src.model.pre_training.intents.model import (
     MIN_MODULE_SUPPORT as MIN_MODULE_SUPPORT,
 )
-from .model import (
-    SEMANTIC_MODULES as SEMANTIC_MODULES,
-)
-from .model import (
-    TOP_K as TOP_K,
-)
-from .model import (
-    CanonicalExample as CanonicalExample,
-)
-from .model import (
-    IntentIndex as IntentIndex,
-)
-from .model import (
-    KnnDecision as KnnDecision,
-)
-from .model import (
-    ModuleSpec as ModuleSpec,
-)
-from .model import (
-    encode_texts as encode_texts,
-)
-from .model import (
-    modules_for_route as modules_for_route,
-)
-from .model import (
-    prefix_for as prefix_for,
-)
-from .model import (
-    route_of_module as route_of_module,
-)
-from .model import (
-    validate_modules as validate_modules,
-)
+from src.model.pre_training.intents.model import SEMANTIC_MODULES as SEMANTIC_MODULES
+from src.model.pre_training.intents.model import TOP_K as TOP_K
+from src.model.pre_training.intents.model import CanonicalExample as CanonicalExample
+from src.model.pre_training.intents.model import IntentIndex as IntentIndex
+from src.model.pre_training.intents.model import KnnDecision as KnnDecision
+from src.model.pre_training.intents.model import ModuleSpec as ModuleSpec
+from src.model.pre_training.intents.model import encode_texts as encode_texts
+from src.model.pre_training.intents.model import modules_for_route as modules_for_route
+from src.model.pre_training.intents.model import prefix_for as prefix_for
+from src.model.pre_training.intents.model import route_of_module as route_of_module
+from src.model.pre_training.intents.model import validate_modules as validate_modules

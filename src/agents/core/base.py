@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from typing import Any
 from uuid import uuid4
 
-from .control_flow_trace import ControlFlowEvent
+from src.agents.core.control_flow_trace import ControlFlowEvent
 
 logger = logging.getLogger(__name__)
 

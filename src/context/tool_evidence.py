@@ -16,7 +16,7 @@ from src.internal.tools.base import ToolEffect
 
 from src.internal.configs.timeouts import get_timeout_policies
 
-from .models import EvidenceSource
+from src.context.models import EvidenceSource
 
 # Declared side-effect classification for a registered tool. Alias, not a
 # separate type: ToolEffect already covers this (identical values).

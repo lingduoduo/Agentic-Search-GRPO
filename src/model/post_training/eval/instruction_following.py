@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import re
 
-from .cohort import EvalRecord
+from src.model.post_training.eval.cohort import EvalRecord
 
 CONSTRAINT_NAMES: tuple[str, ...] = (
     "answer_tag_present",

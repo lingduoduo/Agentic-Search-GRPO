@@ -64,7 +64,7 @@ from src.internal.tools.base import Tool, ToolEffect
 from src.internal.tools.parsers import FunctionCall, ToolParser
 from src.internal.tools.registry import ToolRegistry
 
-from .recovery import Action, RecoveryPolicy, RecoveryState
+from src.agents.tool.recovery import Action, RecoveryPolicy, RecoveryState
 
 logger = logging.getLogger(__name__)
 logger.setLevel(os.getenv("AGENTIC_SEARCH_LOG_LEVEL", "WARN"))

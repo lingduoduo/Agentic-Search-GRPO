@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import logging
 
-from .registry import RouteRegistry
-from .route import RetrieverTarget, Route, RouteDecision
+from src.internal.routing.registry import RouteRegistry
+from src.internal.routing.route import RetrieverTarget, Route, RouteDecision
 
 logger = logging.getLogger(__name__)
 
@@ -137,7 +137,7 @@ class Router:
         return self._decision(route, confidence=0.9, strategy="logical")
 
     def _semantic_route(self, query: str) -> RouteDecision:
-        from .semantic_router import cosine_route
+        from src.internal.routing.semantic_router import cosine_route
 
         route, score = cosine_route(query, self._registry.routes, self._embedder)
         return self._decision(

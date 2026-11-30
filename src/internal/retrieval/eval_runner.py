@@ -26,10 +26,10 @@ import json
 import math
 import time
 
-from .eval_metrics import map_at_k, reranker_improvement_ratio
-from .eval_metrics import mrr as mrr_score
-from .eval_metrics import ndcg_at_k, recall_at_k
-from .service import RetrievalService
+from src.internal.retrieval.eval_metrics import map_at_k, reranker_improvement_ratio
+from src.internal.retrieval.eval_metrics import mrr as mrr_score
+from src.internal.retrieval.eval_metrics import ndcg_at_k, recall_at_k
+from src.internal.retrieval.service import RetrievalService
 
 
 class SLOViolationError(RuntimeError):
@@ -175,7 +175,7 @@ def run_eval(
 
 def run_routing_eval(dataset_path: str, router=None) -> dict:
     """Score the router's top-1 retriever prediction against a labeled set."""
-    from .eval_metrics import routing_accuracy
+    from src.internal.retrieval.eval_metrics import routing_accuracy
 
     if router is None:
         from src.internal.routing.registry import DEFAULT_ROUTES, RouteRegistry

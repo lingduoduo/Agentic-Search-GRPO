@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import os
 
-from .registry import RouteRegistry
-from .router import Router
+from src.internal.routing.registry import RouteRegistry
+from src.internal.routing.router import Router
 
 
 def _bool(name: str) -> bool:

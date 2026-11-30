@@ -11,5 +11,7 @@ importing a preference dataset does not drag torch in — the same package-
 ``__init__``-as-import-gate trap that broke CI in #536.
 """
 
-from .data import PreferenceExample as PreferenceExample
-from .data import load_preference_pairs as load_preference_pairs
+from src.model.post_training.dpo.data import PreferenceExample as PreferenceExample
+from src.model.post_training.dpo.data import (
+    load_preference_pairs as load_preference_pairs,
+)

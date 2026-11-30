@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Tuple
 
 import numpy as np
 
-from .environment import SearchEnvironment
+from src.model.post_training.qlearning.environment import SearchEnvironment
 
 
 class QLearningAgent:

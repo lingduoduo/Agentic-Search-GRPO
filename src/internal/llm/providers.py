@@ -27,8 +27,13 @@ from src.context.structured_output import (
     StructuredOutputRequest,
 )
 
-from .interfaces import LLM, LLMConfig, LLMUserIdentity, ToolChoiceOptions
-from .model_response import (
+from src.internal.llm.interfaces import (
+    LLM,
+    LLMConfig,
+    LLMUserIdentity,
+    ToolChoiceOptions,
+)
+from src.internal.llm.model_response import (
     ChatCompletionDeltaToolCall,
     Delta,
     FunctionCall,
@@ -36,7 +41,7 @@ from .model_response import (
     StreamingChoice,
     Usage,
 )
-from .models import LanguageModelInput, ReasoningEffort
+from src.internal.llm.models import LanguageModelInput, ReasoningEffort
 
 logger = logging.getLogger(__name__)
 

@@ -13,7 +13,7 @@ import logging
 from dataclasses import asdict, dataclass
 from typing import Callable
 
-from .eval_metrics import recall_at_k
+from src.internal.retrieval.eval_metrics import recall_at_k
 
 logger = logging.getLogger(__name__)
 

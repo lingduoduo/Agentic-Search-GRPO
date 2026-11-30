@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 
-from .provider import ConnectorOAuthProvider
+from src.internal.servers.oauth.provider import ConnectorOAuthProvider
 
 
 class SlackOAuth(ConnectorOAuthProvider):

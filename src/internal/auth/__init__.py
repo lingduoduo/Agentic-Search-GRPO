@@ -1,13 +1,13 @@
 """Authentication helpers for local Agentic Search services."""
 
-from .users import AuthenticatedUser
-from .users import anonymous_user
-from .users import decode_user_jwt_token
-from .users import extract_bearer_token
-from .users import generate_user_jwt_token
-from .users import get_auth_secret
-from .users import user_from_headers
-from .users import user_from_jwt_token
+from src.internal.auth.users import AuthenticatedUser
+from src.internal.auth.users import anonymous_user
+from src.internal.auth.users import decode_user_jwt_token
+from src.internal.auth.users import extract_bearer_token
+from src.internal.auth.users import generate_user_jwt_token
+from src.internal.auth.users import get_auth_secret
+from src.internal.auth.users import user_from_headers
+from src.internal.auth.users import user_from_jwt_token
 
 __all__ = [
     "AuthenticatedUser",

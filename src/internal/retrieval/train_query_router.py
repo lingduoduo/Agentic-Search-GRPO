@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import argparse
 
-from .query_router import ROUTER_LABELS
+from src.internal.retrieval.query_router import ROUTER_LABELS
 
 # Labels order: decompose, hyde, step_back, keywords, construct_filters, multi_query, rewrite
 # Each row must have exactly one positive AND one negative across the corpus per column

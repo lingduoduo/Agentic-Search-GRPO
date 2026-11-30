@@ -78,7 +78,9 @@ class QueryOptimizer:
             source = str(acronym_path)
             self._acronyms = _read_acronym_file(acronym_path)
         else:
-            from .acronym_extraction import extract_acronyms_from_corpus
+            from src.internal.retrieval.acronym_extraction import (
+                extract_acronyms_from_corpus,
+            )
 
             derived = extract_acronyms_from_corpus(corpus_path)
             if derived:

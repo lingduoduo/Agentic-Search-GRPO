@@ -7,7 +7,7 @@ import logging
 import re
 from dataclasses import dataclass, field
 
-from .models import ChatMessage, LLMClient
+from src.context.models import ChatMessage, LLMClient
 
 logger = logging.getLogger(__name__)
 

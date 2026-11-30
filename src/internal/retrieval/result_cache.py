@@ -12,7 +12,7 @@ import logging
 from dataclasses import asdict
 from typing import Any
 
-from .backends.base import RetrievalResult
+from src.internal.retrieval.backends.base import RetrievalResult
 
 logger = logging.getLogger(__name__)
 

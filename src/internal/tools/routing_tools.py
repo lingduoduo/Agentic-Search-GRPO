@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import json
 
-from ..configs.timeouts import get_timeout_policies
-from .base import (
+from src.internal.configs.timeouts import get_timeout_policies
+from src.internal.tools.base import (
     FailureCategory,
     FunctionTool,
     ToolEffect,
@@ -13,7 +13,7 @@ from .base import (
     ToolFailure,
     ResultKind,
 )
-from .search import search_tool
+from src.internal.tools.search import search_tool
 
 _SEARCH_TOOL_PARAMS = {
     "type": "object",

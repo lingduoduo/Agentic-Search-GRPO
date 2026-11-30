@@ -7,9 +7,9 @@ from urllib.parse import urlparse
 
 from src.context.search import SearchResult
 
-from .models import ContextDocument
-from .models import ContextSection
-from .models import SearchContextBundle
+from src.context.models import ContextDocument
+from src.context.models import ContextSection
+from src.context.models import SearchContextBundle
 
 _CITATION_RE = re.compile(r"\[((?:D|T)\d+)\]")
 

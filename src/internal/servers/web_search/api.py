@@ -17,16 +17,16 @@ from src.internal.tools.search import google_custom_search
 from src.internal.tools.search import retrieval_search
 from src.internal.tools.search import serpapi_search
 
-from .models import WebContentProviderConfig
-from .models import WebContentProviderTestRequest
-from .models import WebContentProviderType
-from .models import WebContentProviderUpsertRequest
-from .models import WebContentProviderView
-from .models import WebSearchProviderConfig
-from .models import WebSearchProviderTestRequest
-from .models import WebSearchProviderType
-from .models import WebSearchProviderUpsertRequest
-from .models import WebSearchProviderView
+from src.internal.servers.web_search.models import WebContentProviderConfig
+from src.internal.servers.web_search.models import WebContentProviderTestRequest
+from src.internal.servers.web_search.models import WebContentProviderType
+from src.internal.servers.web_search.models import WebContentProviderUpsertRequest
+from src.internal.servers.web_search.models import WebContentProviderView
+from src.internal.servers.web_search.models import WebSearchProviderConfig
+from src.internal.servers.web_search.models import WebSearchProviderTestRequest
+from src.internal.servers.web_search.models import WebSearchProviderType
+from src.internal.servers.web_search.models import WebSearchProviderUpsertRequest
+from src.internal.servers.web_search.models import WebSearchProviderView
 
 
 @dataclass

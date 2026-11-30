@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Callable, Hashable, TypeVar
 
-from .backends.base import RetrievalResult
+from src.internal.retrieval.backends.base import RetrievalResult
 
 _T = TypeVar("_T")
 _K = TypeVar("_K", bound=Hashable)

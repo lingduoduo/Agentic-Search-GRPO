@@ -9,8 +9,8 @@ from __future__ import annotations
 import re
 from datetime import datetime, timezone
 
-from ..base import FunctionTool, ResultKind, ToolEffect
-from ._http import PublicDataError, get_json, guarded
+from src.internal.tools.base import FunctionTool, ResultKind, ToolEffect
+from src.internal.tools.public_data._http import PublicDataError, get_json, guarded
 
 YAHOO_CHART_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
 COINGECKO_PRICE_URL = "https://api.coingecko.com/api/v3/simple/price"

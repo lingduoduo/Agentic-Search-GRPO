@@ -10,8 +10,8 @@ import logging
 from dataclasses import asdict
 from typing import Callable
 
-from .eval_metrics import recall_at_k
-from .fusion import FusionWeights
+from src.internal.retrieval.eval_metrics import recall_at_k
+from src.internal.retrieval.fusion import FusionWeights
 
 logger = logging.getLogger(__name__)
 

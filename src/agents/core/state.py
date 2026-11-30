@@ -21,7 +21,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from ..context.search import SearchResult
+    from src.agents.context.search import SearchResult
 
 __all__ = [
     "TaskStatus",

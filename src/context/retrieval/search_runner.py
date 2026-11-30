@@ -11,11 +11,11 @@ from src.internal.configs.timeouts import get_timeout_policies
 from src.internal.tools.search import google_custom_search
 from src.internal.tools.search import serpapi_search
 
-from ..enums import SearchType
-from ..models import SearchContextBundle
-from ..models import SearchFilters
-from ..models import SearchRequest
-from ..utils import build_context_bundle
+from src.context.enums import SearchType
+from src.context.models import SearchContextBundle
+from src.context.models import SearchFilters
+from src.context.models import SearchRequest
+from src.context.utils import build_context_bundle
 
 logger = logging.getLogger(__name__)
 

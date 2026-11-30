@@ -17,8 +17,8 @@ from starlette.types import Receive
 from starlette.types import Scope
 from starlette.types import Send
 
-from .auth import AgenticSearchTokenVerifier
-from .utils import shutdown_http_client
+from src.internal.mcp_server.auth import AgenticSearchTokenVerifier
+from src.internal.mcp_server.utils import shutdown_http_client
 
 logger = logging.getLogger(__name__)
 
@@ -29,14 +29,14 @@ mcp_server = FastMCP(
 )
 
 # Import tools and resources AFTER mcp_server is created to avoid circular imports
-from .resources import document_sets  # noqa: E402, F401
-from .resources import indexed_sources  # noqa: E402, F401
-from .tools import search  # noqa: E402, F401
-from .tools import chat  # noqa: E402, F401
-from .tools import documents  # noqa: E402, F401
-from .tools import research  # noqa: E402, F401
-from .tools import dynamic  # noqa: E402, F401
-from .tools import memory  # noqa: E402, F401
+from src.internal.mcp_server.resources import document_sets  # noqa: E402, F401
+from src.internal.mcp_server.resources import indexed_sources  # noqa: E402, F401
+from src.internal.mcp_server.tools import search  # noqa: E402, F401
+from src.internal.mcp_server.tools import chat  # noqa: E402, F401
+from src.internal.mcp_server.tools import documents  # noqa: E402, F401
+from src.internal.mcp_server.tools import research  # noqa: E402, F401
+from src.internal.mcp_server.tools import dynamic  # noqa: E402, F401
+from src.internal.mcp_server.tools import memory  # noqa: E402, F401
 
 logger.info("MCP server instance created")
 

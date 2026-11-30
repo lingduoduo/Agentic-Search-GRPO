@@ -1,4 +1,4 @@
-from .models import (
+from src.internal.file_store.models import (
     ChatFileType,
     FileDescriptor,
     InMemoryChatFile,

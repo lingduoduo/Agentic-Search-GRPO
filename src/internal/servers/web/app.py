@@ -159,14 +159,11 @@ from src.internal.tools.search import (
     search_category,
 )
 
-from .static import APP_CSS
-from .static import APP_HTML
-from .static import APP_JS
-from .intent import (
-    RouteStrategy,
-    recognize_intent,
-)
-from .tool_agent_runner import (
+from src.internal.servers.web.static import APP_CSS
+from src.internal.servers.web.static import APP_HTML
+from src.internal.servers.web.static import APP_JS
+from src.internal.servers.web.intent import RouteStrategy, recognize_intent
+from src.internal.servers.web.tool_agent_runner import (
     NO_LOCAL_MODEL_MESSAGE,
     ToolCallView,
     _run_tool_agent,

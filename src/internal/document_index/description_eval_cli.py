@@ -46,10 +46,15 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         # Import only after argparse: --help does not import ML libraries.
-        from .decision_model import LocalDecisionModel
-        from .decision_retriever import DecisionRetrieverConfig
-        from .description_eval import builtin_variants, evaluate_descriptions
-        from .hierarchy import HierarchyArtifact
+        from src.internal.document_index.decision_model import LocalDecisionModel
+        from src.internal.document_index.decision_retriever import (
+            DecisionRetrieverConfig,
+        )
+        from src.internal.document_index.description_eval import (
+            builtin_variants,
+            evaluate_descriptions,
+        )
+        from src.internal.document_index.hierarchy import HierarchyArtifact
 
         model_path = Path(args.model)
         if not model_path.is_dir():

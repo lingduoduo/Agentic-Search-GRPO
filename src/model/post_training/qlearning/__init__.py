@@ -10,7 +10,9 @@ heavy ML packages cannot import. Keep it that way — `examples/run_rl_search_de
 is meant to run anywhere.
 """
 
-from .agent import QLearningAgent as QLearningAgent
-from .environment import SearchEnvironment as SearchEnvironment
+from src.model.post_training.qlearning.agent import QLearningAgent as QLearningAgent
+from src.model.post_training.qlearning.environment import (
+    SearchEnvironment as SearchEnvironment,
+)
 
 __all__ = ["QLearningAgent", "SearchEnvironment"]

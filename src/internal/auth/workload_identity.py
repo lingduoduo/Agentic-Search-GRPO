@@ -126,7 +126,7 @@ def _verifier(url: str, issuer: str, audience: str) -> WorkloadVerifier:
 
 
 def workload_user(token: str):
-    from .users import AuthenticatedUser
+    from src.internal.auth.users import AuthenticatedUser
 
     settings = load_app_settings().auth
     if not settings.workload_issuer:

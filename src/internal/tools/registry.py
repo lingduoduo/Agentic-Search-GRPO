@@ -48,8 +48,12 @@ from uuid import UUID
 
 from src.internal.observability.prometheus import observe_tool_attempt
 
-from .api import ApiToolNotFoundError, ApiToolProviderSpec, ApiToolRegistry
-from .base import (
+from src.internal.tools.api import (
+    ApiToolNotFoundError,
+    ApiToolProviderSpec,
+    ApiToolRegistry,
+)
+from src.internal.tools.base import (
     FailureCategory,
     FunctionTool,
     InvalidToolInput,
@@ -59,7 +63,7 @@ from .base import (
     ToolFailure,
     is_timeout_exception,
 )
-from .validation import validate_arguments
+from src.internal.tools.validation import validate_arguments
 
 if TYPE_CHECKING:
     from src.internal.tools.openapi_schema import OpenAPISchema

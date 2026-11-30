@@ -6,7 +6,7 @@ import json
 import logging
 import os
 
-from ..api import mcp_server
+from src.internal.mcp_server.api import mcp_server
 
 logger = logging.getLogger(__name__)
 

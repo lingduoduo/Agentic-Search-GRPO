@@ -11,8 +11,8 @@ from __future__ import annotations
 import logging
 from collections.abc import Awaitable, Callable
 
-from ...context.search import SearchResult
-from ..core.state import AgentState, Retriever
+from src.context.search import SearchResult
+from src.agents.core.state import AgentState, Retriever
 
 logger = logging.getLogger(__name__)
 
