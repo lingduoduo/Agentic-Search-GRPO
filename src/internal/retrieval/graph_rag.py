@@ -4,11 +4,11 @@ Augments standard vector/BM25 retrieval with a lightweight knowledge-graph pass:
   1. Run an initial search to get top-k seed documents.
   2. Extract named entities and acronyms from those documents.
   3. Run additional searches using the top entities as queries.
-  4. Fuse all result sets with RRF to produce a final ranked list.
+  4. Fuse all result sets with weighted RRF, the seed list weighted highest.
 
-This provides "one-hop graph traversal" semantics without a graph database:
-documents linked by shared entities surface together even when neither appears
-in the initial result set.
+Despite the name this is entity-driven query expansion, not graph traversal:
+there is no stored graph. Documents that share an entity with the seeds can
+surface even when the original query did not retrieve them.
 
 Usage:
     from src.internal.retrieval.graph_rag import graph_rag_search
@@ -17,21 +17,55 @@ Usage:
 
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass, field
 
 from .backends.base import RetrievalResult
-from .fusion import rrf_fuse
+from .fusion import variant_weighted_rrf_fuse
 from .service import RetrievalService
+
+logger = logging.getLogger(__name__)
 
 # Regex for multi-word capitalized phrases (e.g., "Dense Retrieval", "BM25 Ranking")
 # and standalone acronyms (e.g., "FAISS", "RAG", "NLP").
 _MULTI_WORD_CAP = re.compile(r"\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+\b")
 _ACRONYM = re.compile(r"\b[A-Z][A-Z0-9]+\b")
 
+# Structured-abstract section labels ("RESULTS:", "MAIN OUTCOME MEASURES:") at
+# the start of the text or of a sentence. They are shared by every structured
+# abstract, so they make the most "connected" and least useful entities.
+_SECTION_LABEL = re.compile(r"(?:^|(?<=[.!?]))\s*[A-Z]{2,}(?:\s+[A-Z]{2,})*\s*:")
+_SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
+_BOILERPLATE = re.compile(r"©|\bcopyright\b|all rights reserved", re.IGNORECASE)
+
 _MIN_ENTITY_LEN = 2  # skip single-char acronyms like "I"
+# Two-letter acronyms without a digit are mostly statistics and generic
+# abbreviations (CI, OR, US); "E5" keeps its digit. "AI" and "ML" are casualties.
+_MIN_LETTER_ACRONYM_LEN = 3
 _STOPWORDS = frozenset(
     {
+        "We",
+        "Our",
+        "In",
+        "On",
+        "At",
+        "By",
+        "To",
+        "Of",
+        "As",
+        "It",
+        "Its",
+        "Is",
+        "Are",
+        "Was",
+        "Were",
+        "However",
+        "Thus",
+        "After",
+        "During",
+        "While",
+        "Among",
         "The",
         "This",
         "That",
@@ -66,15 +100,31 @@ _STOPWORDS = frozenset(
 def extract_entities(text: str) -> list[str]:
     """Extract named entities and acronyms from a text snippet.
 
+    Section labels and copyright sentences are dropped first, and stopwords
+    are trimmed from phrase edges ("In Dense Retrieval" -> "Dense Retrieval").
     Returns a deduplicated list preserving first-seen order.
     """
+    text = " ".join(
+        sentence
+        for sentence in _SENTENCE_SPLIT.split(_SECTION_LABEL.sub(" ", text))
+        if not _BOILERPLATE.search(sentence)
+    )
     candidates: list[str] = []
     for m in _MULTI_WORD_CAP.finditer(text):
-        candidates.append(m.group())
+        words = m.group().split()
+        while words and words[0] in _STOPWORDS:
+            words.pop(0)
+        while words and words[-1] in _STOPWORDS:
+            words.pop()
+        if len(words) >= 2:
+            candidates.append(" ".join(words))
     for m in _ACRONYM.finditer(text):
         tok = m.group()
-        if len(tok) >= _MIN_ENTITY_LEN and tok not in _STOPWORDS:
-            candidates.append(tok)
+        if len(tok) < _MIN_ENTITY_LEN or tok in _STOPWORDS:
+            continue
+        if len(tok) < _MIN_LETTER_ACRONYM_LEN and not any(c.isdigit() for c in tok):
+            continue
+        candidates.append(tok)
 
     seen: set[str] = set()
     result: list[str] = []
@@ -141,18 +191,27 @@ def graph_rag_search(
     initial_k: int = 5,
     max_entity_queries: int = 3,
     rrf_k: int = 60,
+    seed_weight: float = 3.0,
+    executed_queries: list[str] | None = None,
 ) -> list[RetrievalResult]:
     """Graph-augmented retrieval via entity-driven query expansion.
 
     Steps:
       1. Seed search: retrieve *initial_k* docs for *query*.
-      2. Extract entities from seed docs.
-      3. Run up to *max_entity_queries* additional searches, one per top entity.
-      4. Fuse all result lists with RRF and return the top *top_k* docs.
+      2. Extract entities from seed docs, in first-seen order.
+      3. Run up to *max_entity_queries* additional searches, one per entity.
+      4. Fuse with RRF, the seed list weighted *seed_weight* and each
+         expansion list 1.0, and return the top *top_k* docs. The default of
+         3 was chosen on NFCorpus dev (examples/benchmark_graph_rag.py); with
+         equal weights the entity lists outvote the query itself.
 
-    Falls back to the initial results if expansion produces no new documents.
+    When *executed_queries* is given, the seed query and every expansion
+    query that succeeded are appended to it. Falls back to the seed results
+    if expansion produces nothing.
     """
     seed_results, _ = service.search(query, top_k=initial_k)
+    if executed_queries is not None:
+        executed_queries.append(query)
     if not seed_results:
         return []
 
@@ -166,13 +225,20 @@ def graph_rag_search(
     for entity in all_entities[:max_entity_queries]:
         try:
             exp_results, _ = service.search(entity, top_k=top_k)
-            if exp_results:
-                expansion_lists.append(exp_results)
-        except Exception:
+        except Exception as exc:
+            logger.warning("Graph expansion query %r failed: %s", entity, exc)
             continue
+        if executed_queries is not None:
+            executed_queries.append(entity)
+        if exp_results:
+            expansion_lists.append(exp_results)
 
     if not expansion_lists:
         return seed_results[:top_k]
 
-    fused = rrf_fuse([seed_results] + expansion_lists, rrf_k=rrf_k)
+    fused = variant_weighted_rrf_fuse(
+        [seed_results] + expansion_lists,
+        [seed_weight] + [1.0] * len(expansion_lists),
+        rrf_k=rrf_k,
+    )
     return fused[:top_k]

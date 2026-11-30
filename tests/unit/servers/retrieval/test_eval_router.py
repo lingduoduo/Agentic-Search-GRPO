@@ -94,6 +94,18 @@ def test_graph_endpoint_accepts_tuning_params():
     assert resp.json()["retrieval_mode"] == "graph"
 
 
+def test_graph_endpoint_reports_entity_queries():
+    hit = RetrievalResult(
+        doc_id="g3", title="FAISS", text="Uses FAISS.", url=None, score=0.9
+    )
+    client = _app_with_router(_make_backend(sparse=[hit]))
+    resp = client.post(
+        "/internal/search/graph",
+        json={"query": "q", "top_k": 3, "max_entity_queries": 1},
+    )
+    assert resp.json()["executed_queries"] == ["q", "FAISS"]
+
+
 def test_graph_endpoint_empty_corpus_returns_empty():
     client = _app_with_router(_make_backend(sparse=[]))
     resp = client.post(

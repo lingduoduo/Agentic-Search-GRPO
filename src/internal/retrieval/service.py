@@ -368,6 +368,7 @@ class RetrievalService:
         top_k: int = 10,
         initial_k: int = 5,
         max_entity_queries: int = 3,
+        executed_queries: list[str] | None = None,
     ) -> list[RetrievalResult]:
         """Graph-augmented retrieval: seed search → entity expansion → RRF fusion."""
         from .graph_rag import graph_rag_search
@@ -378,4 +379,5 @@ class RetrievalService:
             top_k=top_k,
             initial_k=initial_k,
             max_entity_queries=max_entity_queries,
+            executed_queries=executed_queries,
         )
