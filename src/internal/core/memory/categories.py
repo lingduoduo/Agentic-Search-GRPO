@@ -1,6 +1,6 @@
 """Fixed memory categories and a keyword classifier.
 
-Must not import from ``src.internal.db``: the store imports this module.
+Must not import from ``src.internal.service.store_service``: the store imports this module.
 """
 
 from __future__ import annotations

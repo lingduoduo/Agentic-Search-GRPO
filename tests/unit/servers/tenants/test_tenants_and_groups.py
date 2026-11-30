@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-from src.internal.auth import generate_user_jwt_token
+from src.internal.service.auth import generate_user_jwt_token
 from src.config import AppSettings
 from src.config import AuthSettings
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import UserRecord
-from src.internal.servers.tenants.access import generate_data_plane_token
-from src.internal.servers.tenants.access import verify_data_plane_token
+from src.internal.service.tenants.access import generate_data_plane_token
+from src.internal.service.tenants.access import verify_data_plane_token
 from src.internal.servers.tenants.models import AnonymousUserPath
 from src.internal.servers.tenants.models import RequestInviteRequest
 from src.internal.servers.tenants.models import TierUpdateRequest
@@ -39,7 +39,7 @@ def _make_client(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# tenants/access.py
+# service/tenants/access.py
 # ---------------------------------------------------------------------------
 
 

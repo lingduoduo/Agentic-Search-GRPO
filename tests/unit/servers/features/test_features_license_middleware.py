@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-from src.internal.auth import generate_user_jwt_token
+from src.internal.service.auth import generate_user_jwt_token
 from src.config import AppSettings
 from src.config import AuthSettings
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import HookRecord
 from src.internal.entity.record_entity import UserRecord
 from src.internal.middleware.tenant_tracking import (
@@ -59,7 +59,7 @@ def test_hook_record_defaults():
 
 
 # ---------------------------------------------------------------------------
-# db/store — hook CRUD
+# service/store_service — hook CRUD
 # ---------------------------------------------------------------------------
 
 

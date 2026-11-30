@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from src.internal.auth import user_from_headers
+from src.internal.service.auth import user_from_headers
 
 
 def _token(header, payload):
@@ -49,7 +49,7 @@ def test_malformed_claims_are_unauthenticated(monkeypatch, header, payload):
 
 def test_expiry_boundary_is_rejected(monkeypatch):
     monkeypatch.setenv("AGENTIC_SEARCH_AUTH_SECRET", "malformed-test-secret")
-    monkeypatch.setattr("src.internal.auth.users.time.time", lambda: 1000)
+    monkeypatch.setattr("src.internal.service.auth.users.time.time", lambda: 1000)
     token = _token({"alg": "HS256"}, {"sub": "alice", "exp": 1000})
     assert user_from_headers({"Authorization": "Bearer " + token}) is None
 

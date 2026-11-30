@@ -23,15 +23,15 @@ from fastapi import Request
 from fastapi import Response
 from fastapi.responses import JSONResponse
 
-from src.internal.db import AgenticSearchStore
-from src.internal.servers.scim.auth import ScimAuthError
-from src.internal.servers.scim.auth import generate_scim_token
-from src.internal.auth import AuthenticatedUser
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.service.scim.auth import ScimAuthError
+from src.internal.service.scim.auth import generate_scim_token
+from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.internal.middleware.auth_middleware import make_require_admin
-from src.internal.servers.scim.auth import make_verify_scim_token
-from src.internal.servers.scim.dal import ScimDAL
-from src.internal.servers.scim.filtering import parse_scim_filter
+from src.internal.service.scim.auth import make_verify_scim_token
+from src.internal.service.scim.dal import ScimDAL
+from src.internal.service.scim.filtering import parse_scim_filter
 from src.internal.servers.scim.models import SCIM_LIST_RESPONSE_SCHEMA
 from src.internal.servers.scim.models import ScimError
 from src.internal.servers.scim.models import ScimGroupMember
@@ -44,18 +44,18 @@ from src.internal.servers.scim.models import ScimTokenCreate
 from src.internal.servers.scim.models import ScimTokenCreatedResponse
 from src.internal.servers.scim.models import ScimTokenResponse
 from src.internal.servers.scim.models import ScimUserResource
-from src.internal.servers.scim.patch import ScimPatchError
-from src.internal.servers.scim.patch import apply_group_patch
-from src.internal.servers.scim.patch import apply_user_patch
-from src.internal.servers.scim.providers.base import ScimUser
-from src.internal.servers.scim.providers.base import get_default_provider
-from src.internal.servers.scim.providers.base import serialize_emails
-from src.internal.servers.scim.schema_definitions import ENTERPRISE_USER_SCHEMA_DEF
-from src.internal.servers.scim.schema_definitions import GROUP_RESOURCE_TYPE
-from src.internal.servers.scim.schema_definitions import GROUP_SCHEMA_DEF
-from src.internal.servers.scim.schema_definitions import SERVICE_PROVIDER_CONFIG
-from src.internal.servers.scim.schema_definitions import USER_RESOURCE_TYPE
-from src.internal.servers.scim.schema_definitions import USER_SCHEMA_DEF
+from src.internal.service.scim.patch import ScimPatchError
+from src.internal.service.scim.patch import apply_group_patch
+from src.internal.service.scim.patch import apply_user_patch
+from src.internal.service.scim.providers.base import ScimUser
+from src.internal.service.scim.providers.base import get_default_provider
+from src.internal.service.scim.providers.base import serialize_emails
+from src.internal.service.scim.schema_definitions import ENTERPRISE_USER_SCHEMA_DEF
+from src.internal.service.scim.schema_definitions import GROUP_RESOURCE_TYPE
+from src.internal.service.scim.schema_definitions import GROUP_SCHEMA_DEF
+from src.internal.service.scim.schema_definitions import SERVICE_PROVIDER_CONFIG
+from src.internal.service.scim.schema_definitions import USER_RESOURCE_TYPE
+from src.internal.service.scim.schema_definitions import USER_SCHEMA_DEF
 
 logger = logging.getLogger(__name__)
 

@@ -208,7 +208,7 @@ def test_tool_agent_response_model_carries_truncated():
 
 @pytest.mark.asyncio
 async def test_send_tool_message_reports_truncation(monkeypatch):
-    from src.internal.db import AgenticSearchStore
+    from src.internal.service.store_service import AgenticSearchStore
     from src.internal.servers.query_and_chat import tool_backend
     from src.internal.servers.query_and_chat.models import SendToolMessageRequest
 

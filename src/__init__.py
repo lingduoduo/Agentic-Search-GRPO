@@ -472,35 +472,42 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
         "synthesize_answer_from_context",
     ),
     # feature_flags
-    "EnvFeatureFlagProvider": ("src.internal.feature_flags", "EnvFeatureFlagProvider"),
+    "EnvFeatureFlagProvider": (
+        "src.internal.service.feature_flags",
+        "EnvFeatureFlagProvider",
+    ),
     "NoOpFeatureFlagProvider": (
-        "src.internal.feature_flags",
+        "src.internal.service.feature_flags",
         "NoOpFeatureFlagProvider",
     ),
     "StaticFeatureFlagProvider": (
-        "src.internal.feature_flags",
+        "src.internal.service.feature_flags",
         "StaticFeatureFlagProvider",
     ),
     "get_feature_flag_provider": (
-        "src.internal.feature_flags",
+        "src.internal.service.feature_flags",
         "get_feature_flag_provider",
     ),
-    "is_feature_enabled": ("src.internal.feature_flags", "is_feature_enabled"),
+    "is_feature_enabled": ("src.internal.service.feature_flags", "is_feature_enabled"),
     # hooks
-    "HookConfig": ("src.internal.hooks", "HookConfig"),
-    "HookExecutionError": ("src.internal.hooks", "HookExecutionError"),
-    "HookFailStrategy": ("src.internal.hooks", "HookFailStrategy"),
-    "HookPoint": ("src.internal.hooks", "HookPoint"),
-    "HookRegistry": ("src.internal.hooks", "HookRegistry"),
-    "HookSkipped": ("src.internal.hooks", "HookSkipped"),
-    "HookSoftFailed": ("src.internal.hooks", "HookSoftFailed"),
-    "execute_hook": ("src.internal.hooks", "execute_hook"),
-    # internal.db
-    "AgenticSearchStore": ("src.internal.db", "AgenticSearchStore"),
-    "ChatMessageRecord": ("src.internal.db", "ChatMessageRecord"),
-    "ChatSessionRecord": ("src.internal.db", "ChatSessionRecord"),
-    "GroupRecord": ("src.internal.db", "GroupRecord"),
-    "UserRecord": ("src.internal.db", "UserRecord"),
+    "HookConfig": ("src.internal.service.hooks", "HookConfig"),
+    "HookExecutionError": ("src.internal.service.hooks", "HookExecutionError"),
+    "HookFailStrategy": ("src.internal.service.hooks", "HookFailStrategy"),
+    "HookPoint": ("src.internal.service.hooks", "HookPoint"),
+    "HookRegistry": ("src.internal.service.hooks", "HookRegistry"),
+    "HookSkipped": ("src.internal.service.hooks", "HookSkipped"),
+    "HookSoftFailed": ("src.internal.service.hooks", "HookSoftFailed"),
+    "execute_hook": ("src.internal.service.hooks", "execute_hook"),
+    # internal.service.store_service
+    "AgenticSearchStore": (
+        "src.internal.service.store_service",
+        "AgenticSearchStore",
+    ),
+    # internal.entity.record_entity
+    "ChatMessageRecord": ("src.internal.entity.record_entity", "ChatMessageRecord"),
+    "ChatSessionRecord": ("src.internal.entity.record_entity", "ChatSessionRecord"),
+    "GroupRecord": ("src.internal.entity.record_entity", "GroupRecord"),
+    "UserRecord": ("src.internal.entity.record_entity", "UserRecord"),
     # training.grpo.training
     "LocalGRPOController": (
         "src.training.post_training.grpo.training",

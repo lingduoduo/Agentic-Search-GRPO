@@ -5,7 +5,7 @@ from src.internal.core.rag.prompts import (
     build_answer_prompt,
     build_structured_answer_prompt,
 )
-from src.internal.db.store import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.core.memory import service
 from src.internal.core.memory.service import (
     MEMORY_INJECTION_MAX,
@@ -271,7 +271,7 @@ def test_memory_preamble_above_cap_deduplicates_identical_texts():
 async def test_recall_falls_back_to_lexical_when_encoder_is_slow(monkeypatch):
     import threading
 
-    from src.internal.hooks.lifecycle import TurnContext
+    from src.internal.task.hook_lifecycle_task import TurnContext
     from src.internal.core.memory import lifecycle
 
     monkeypatch.setattr(lifecycle, "RECALL_ENCODER_BUDGET_SECONDS", 0.05)

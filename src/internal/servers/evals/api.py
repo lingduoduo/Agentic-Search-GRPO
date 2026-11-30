@@ -19,9 +19,9 @@ from fastapi import Depends
 from pydantic import BaseModel
 from pydantic import Field
 
-from src.internal.auth import AuthenticatedUser
+from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.core.rag.models import SearchFilters
 from src.internal.core.rag.session.process_search_query import run_expanded_search
 from src.internal.middleware.auth_middleware import make_require_admin

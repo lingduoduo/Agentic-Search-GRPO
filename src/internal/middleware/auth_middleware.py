@@ -6,7 +6,7 @@ import ipaddress
 
 from fastapi import HTTPException, Request
 
-from src.internal.auth import AuthenticatedUser, user_from_headers
+from src.internal.service.auth import AuthenticatedUser, user_from_headers
 from src.config import AppSettings
 
 

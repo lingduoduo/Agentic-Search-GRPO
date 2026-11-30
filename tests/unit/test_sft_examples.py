@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip("torch")
 
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.training.post_training.data import load_sft_examples
 from src.training.post_training.sft.trainer import SFTExample
 

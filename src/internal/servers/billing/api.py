@@ -22,7 +22,7 @@ from fastapi import Depends
 from fastapi import HTTPException
 from pydantic import BaseModel
 
-from src.internal.auth import AuthenticatedUser
+from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.pkg.utils.license import load_stored_license
 from src.internal.servers.billing.models import BillingInformationResponse
@@ -35,15 +35,15 @@ from src.internal.servers.billing.models import SeatUpdateRequest
 from src.internal.servers.billing.models import SeatUpdateResponse
 from src.internal.servers.billing.models import StripePublishableKeyResponse
 from src.internal.servers.billing.models import SubscriptionStatusResponse
-from src.internal.servers.billing.service import (
+from src.internal.service.billing_service import (
     create_checkout_session as _create_checkout,
 )
-from src.internal.servers.billing.service import (
+from src.internal.service.billing_service import (
     create_customer_portal_session as _create_portal,
 )
-from src.internal.servers.billing.service import end_trial as _end_trial
-from src.internal.servers.billing.service import get_billing_information as _get_billing
-from src.internal.servers.billing.service import update_seat_count as _update_seats
+from src.internal.service.billing_service import end_trial as _end_trial
+from src.internal.service.billing_service import get_billing_information as _get_billing
+from src.internal.service.billing_service import update_seat_count as _update_seats
 from src.internal.middleware.auth_middleware import make_require_admin
 
 logger = logging.getLogger(__name__)

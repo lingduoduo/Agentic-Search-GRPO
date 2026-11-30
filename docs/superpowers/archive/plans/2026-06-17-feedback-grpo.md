@@ -57,7 +57,7 @@ Create `tests/unit/test_feedback_examples.py`:
 """Tests for load_feedback_examples."""
 from __future__ import annotations
 import pytest
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.training.data import PromptTrainingExample, load_feedback_examples
 
 
@@ -159,7 +159,7 @@ def load_feedback_examples(
     Sessions without chat messages are skipped.
     Raises ValueError if fewer than min_ratings rated sessions are found.
     """
-    from src.internal.db import AgenticSearchStore
+    from src.internal.service.store_service import AgenticSearchStore
 
     examples: list[PromptTrainingExample] = []
     with AgenticSearchStore(str(db_path)) as store:

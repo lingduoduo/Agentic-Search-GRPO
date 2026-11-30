@@ -198,7 +198,7 @@ def test_escalated_documents_are_enforced_too(monkeypatch):
 def test_anonymous_callers_are_public_only():
     # Anonymous used to carry no ACL at all, so a document restricted to
     # another user was readable by anyone logged out.
-    from src.internal.access.capabilities import resolve_capabilities
+    from src.internal.service.access.capabilities import resolve_capabilities
 
     class _Store:
         def get_user_memories(self, user_id):

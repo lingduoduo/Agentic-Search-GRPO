@@ -17,8 +17,8 @@ from src.internal.core.rag.models import (
     PromptBundle,
     SearchContextBundle,
 )
-from src.internal.db import AgenticSearchStore
-from src.internal.db import UserRecord
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import UserRecord
 from src.internal.servers.web.app import (
     SearchExperienceSettings,
     _request_tool_approval,
@@ -387,7 +387,7 @@ def test_stream_tool_approval_can_resume_same_request(monkeypatch, tmp_path):
         ToolAgentLoop,
         ToolApprovalRequest,
     )
-    from src.internal.auth import generate_user_jwt_token
+    from src.internal.service.auth import generate_user_jwt_token
 
     executions: list[str] = []
 

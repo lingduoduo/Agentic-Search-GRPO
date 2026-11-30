@@ -24,17 +24,17 @@ from fastapi import HTTPException
 from fastapi import Response
 from fastapi import UploadFile
 
-from src.internal.auth import AuthenticatedUser
+from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.config import Tier
 from src.internal.servers.enterprise_settings.models import AnalyticsScriptUpload
 from src.internal.servers.enterprise_settings.models import EnterpriseSettings
-from src.internal.servers.enterprise_settings.store import get_logo_bytes
-from src.internal.servers.enterprise_settings.store import load_analytics_script
-from src.internal.servers.enterprise_settings.store import load_settings
-from src.internal.servers.enterprise_settings.store import store_analytics_script
-from src.internal.servers.enterprise_settings.store import store_settings
-from src.internal.servers.enterprise_settings.store import upload_logo
+from src.internal.service.enterprise_settings_service import get_logo_bytes
+from src.internal.service.enterprise_settings_service import load_analytics_script
+from src.internal.service.enterprise_settings_service import load_settings
+from src.internal.service.enterprise_settings_service import store_analytics_script
+from src.internal.service.enterprise_settings_service import store_settings
+from src.internal.service.enterprise_settings_service import upload_logo
 from src.pkg.utils.tier import get_tier
 from src.pkg.utils.tier import tier_at_least
 from src.internal.middleware.auth_middleware import make_require_admin

@@ -17,9 +17,9 @@ from fastapi import HTTPException
 from fastapi import Query
 from fastapi.responses import StreamingResponse
 
-from src.internal.auth import AuthenticatedUser
+from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.servers.query_history.models import AuditSummary
 from src.internal.servers.query_history.models import ChatSessionMinimal
 from src.internal.servers.query_history.models import ChatSessionSnapshot

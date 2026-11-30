@@ -1,6 +1,6 @@
 import sqlite3
 
-from src.internal.db.store import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 
 
 def test_add_classifies_and_marks_dirty():
@@ -89,7 +89,7 @@ def test_explicit_general_survives_reopen(tmp_path):
 
 
 def test_upsert_index_node_redacts_summary():
-    from src.internal.feedback.runtime import deterministic_capture
+    from src.internal.service.feedback_service import deterministic_capture
 
     s = AgenticSearchStore(":memory:")
     raw = "User password=hunter2hunter2 for tea"

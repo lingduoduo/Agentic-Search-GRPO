@@ -6,8 +6,8 @@ from datetime import datetime, timezone
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.internal.auth import generate_user_jwt_token
-from src.internal.db import AgenticSearchStore
+from src.internal.service.auth import generate_user_jwt_token
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import GroupRecord
 from src.internal.entity.record_entity import UserRecord
 from src.internal.core.rag.session.process_search_query import SearchQueryResult

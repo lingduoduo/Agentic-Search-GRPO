@@ -22,7 +22,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 
-from src.internal.auth import AuthenticatedUser
+from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.internal.middleware.auth_middleware import make_require_admin
 from src.internal.core.tools.api import (

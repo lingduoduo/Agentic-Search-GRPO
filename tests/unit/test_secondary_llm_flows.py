@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from src.internal.core.rag.models import ChatMessage
-from src.internal.servers.secondary_llm_flows import classify_is_search_flow
-from src.internal.servers.secondary_llm_flows import expand_keywords
-from src.internal.servers.secondary_llm_flows.query_expansion import _clean_keyword_line
-from src.internal.servers.secondary_llm_flows.query_expansion import is_time_sensitive
-from src.internal.servers.secondary_llm_flows.query_expansion import (
+from src.internal.service.secondary_llm_flows import classify_is_search_flow
+from src.internal.service.secondary_llm_flows import expand_keywords
+from src.internal.service.secondary_llm_flows.query_expansion import _clean_keyword_line
+from src.internal.service.secondary_llm_flows.query_expansion import is_time_sensitive
+from src.internal.service.secondary_llm_flows.query_expansion import (
     with_temporal_context,
 )
 

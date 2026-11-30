@@ -13,9 +13,9 @@ from fastapi import APIRouter
 from fastapi import Depends
 from fastapi import HTTPException
 
-from src.internal.auth import AuthenticatedUser
+from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.servers.token_rate_limits.models import TokenRateLimitArgs
 from src.internal.servers.token_rate_limits.models import TokenRateLimitDisplay
 from src.internal.middleware.auth_middleware import make_require_admin

@@ -15,10 +15,10 @@ from fastapi import HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from src.internal.auth import AuthenticatedUser
+from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
-from src.internal.db import AgenticSearchStore
-from src.internal.servers.reporting.generation import create_new_usage_report
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.service.reporting_service import create_new_usage_report
 from src.internal.servers.reporting.models import UsageReportMetadata
 from src.internal.middleware.auth_middleware import make_require_admin
 

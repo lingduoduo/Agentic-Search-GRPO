@@ -8,9 +8,10 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.internal.auth import AuthenticatedUser
+from src.internal.service.auth import AuthenticatedUser
 from src.internal.extension.cache.interface import InMemoryCache
-from src.internal.db import AgenticSearchStore, UserRecord
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import UserRecord
 from src.internal.core.memory.working import SessionMemoryState, load_state, save_state
 from src.internal.servers.query_and_chat import chat_backend
 from src.internal.servers.query_and_chat.chat_backend import create_chat_router

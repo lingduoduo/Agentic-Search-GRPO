@@ -75,7 +75,7 @@ from __future__ import annotations
 import json
 import pytest
 
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.training.data import load_sft_examples
 from src.training.sft import SFTExample
 
@@ -197,7 +197,7 @@ def load_sft_examples(
 
     Raises ValueError if total count < min_ratings.
     """
-    from src.internal.db import AgenticSearchStore
+    from src.internal.service.store_service import AgenticSearchStore
     from src.training.sft import SFTExample
 
     examples: list[SFTExample] = []

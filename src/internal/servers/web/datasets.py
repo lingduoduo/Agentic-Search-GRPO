@@ -40,7 +40,7 @@ from fastapi import (
 from pydantic import BaseModel, Field
 
 from src.config import AppSettings
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import (
     DatasetDocumentRecord,
     DatasetRecord,

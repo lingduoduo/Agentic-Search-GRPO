@@ -7,7 +7,7 @@ import logging
 
 import pytest
 
-from src.internal.hooks.lifecycle import (
+from src.internal.task.hook_lifecycle_task import (
     LifecycleHooks,
     ToolCallContext,
     TurnContext,
@@ -74,7 +74,7 @@ async def test_after_turn_runs_in_background_and_swallows(caplog):
 
 @pytest.mark.asyncio
 async def test_after_turn_tasks_are_held_then_discarded():
-    from src.internal.hooks import lifecycle
+    from src.internal.task import hook_lifecycle_task as lifecycle
 
     h = LifecycleHooks()
     gate = asyncio.Event()

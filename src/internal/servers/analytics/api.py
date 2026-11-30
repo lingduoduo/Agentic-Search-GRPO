@@ -19,9 +19,9 @@ from fastapi import APIRouter
 from fastapi import Depends
 from pydantic import BaseModel
 
-from src.internal.auth import AuthenticatedUser
+from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.middleware.auth_middleware import make_require_admin
 
 _DEFAULT_LOOKBACK_DAYS = 30

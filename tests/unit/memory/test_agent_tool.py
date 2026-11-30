@@ -1,4 +1,4 @@
-from src.internal.db.store import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.core.memory.agent_tool import build_search_memory_tool
 from src.internal.core.tools.base import ToolEffect
 

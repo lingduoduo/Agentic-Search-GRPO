@@ -6,10 +6,10 @@ from types import SimpleNamespace
 from fastapi.testclient import TestClient
 
 from src.internal.core.agent.core.base import AgentLoopOutput
-from src.internal.auth import generate_user_jwt_token
+from src.internal.service.auth import generate_user_jwt_token
 from src.internal.entity.record_entity import UserRecord
-from src.internal.db.store import AgenticSearchStore
-from src.internal.hooks.lifecycle import ToolCallContext
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.task.hook_lifecycle_task import ToolCallContext
 from src.internal.servers.web import app as web_app
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 from src.internal.core.tools.base import Tool, ToolSchema

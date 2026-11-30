@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from src.internal.db import AgenticSearchStore, UserRecord
+from src.internal.service.store_service import AgenticSearchStore
+
+from src.internal.entity.record_entity import UserRecord
 
 
 def test_chat_session_and_messages_are_stored(tmp_path):

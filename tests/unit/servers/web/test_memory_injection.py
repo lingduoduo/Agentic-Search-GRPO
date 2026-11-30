@@ -10,7 +10,7 @@ must not receive that user's memory, and must not receive a widened access
 ACL either. (A prior version of this wiring used
 `request.user_id or capabilities.user_id` for entitlement, which let an
 unauthenticated caller name any user and receive that user's access — see
-src/internal/access/capabilities.py.)
+src/internal/service/access/capabilities.py.)
 """
 
 from fastapi.testclient import TestClient
@@ -21,9 +21,9 @@ from src.internal.core.rag.models import (
     SearchContextBundle,
     SearchFilters,
 )
-from src.internal.auth import generate_user_jwt_token
+from src.internal.service.auth import generate_user_jwt_token
 from src.internal.entity.record_entity import UserRecord
-from src.internal.db.store import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.servers.web import app as web_app
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 
@@ -116,7 +116,7 @@ def test_recall_sees_rewritten_query_session_and_app_state_encoder(
 ):
     import json
 
-    from src.internal.hooks import HookConfig, HookPoint, HookRegistry
+    from src.internal.service.hooks import HookConfig, HookPoint, HookRegistry
 
     class FakeHookResponse:
         status = 200
@@ -135,7 +135,7 @@ def test_recall_sees_rewritten_query_session_and_app_state_encoder(
     captured: dict = {}
     monkeypatch.setattr(web_app, "answer_with_retrieval", _capturing_awr(captured))
     monkeypatch.setattr(
-        "src.internal.hooks.executor.urllib.request.urlopen",
+        "src.internal.service.hooks.executor.urllib.request.urlopen",
         lambda request, timeout: FakeHookResponse(),
     )
     registry = HookRegistry(

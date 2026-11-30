@@ -7,7 +7,7 @@ from dataclasses import asdict
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from src.internal.auth import user_from_headers
+from src.internal.service.auth import user_from_headers
 from src.internal.core.memory import service
 from src.internal.core.memory.categories import CATEGORIES, normalize_category
 from src.internal.core.memory.service import DEFAULT_MEMORY_USER_ID

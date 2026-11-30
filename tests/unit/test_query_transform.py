@@ -125,7 +125,7 @@ def test_pipeline_keywords_flag_calls_expand_keywords():
 
     llm = MagicMock()
     with patch(
-        "src.internal.servers.secondary_llm_flows.query_expansion.expand_keywords",
+        "src.internal.service.secondary_llm_flows.query_expansion.expand_keywords",
         return_value=["FAISS", "ANN index"],
     ) as mock_expand:
         pipeline = QueryTransformPipeline(QueryTransformConfig(keywords=True), llm)

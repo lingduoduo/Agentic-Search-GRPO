@@ -1,5 +1,5 @@
 # tests/unit/db/test_memory_accessors.py
-from src.internal.db.store import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 
 
 def test_update_and_delete_memory_by_id():

@@ -8,7 +8,7 @@ import functools
 import logging
 import threading
 
-from src.internal.hooks.lifecycle import LifecycleHooks, TurnContext
+from src.internal.task.hook_lifecycle_task import LifecycleHooks, TurnContext
 from src.internal.core.memory import consolidation
 from src.internal.core.memory.capture import capture_turn
 from src.internal.core.memory.service import memory_preamble

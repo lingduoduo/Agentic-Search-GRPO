@@ -31,7 +31,7 @@ from fastapi import File
 from fastapi import HTTPException
 from fastapi import UploadFile
 
-from src.internal.auth import AuthenticatedUser
+from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.internal.servers.license.models import LicenseResponse
 from src.internal.servers.license.models import LicenseSource

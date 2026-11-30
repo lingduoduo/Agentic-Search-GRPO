@@ -2,16 +2,16 @@ from __future__ import annotations
 
 import pytest
 
-from src.internal.access import acl_for_store_user
-from src.internal.access import acl_for_user
-from src.internal.access import can_access_document
-from src.internal.access import metadata_with_acl
-from src.internal.auth import AuthenticatedUser
-from src.internal.auth import generate_user_jwt_token
-from src.internal.auth import user_from_jwt_token
-from src.internal.db import AgenticSearchStore
-from src.internal.db import GroupRecord
-from src.internal.db import UserRecord
+from src.internal.service.access import acl_for_store_user
+from src.internal.service.access import acl_for_user
+from src.internal.service.access import can_access_document
+from src.internal.service.access import metadata_with_acl
+from src.internal.service.auth import AuthenticatedUser
+from src.internal.service.auth import generate_user_jwt_token
+from src.internal.service.auth import user_from_jwt_token
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import GroupRecord
+from src.internal.entity.record_entity import UserRecord
 from src.internal.core.indexing.models import DocumentAccess
 
 

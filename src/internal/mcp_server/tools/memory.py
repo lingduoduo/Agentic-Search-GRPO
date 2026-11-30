@@ -8,7 +8,7 @@ from dataclasses import asdict
 from typing import Any
 
 from src.config.app_configs import load_app_settings
-from src.internal.db.store import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.core.language_model.interfaces import LLMConfig
 from src.internal.core.language_model.providers import OpenAICompatibleLLM
 from src.internal.core.memory import service

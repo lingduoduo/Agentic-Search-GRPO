@@ -31,13 +31,13 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel
 
-from src.internal.auth import (
+from src.internal.service.auth import (
     AuthenticatedUser,
     generate_user_jwt_token,
     user_from_headers,
 )
 from src.config import AppSettings
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import UserRecord
 from src.internal.middleware.auth_middleware import is_admin_user
 
@@ -100,7 +100,7 @@ def resolve_request_user(request: Request) -> AuthenticatedUser | None:
     cookie_val = request.cookies.get(_COOKIE_NAME)
     if cookie_val:
         try:
-            from src.internal.auth import user_from_jwt_token
+            from src.internal.service.auth import user_from_jwt_token
 
             return user_from_jwt_token(cookie_val)
         except ValueError:

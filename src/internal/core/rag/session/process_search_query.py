@@ -17,8 +17,8 @@ from src.internal.core.prompts.query_expansion import QUERY_TYPE_PROMPT
 from src.internal.core.prompts.search_flow_classification import CHAT_CLASS
 from src.internal.core.prompts.search_flow_classification import SEARCH_CLASS
 from src.internal.core.rag.search_state import SearchResult
-from src.internal.servers.secondary_llm_flows import classify_is_search_flow
-from src.internal.servers.secondary_llm_flows import expand_keywords
+from src.internal.service.secondary_llm_flows import classify_is_search_flow
+from src.internal.service.secondary_llm_flows import expand_keywords
 
 logger = logging.getLogger(__name__)
 

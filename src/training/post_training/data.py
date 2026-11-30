@@ -829,7 +829,7 @@ def load_feedback_examples(
     """
     import json as _json
 
-    from src.internal.db import AgenticSearchStore
+    from src.internal.service.store_service import AgenticSearchStore
 
     examples: list[PromptTrainingExample] = []
     with AgenticSearchStore(str(db_path)) as store:
@@ -892,7 +892,7 @@ def load_sft_examples(
 
     Raises ValueError if total count < min_ratings.
     """
-    from src.internal.db import AgenticSearchStore
+    from src.internal.service.store_service import AgenticSearchStore
     from src.training.post_training.sft.trainer import SFTExample
 
     examples: list[SFTExample] = []

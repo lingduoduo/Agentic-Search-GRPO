@@ -12,11 +12,11 @@ from src.internal.core.rag.models import ContextDocument
 from src.internal.core.rag.models import PromptBundle
 from src.internal.core.rag.models import SearchContextBundle
 from src.internal.core.rag.models import SearchFilters
-from src.internal.db import AgenticSearchStore
-from src.internal.db import UserRecord
-from src.internal.hooks import HookConfig
-from src.internal.hooks import HookPoint
-from src.internal.hooks import HookRegistry
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import UserRecord
+from src.internal.service.hooks import HookConfig
+from src.internal.service.hooks import HookPoint
+from src.internal.service.hooks import HookRegistry
 from src.internal.servers.web.app import SearchExperienceSettings
 from src.internal.servers.web.app import create_web_app
 from src.internal.servers.web.app import _normalize_agent_mode
@@ -376,7 +376,7 @@ def test_agent_endpoint_runs_query_processing_hook(monkeypatch, tmp_path):
         fake_answer_with_retrieval,
     )
     monkeypatch.setattr(
-        "src.internal.hooks.executor.urllib.request.urlopen",
+        "src.internal.service.hooks.executor.urllib.request.urlopen",
         lambda request, timeout: FakeHookResponse(),
     )
     registry = HookRegistry(
@@ -1161,7 +1161,7 @@ def test_tool_approval_decision_requires_authentication(tmp_path):
 
 
 def test_tool_approval_decision_returns_not_found_for_unknown_id(tmp_path):
-    from src.internal.auth import generate_user_jwt_token
+    from src.internal.service.auth import generate_user_jwt_token
 
     store = AgenticSearchStore(tmp_path / "db.sqlite3")
     store.upsert_user(UserRecord(id="user-1", email="user-1@example.test"))

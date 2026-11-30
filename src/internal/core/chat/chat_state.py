@@ -13,7 +13,7 @@ from src.internal.core.chat.models import ExtractedContextFiles
 from src.internal.core.chat.models import FileToolMetadata
 from src.internal.core.chat.models import SearchParams
 from src.internal.core.indexing.models import SearchDoc
-from src.internal.db.memory import UserMemoryContext
+from src.internal.service.memory_store_service import UserMemoryContext
 from src.internal.entity.record_entity import ChatMessage
 from src.internal.entity.record_entity import ChatSession
 from src.internal.entity.record_entity import Persona

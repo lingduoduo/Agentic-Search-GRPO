@@ -122,7 +122,7 @@ class QueryTransformPipeline:
         if config.keywords:
 
             def _keywords() -> object:
-                from src.internal.servers.secondary_llm_flows.query_expansion import (
+                from src.internal.service.secondary_llm_flows.query_expansion import (
                     expand_keywords,
                 )
 

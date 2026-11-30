@@ -215,7 +215,7 @@ Web search (`src/internal/servers/web_search/`):
 FastAPI app that exposes `POST /api/agent`. On each request it:
 1. Calls `answer_with_retrieval` from `src/internal/core/rag/` which fetches from the retrieval server
 2. Runs the agent loop from `src/internal/core/agent/`
-3. Persists chat state to `AgenticSearchStore` (SQLite via `src/internal/db/`)
+3. Persists chat state to `AgenticSearchStore` (SQLite via `src/internal/service/store_service.py`)
 4. Returns streaming JSON with citations and source cards
 
 The backend also mounts a large set of admin/enterprise routers (auth, SCIM, billing, connectors, OAuth, etc.) all registered in `create_web_app()`.

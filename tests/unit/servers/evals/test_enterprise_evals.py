@@ -6,17 +6,17 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from src.internal.auth import generate_user_jwt_token
+from src.internal.service.auth import generate_user_jwt_token
 from src.config import AppSettings
 from src.config import AuthSettings
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import UserRecord
 from src.internal.servers.enterprise_settings.models import AnalyticsScriptUpload
 from src.internal.servers.enterprise_settings.models import EnterpriseSettings
 from src.internal.servers.enterprise_settings.models import NavigationItem
-from src.internal.servers.enterprise_settings.store import load_runtime_settings
-from src.internal.servers.enterprise_settings.store import load_settings
-from src.internal.servers.enterprise_settings.store import store_settings
+from src.internal.service.enterprise_settings_service import load_runtime_settings
+from src.internal.service.enterprise_settings_service import load_settings
+from src.internal.service.enterprise_settings_service import store_settings
 from src.internal.servers.web.app import SearchExperienceSettings
 from src.internal.servers.web.app import create_web_app
 
@@ -78,7 +78,7 @@ def test_analytics_script_upload_model():
 
 
 # ---------------------------------------------------------------------------
-# enterprise_settings/store.py
+# service/enterprise_settings_service.py
 # ---------------------------------------------------------------------------
 
 

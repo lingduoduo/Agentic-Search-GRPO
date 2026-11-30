@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from src.internal.access import PUBLIC_ACL
-from src.internal.access import prefix_email
-from src.internal.access import prefix_group
-from src.internal.access import prefix_user
+from src.internal.service.access import PUBLIC_ACL
+from src.internal.service.access import prefix_email
+from src.internal.service.access import prefix_group
+from src.internal.service.access import prefix_user
 
 from src.internal.core.rag.models import SearchFilters
 

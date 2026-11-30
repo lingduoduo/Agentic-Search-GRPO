@@ -26,7 +26,7 @@ from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field, ValidationError
 
-from src.internal.auth import AuthenticatedUser
+from src.internal.service.auth import AuthenticatedUser
 from src.internal.middleware.auth_middleware import (
     caller_may_use_session,
     make_require_admin,
@@ -46,8 +46,8 @@ from src.pkg.utils.embedding_gate import (
 )
 from src.pkg.utils.text_processing import levenshtein_lt2, normalize_for_match
 from src.internal.core.rag.session.process_search_query import run_expanded_search
-from src.internal.servers.secondary_llm_flows import expand_keywords
-from src.internal.servers.secondary_llm_flows.query_expansion import (
+from src.internal.service.secondary_llm_flows import expand_keywords
+from src.internal.service.secondary_llm_flows.query_expansion import (
     with_temporal_context,
 )
 from src.internal.core.agent.search import AgenticRAGConfig, AgenticRAGLoop
@@ -65,13 +65,17 @@ from src.internal.core.rag.models import ContextDocument
 from src.internal.core.rag.models import ModelUnavailableError
 from src.internal.core.rag.models import SearchFilters
 from src.internal.core.rag.search_state import SearchResult, citation_key
-from src.internal.access.capabilities import resolve_capabilities
-from src.internal.db import AgenticSearchStore
-from src.internal.hooks import HookPoint
-from src.internal.hooks import HookRegistry
-from src.internal.hooks import HookSoftFailed
-from src.internal.hooks import execute_hook
-from src.internal.hooks.lifecycle import LifecycleHooks, ToolCallContext, TurnContext
+from src.internal.service.access.capabilities import resolve_capabilities
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.service.hooks import HookPoint
+from src.internal.service.hooks import HookRegistry
+from src.internal.service.hooks import HookSoftFailed
+from src.internal.service.hooks import execute_hook
+from src.internal.task.hook_lifecycle_task import (
+    LifecycleHooks,
+    ToolCallContext,
+    TurnContext,
+)
 from src.internal.core.memory.lifecycle import register_memory_hooks
 from src.internal.core.memory.service import maybe_build_encoder
 from src.internal.core.rag.session.models import CandidateSet

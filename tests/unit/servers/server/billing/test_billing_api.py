@@ -91,7 +91,7 @@ def test_billing_info_503_when_circuit_open(tmp_path):
 def _make_cloud_client(tmp_path):
     """Make a TestClient with cloud_data_plane_url configured."""
     from src.config import AppSettings, AuthSettings
-    from src.internal.db import AgenticSearchStore
+    from src.internal.service.store_service import AgenticSearchStore
     from src.internal.entity.record_entity import UserRecord
     from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
     from fastapi.testclient import TestClient as _TestClient
@@ -220,7 +220,7 @@ def test_create_portal_session_returns_501_without_cloud_url(tmp_path):
 def test_create_portal_session_returns_400_when_no_license_with_cloud_url(tmp_path):
     # With cloud_data_plane_url set but no license → 400
     from src.config import AppSettings, AuthSettings
-    from src.internal.db import AgenticSearchStore
+    from src.internal.service.store_service import AgenticSearchStore
     from src.internal.entity.record_entity import UserRecord
     from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
     from fastapi.testclient import TestClient

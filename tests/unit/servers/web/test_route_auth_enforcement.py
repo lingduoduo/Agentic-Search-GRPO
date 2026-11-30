@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.testclient import TestClient
 
 from src.config import load_app_settings
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.middleware.auth_middleware import make_require_admin
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 from src.internal.servers.web.auth_check import check_router_auth

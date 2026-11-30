@@ -20,7 +20,7 @@ from fastapi.testclient import TestClient
 
 import src.internal.servers.web.app as web_app
 from src.internal.core.rag.models import SearchFilters
-from src.internal.access.access import PUBLIC_ACL
+from src.internal.service.access.access import PUBLIC_ACL
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 
 

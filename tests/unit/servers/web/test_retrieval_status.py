@@ -6,7 +6,7 @@ import httpx
 from fastapi.testclient import TestClient
 
 from src.config import load_app_settings
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.servers.web import readiness
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 

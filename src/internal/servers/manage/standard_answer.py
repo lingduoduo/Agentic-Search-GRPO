@@ -11,9 +11,9 @@ from fastapi import Depends
 from fastapi import HTTPException
 from fastapi.responses import Response
 
-from src.internal.auth import AuthenticatedUser
+from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.servers.manage.models import StandardAnswer
 from src.internal.servers.manage.models import StandardAnswerCategory
 from src.internal.servers.manage.models import StandardAnswerCategoryCreationRequest

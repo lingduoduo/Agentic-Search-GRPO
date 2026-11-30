@@ -48,7 +48,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from src.internal.extension.cache.interface import InMemoryCache
-from src.internal.db.store import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.core.memory.working import compress_session, load_working_memory
 
 # Ollama's default context for llama3.2 via the OpenAI endpoint. A prompt at or

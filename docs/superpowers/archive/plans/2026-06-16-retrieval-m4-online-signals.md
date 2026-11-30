@@ -124,7 +124,7 @@ from typing import Literal
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 
 
 class FeedbackRequest(BaseModel):

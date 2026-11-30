@@ -5,9 +5,9 @@ from __future__ import annotations
 from fastapi import APIRouter
 from fastapi import Depends
 
-from src.internal.auth import AuthenticatedUser
+from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.extension.observability import AdminSurfaceSummary
 from src.internal.extension.observability import build_admin_surface_summary
 from src.internal.middleware.auth_middleware import make_require_admin

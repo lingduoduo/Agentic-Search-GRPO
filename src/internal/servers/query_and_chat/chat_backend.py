@@ -15,7 +15,7 @@ from fastapi import HTTPException
 from fastapi import Request
 
 from src.internal.core.rag.models import ModelUnavailableError
-from src.internal.auth import AuthenticatedUser
+from src.internal.service.auth import AuthenticatedUser
 from src.internal.extension.cache.interface import get_cache_backend
 from src.internal.core.memory.working import (
     MAX_HISTORY_MESSAGES,
@@ -26,7 +26,7 @@ from src.internal.core.memory.working import (
 from src.internal.middleware.auth_middleware import caller_may_use_session
 from src.internal.servers.sse import sse_frame
 from src.internal.servers.sse import sse_response
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.servers.query_and_chat.models import ChatFeedbackRequest
 from src.internal.servers.query_and_chat.models import ChatMessageDetail
 from src.internal.servers.query_and_chat.models import ChatMessageResponse

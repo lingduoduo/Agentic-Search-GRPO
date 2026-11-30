@@ -4,8 +4,11 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from src.internal.access.capabilities import RequestCapabilities, resolve_capabilities
-from src.internal.auth.users import AuthenticatedUser
+from src.internal.service.access.capabilities import (
+    RequestCapabilities,
+    resolve_capabilities,
+)
+from src.internal.service.auth.users import AuthenticatedUser
 
 
 class _Store:
@@ -81,7 +84,7 @@ def test_query_and_encoder_are_forwarded_to_the_preamble(monkeypatch):
         return "pre"
 
     monkeypatch.setattr(
-        "src.internal.access.capabilities.memory_preamble", fake_preamble
+        "src.internal.service.access.capabilities.memory_preamble", fake_preamble
     )
     sentinel = object()
     caps = resolve_capabilities(
@@ -95,12 +98,14 @@ def test_anonymous_never_reaches_the_preamble_even_with_a_query(monkeypatch):
     def boom(*a, **k):
         raise AssertionError("preamble must not run for anonymous")
 
-    monkeypatch.setattr("src.internal.access.capabilities.memory_preamble", boom)
+    monkeypatch.setattr(
+        "src.internal.service.access.capabilities.memory_preamble", boom
+    )
     assert resolve_capabilities(None, _Store(), query="thai").memory_preamble == ""
 
 
 def test_include_memory_false_skips_memory(monkeypatch):
-    from src.internal.access import capabilities
+    from src.internal.service.access import capabilities
 
     def boom(*a, **k):
         raise AssertionError("memory_preamble must not be called")

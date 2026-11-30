@@ -27,18 +27,14 @@ src/
 │       ├── qlearning/           # Standalone tabular Q-learning demo (numpy, no torch)
 │       └── eval/                # Benchmarks (Bamboogle, action-policy) + the unseen-user harness
 └── internal/
-    ├── access/                  # Access control & ACL helpers
-    ├── auth/                    # Authentication & authorization
     ├── chat/                    # Chat pipeline (LLM step, citations, emitter)
     ├── configs/                 # Environment-based configuration (AppSettings) + timeouts.toml retry/timeout policies
     ├── entity/                  # Dataclass records (record_entity, connector_entity) + shared enums
     ├── exception/               # Shared exception handlers and error codes
     ├── extension/               # Infrastructure: cache/, database/, file_store/, observability/, redis/
-    ├── db/                      # SQLite store (AgenticSearchStore); records live in entity/record_entity.py
     ├── core/indexing/           # Document index (FAISS / BM25)
-    ├── feature_flags/           # Feature-flag providers (env, PostHog, composite)
-    ├── feedback/                # Retrieval feedback capture
-    ├── hooks/                   # Outbound webhook execution
+    ├── service/                 # Route-free logic: auth/, access/, feature_flags/, hooks/, limits/, oauth/, scim/, secondary_llm_flows/, tenants/ and the *_service.py modules (the SQLite `AgenticSearchStore` is store_service.py; records live in entity/record_entity.py)
+    ├── task/                    # Background jobs (hook_lifecycle_task.py)
     ├── core/language_model/     # LLM provider integrations + the model-serving backend (serving.py)
     ├── mcp_server/              # MCP server (tools, resources, auth)
     ├── middleware/              # License enforcement, tier gate, tenant tracking, rate limiting, admin/loopback guards (auth_middleware.py)
@@ -60,7 +56,6 @@ src/
         ├── evals/               # Evaluation endpoints
         ├── features/            # Feature-flag endpoints
         ├── license/             # License validation & seat management
-        ├── limits/              # Usage limit enforcement
         ├── manage/              # Administrative management endpoints
         ├── oauth/               # OAuth 2.0 connector authorization
         ├── query_and_chat/      # Search and chat endpoints
@@ -68,7 +63,6 @@ src/
         ├── reporting/           # Usage report ZIP generation
         ├── retrieval/           # Dense/sparse/rerank server entry points
         ├── scim/                # SCIM 2.0 user & group provisioning
-        ├── secondary_llm_flows/ # Auxiliary LLM flows (query expansion, …)
         ├── settings/            # Settings endpoints
         ├── tenants/             # Multi-tenant provisioning & management
         ├── token_rate_limits/   # Per-user token rate limiting

@@ -5,8 +5,9 @@ from dataclasses import replace
 import pytest
 from fastapi.testclient import TestClient
 
-from src.internal.auth import generate_user_jwt_token
-from src.internal.db import AgenticSearchStore, UserRecord
+from src.internal.service.auth import generate_user_jwt_token
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import UserRecord
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 
 
@@ -154,7 +155,7 @@ def test_strict_memory_rejects_a_deactivated_web_account(context):
 
 @pytest.mark.parametrize("path", ["/me", "/me/permissions", "/scim/v2/tokens"])
 def test_scim_deprovisioning_revokes_existing_tokens(context, path):
-    from src.internal.servers.scim.dal import ScimDAL
+    from src.internal.service.scim.dal import ScimDAL
 
     client, store = context
     dal = ScimDAL(store)
@@ -163,7 +164,7 @@ def test_scim_deprovisioning_revokes_existing_tokens(context, path):
 
 
 def test_scim_deactivation_prevents_login_until_admin_reactivates(context):
-    from src.internal.servers.scim.dal import ScimDAL
+    from src.internal.service.scim.dal import ScimDAL
 
     client, store = context
     credentials = {"email": "carol@example.test", "password": "test-only-password"}

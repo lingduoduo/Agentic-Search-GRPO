@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from src.internal.core.rag.models import ContextDocument, ModelUnavailableError
 from src.config import load_app_settings
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.servers.query_and_chat import chat_backend
 from src.internal.servers.query_and_chat.chat_backend import (
     CHAT_MODEL_UNAVAILABLE_MESSAGE,

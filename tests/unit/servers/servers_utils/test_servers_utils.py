@@ -9,19 +9,19 @@ from fastapi import Depends, FastAPI
 from src.config import load_app_settings
 from src.internal.middleware.auth_middleware import make_require_admin
 
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.servers.web.auth_check import PUBLIC_ENDPOINT_SPECS
 from src.internal.servers.web.auth_check import check_router_auth
 from src.internal.servers.web.seeding import SeedConfiguration
 from src.internal.servers.web.seeding import get_seed_config
 from src.internal.servers.web.seeding import seed_db
-from src.internal.servers.limits.tenant_usage_limits import (
+from src.internal.service.limits.tenant_usage_limits import (
     get_tenant_usage_limit_overrides,
 )
-from src.internal.servers.limits.tenant_usage_limits import unlimited
-from src.internal.servers.limits.usage_limits import NO_LIMIT
-from src.internal.servers.limits.usage_limits import TenantUsageLimitOverrides
-from src.internal.servers.limits.usage_limits import is_tenant_on_trial
+from src.internal.service.limits.tenant_usage_limits import unlimited
+from src.internal.service.limits.usage_limits import NO_LIMIT
+from src.internal.service.limits.usage_limits import TenantUsageLimitOverrides
+from src.internal.service.limits.usage_limits import is_tenant_on_trial
 
 
 # ---------------------------------------------------------------------------

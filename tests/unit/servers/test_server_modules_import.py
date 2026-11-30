@@ -63,7 +63,7 @@ def test_every_server_module_imports():
     count, failures = _run_probe()
 
     # Guard the guard: a broken path would make the assertion below vacuous.
-    assert count > 100, f"only {count} modules discovered under {_SERVERS_ROOT}"
+    assert count > 50, f"only {count} modules discovered under {_SERVERS_ROOT}"
     assert failures == [], "modules that do not import:\n  " + "\n  ".join(failures)
 
 

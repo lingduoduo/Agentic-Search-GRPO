@@ -11,7 +11,7 @@ from __future__ import annotations
 import asyncio
 
 from src.internal.entity.record_entity import UserRecord
-from src.internal.db.store import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.core.memory import service
 
 SECRET = "My bank PIN is 4242."

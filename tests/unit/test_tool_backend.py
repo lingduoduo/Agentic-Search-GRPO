@@ -4,7 +4,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.config import load_app_settings
 from src.internal.servers.query_and_chat.tool_backend import create_tool_router
 
@@ -154,7 +154,7 @@ def test_send_tool_message_emits_approval_required(monkeypatch):
 
     app = _make_app(with_model=True)
     app.state.tool_approval_broker = _Broker()
-    from src.internal.db import UserRecord
+    from src.internal.entity.record_entity import UserRecord
 
     app.state._store.upsert_user(UserRecord(id="u1", email="u@x"))
 
@@ -384,7 +384,7 @@ def test_send_tool_schedules_compression_with_signed_in_user(monkeypatch):
         email = "u@x"
 
     monkeypatch.setattr(tool_backend, "resolve_active_user", lambda *a, **k: _User())
-    from src.internal.db import UserRecord
+    from src.internal.entity.record_entity import UserRecord
 
     app.state._store.upsert_user(UserRecord(id="u1", email="u@x"))
 

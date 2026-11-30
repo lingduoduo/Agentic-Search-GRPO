@@ -18,7 +18,7 @@ if [ -f "$ROOT_DIR/.env" ]; then
 fi
 
 _token=$(python3 -c "
-from src.internal.auth import generate_user_jwt_token
+from src.internal.service.auth import generate_user_jwt_token
 print(generate_user_jwt_token(user_id='dev', email='dev@local'))
 ")
 

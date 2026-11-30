@@ -19,7 +19,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import UserRecord
 
 logger = logging.getLogger(__name__)
