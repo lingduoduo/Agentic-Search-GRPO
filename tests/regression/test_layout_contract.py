@@ -43,9 +43,9 @@ RESOURCE_PATHS: list[tuple[str, str]] = [
     ("src.model.pre_training.categories.cli", "V2_TEST_LABELS"),
 ]
 
-# Like RESOURCE_PATHS, but only the grandparent directory must exist: the key
-# file and its ``keys/`` directory are absent on a clean checkout (the license
-# public key is deployment-supplied), so this only pins the relative depth.
+# Like RESOURCE_PATHS, but the file need not exist: the license public key is
+# deployment-supplied and absent on a clean checkout. Its parent directory must
+# still be exactly ``<src package>/keys``, which pins the relative depth.
 RESOURCE_PARENT_DIRS: list[tuple[str, str]] = [
     ("src.internal.utils.license", "_LICENSE_PUBLIC_KEY_PATH"),
 ]
@@ -194,7 +194,11 @@ def test_module_relative_resources_exist(module, attr):
 
 
 @pytest.mark.parametrize(("module", "attr"), RESOURCE_PARENT_DIRS)
-def test_module_relative_resource_dirs_exist(module, attr):
+def test_module_relative_resource_parent_dirs(module, attr):
+    import src
+
     path = _load(module, attr)
-    anchor = path.parent.parent
-    assert anchor.is_dir(), f"{module}.{attr} -> {anchor} is not a directory"
+    expected = Path(src.__file__).resolve().parent / "keys"
+    assert path.parent.resolve() == expected, (
+        f"{module}.{attr} -> {path.parent}, expected {expected}"
+    )
