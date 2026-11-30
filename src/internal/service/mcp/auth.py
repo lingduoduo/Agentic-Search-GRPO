@@ -9,8 +9,8 @@ from fastmcp.server.auth.auth import TokenVerifier
 
 from src.internal.service.auth import generate_user_jwt_token
 
-from src.internal.mcp_server.utils import build_web_base_url
-from src.internal.mcp_server.utils import get_http_client
+from src.internal.service.mcp.utils import build_web_base_url
+from src.internal.service.mcp.utils import get_http_client
 
 logger = logging.getLogger(__name__)
 

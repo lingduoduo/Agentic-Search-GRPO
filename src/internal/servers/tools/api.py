@@ -38,7 +38,7 @@ logger = logging.getLogger(__name__)
 def _try_sync_to_mcp(name: str) -> None:
     """Optionally sync a newly registered tool to the running MCP server."""
     try:
-        from src.internal.mcp_server.tools.dynamic import sync_tool_to_mcp
+        from src.internal.handler.mcp_tools.dynamic import sync_tool_to_mcp
 
         sync_tool_to_mcp(name)
     except Exception as exc:

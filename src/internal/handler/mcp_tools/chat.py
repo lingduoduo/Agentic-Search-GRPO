@@ -22,8 +22,8 @@ from src.internal.core.rag.search_state import SearchResult
 from src.internal.core.language_model.interfaces import LLMConfig
 from src.internal.core.language_model.providers import OpenAICompatibleLLM
 
-from src.internal.mcp_server.api import mcp_server
-from src.internal.mcp_server.retrieval_client import authenticated_retrieve
+from src.app.http.mcp_app import mcp_server
+from src.internal.service.mcp.retrieval_client import authenticated_retrieve
 
 logger = logging.getLogger(__name__)
 

@@ -24,9 +24,9 @@ from src.internal.core.tools.search import restricted_query
 from src.internal.core.tools.search import search_categories
 from src.internal.core.tools.search import search_domain_parameter
 
-from src.internal.mcp_server.api import mcp_server
-from src.internal.mcp_server.retrieval_client import AuthenticatedRetrievalError
-from src.internal.mcp_server.retrieval_client import authenticated_retrieve
+from src.app.http.mcp_app import mcp_server
+from src.internal.service.mcp.retrieval_client import AuthenticatedRetrievalError
+from src.internal.service.mcp.retrieval_client import authenticated_retrieve
 
 logger = logging.getLogger(__name__)
 

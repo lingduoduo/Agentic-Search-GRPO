@@ -33,7 +33,7 @@ ENTRY_POINTS: dict[str, tuple[str, str]] = {
     "serp": ("src.app.http.web_search_serp", "create_app"),
     "google": ("src.app.http.web_search_google", "create_app"),
     "browser": ("src.app.http.web_search_browser", "create_app"),
-    "mcp": ("src.internal.mcp_server.api", "mcp_app"),
+    "mcp": ("src.app.http.mcp_app", "mcp_app"),
 }
 
 # (module, attribute) whose value is a Path that must exist.
@@ -187,7 +187,7 @@ def test_lazy_exports_resolve(package):
 
 
 def _registered_tool_names() -> list[str]:
-    from src.internal.mcp_server.api import mcp_server
+    from src.app.http.mcp_app import mcp_server
     from src.internal.core.tools.knowledge_base import tool_knowledge_base
 
     return sorted(

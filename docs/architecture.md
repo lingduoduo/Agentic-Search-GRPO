@@ -8,7 +8,7 @@ This guide explains the repository layout, agent families, request routing, and 
 
 ```
 src/
-├── app/http/                    # Standalone process entry points (argparse + app construction + uvicorn): search_server_common, retrieval_{demo,hybrid,server,rerank,decision}, web_search_{serp,google,browser}
+├── app/http/                    # Standalone process entry points (argparse + app construction + uvicorn): search_server_common, retrieval_{demo,hybrid,server,rerank,decision}, web_search_{serp,google,browser}, mcp_app (+ its README and mcp.json.template)
 ├── agents/                      # Agent loops (SearchAgentLoop, ToolAgentLoop, AgenticRAGLoop, …)
 ├── context/                     # Retrieval-grounded context & prompt builders
 ├── config/                      # Typed settings, timeouts, shared intent/contextvar modules
@@ -38,7 +38,6 @@ src/
     ├── service/                 # Route-free logic: auth/, access/, feature_flags/, hooks/, limits/, oauth/, scim/, secondary_llm_flows/, tenants/ and the *_service.py modules (the SQLite `AgenticSearchStore` is store_service.py; records live in entity/record_entity.py)
     ├── task/                    # Background jobs (hook_lifecycle_task.py)
     ├── core/language_model/     # LLM provider integrations + the model-serving backend (serving.py)
-    ├── mcp_server/              # MCP server (tools, resources, auth)
     ├── middleware/              # License enforcement, tier gate, tenant tracking, rate limiting, admin/loopback guards (auth_middleware.py)
     ├── core/memory/             # Conversation-memory store, curation & working memory (token-budgeted history + summaries)
     ├── prompts/                 # Prompt templates

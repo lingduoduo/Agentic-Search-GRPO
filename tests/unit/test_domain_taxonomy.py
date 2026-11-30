@@ -191,7 +191,7 @@ def test_the_schema_no_longer_advertises_the_aliases():
 
 
 def test_mcp_wrappers_drop_the_aliases():
-    from src.internal.mcp_server.tools import search as mcp_search
+    from src.internal.handler.mcp_tools import search as mcp_search
 
     for fn in (mcp_search.search_domain, mcp_search.batch_search):
         parameters = inspect.signature(fn).parameters

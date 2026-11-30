@@ -14,7 +14,7 @@ Install the `mcp` extra and launch the HTTP server on port 8090:
 
 ```bash
 pip install -e ".[mcp]"
-uvicorn src.internal.mcp_server.api:mcp_app --port 8090
+uvicorn src.app.http.mcp_app:mcp_app --port 8090
 ```
 
 The MCP dependencies are capped below their next majors: `fastmcp>=2.0.0,<4` in
@@ -93,7 +93,7 @@ MCP tool selection is independent of the web UI's `/api/agent` auto-router. An M
 
 Grounding verification checks citation labels and lexical overlap with retrieved evidence. It reduces unsupported output but is not a hard guarantee that an answer contains no hallucinations.
 
-Dynamic tools registered via `FunctionTool` / `ApiToolRegistry` can be mirrored to MCP by calling `sync_tool_to_mcp(name)` after registration (`src/internal/mcp_server/tools/dynamic.py`).
+Dynamic tools registered via `FunctionTool` / `ApiToolRegistry` can be mirrored to MCP by calling `sync_tool_to_mcp(name)` after registration (`src/internal/handler/mcp_tools/dynamic.py`).
 
 ## Web-search domain hints
 

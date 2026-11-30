@@ -100,3 +100,4 @@ src.internal.servers.scim
 src.internal.servers.app
 src.internal.servers.web_search
 src.internal.servers.retrieval
+src.internal.mcp_server

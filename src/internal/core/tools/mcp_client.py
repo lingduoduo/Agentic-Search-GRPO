@@ -1,6 +1,7 @@
 """MCP as an entrance: make remote MCP servers' tools callable from this process.
 
-The MCP bridge in ``src/internal/mcp_server`` runs the other way — it mirrors
+The MCP bridge (``src/app/http/mcp_app.py`` and
+``src/internal/handler/mcp_tools``) runs the other way — it mirrors
 this process's ``tool_registry`` outward so external hosts (Claude Desktop,
 Cursor) can call our tools. Nothing pulled the other direction, so the tool
 agent could only ever call the retrieval wrappers seeded locally.

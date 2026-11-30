@@ -78,7 +78,7 @@ if [ "$MCP_ENABLED" = "1" ]; then
     echo ">> (MCP clients: Claude Desktop, Cursor — see README §MCP Server)"
     PYTHONPATH="$ROOT/src:$ROOT" \
     AGENTIC_SEARCH_WEB_PORT="$WEB_PORT" \
-        uvicorn src.internal.mcp_server.api:mcp_app \
+        uvicorn src.app.http.mcp_app:mcp_app \
             --host 127.0.0.1 --port "$MCP_PORT" &
     MCP_PID=$!
 else

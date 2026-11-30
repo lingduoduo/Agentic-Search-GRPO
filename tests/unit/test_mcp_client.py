@@ -178,7 +178,7 @@ async def test_no_servers_configured_is_a_no_op(monkeypatch):
 async def test_mcp_tools_are_not_mirrored_back_out_to_mcp(fake_session):
     # dynamic._sync_all exports the registry to MCP. Re-exporting a server's own
     # tools to itself would duplicate them on every restart.
-    from src.internal.mcp_server.tools import dynamic
+    from src.internal.handler.mcp_tools import dynamic
 
     registry = ToolRegistry()
     await register_mcp_tools(registry, [McpServerSpec(name="local", url="http://x/")])
