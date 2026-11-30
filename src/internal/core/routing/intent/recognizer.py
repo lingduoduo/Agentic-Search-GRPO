@@ -7,14 +7,14 @@ import re
 from typing import TYPE_CHECKING
 
 from src.config import load_app_settings
-from src.internal.servers.web import request_capture as _capture
+from src.internal.extension.observability import request_capture_extension as _capture
 
-from src.internal.servers.web.intent import similarity
-from src.internal.servers.web.intent.rules import (
+from src.internal.core.routing.intent import similarity
+from src.internal.core.routing.intent.rules import (
     _regex_route,
     _rule_based_route_or_none,
 )
-from src.internal.servers.web.intent.types import (
+from src.internal.core.routing.intent.types import (
     Clarification,
     ClarificationOption,
     RouteDecision,

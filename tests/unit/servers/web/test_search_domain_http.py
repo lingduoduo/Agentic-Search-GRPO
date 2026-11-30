@@ -906,7 +906,7 @@ def test_single_entry_domains_echoes_null(client, monkeypatch):
 
 
 def test_auto_mode_forwards_several_domains_to_the_search_leaf(client, monkeypatch):
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 
     monkeypatch.setattr(
         "src.internal.servers.web.app.recognize_intent",

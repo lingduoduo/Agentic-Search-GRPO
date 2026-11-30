@@ -197,7 +197,7 @@ def test_web_app_registers_the_latency_middleware(tmp_path):
 def test_debug_endpoint_reports_the_recorded_routes(monkeypatch):
     import math
 
-    from src.internal.servers.web import debug_router as debug_module
+    from src.internal.handler import debug_handler as debug_module
 
     stats = RouteLatencyStats()
     _record(stats, [10.0, 20.0, 30.0], route="/api/agent")
@@ -217,7 +217,7 @@ def test_debug_endpoint_reports_the_recorded_routes(monkeypatch):
 
 
 def test_debug_endpoint_is_empty_before_any_request(monkeypatch):
-    from src.internal.servers.web import debug_router as debug_module
+    from src.internal.handler import debug_handler as debug_module
 
     from src.internal.extension.observability.stage_metrics import StageLatencyStats
 

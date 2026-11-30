@@ -9,10 +9,10 @@ import pytest
 
 from src.internal.core.agent.core.base import AgentLoopOutput
 from src.config import AppSettings
-from src.internal.servers.web import request_capture as rc
-from src.internal.servers.web.intent import RouteStrategy, recognize_intent
-from src.internal.servers.web.intent import similarity
-from src.internal.servers.web.tool_agent_runner import _infer_intent_from_output
+from src.internal.extension.observability import request_capture_extension as rc
+from src.internal.core.routing.intent import RouteStrategy, recognize_intent
+from src.internal.core.routing.intent import similarity
+from src.internal.service.tool_agent_service import _infer_intent_from_output
 from src.internal.core.tools.routing_tools import (
     build_rag_routing_tool,
     build_search_routing_tool,
@@ -474,7 +474,7 @@ def test_classify_route_bounds_the_llm_call_by_policy():
         load_timeout_policies,
         use_timeout_policies,
     )
-    from src.internal.servers.web.intent.recognizer import classify_route
+    from src.internal.core.routing.intent.recognizer import classify_route
 
     seen = []
 

@@ -367,7 +367,7 @@ def test_every_broker_error_keeps_its_http_code(
     matters here is the mapping. The broker's own timing is covered by
     tests/unit/servers/web/test_tool_approval_broker.py.
     """
-    from src.internal.servers.web import tool_approval
+    from src.internal.service import tool_approval_service as tool_approval
 
     raised = getattr(tool_approval, exception_name)("approval-1")
 

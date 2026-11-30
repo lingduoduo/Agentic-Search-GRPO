@@ -8,9 +8,8 @@ from __future__ import annotations
 
 import json as _json
 
-from pydantic import BaseModel
-
 from src.internal.core.rag.models import ContextDocument
+from src.internal.schema.tool_agent_schema import ToolCallView
 from src.config.timeouts import get_timeout_policies
 
 NO_LOCAL_MODEL_MESSAGE = (
@@ -61,15 +60,6 @@ def _infer_intent_from_output(output) -> str:
     except (_json.JSONDecodeError, AttributeError):
         pass
     return "chat"
-
-
-class ToolCallView(BaseModel):
-    tool_name: str
-    status: str
-    arguments: dict[str, object]
-    result_summary: str
-    latency_ms: int
-    error: str | None = None
 
 
 def _extract_tool_calls_and_docs(

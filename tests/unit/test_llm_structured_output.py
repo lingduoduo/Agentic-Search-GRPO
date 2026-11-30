@@ -22,7 +22,7 @@ from src.internal.core.language_model.interfaces import LLMConfig
 from src.internal.core.language_model.multi_llm import LitellmLLM
 from src.internal.core.language_model.models import UserMessage
 from src.internal.core.language_model.providers import OpenAICompatibleLLM
-from src.internal.servers.web import request_capture as rc
+from src.internal.extension.observability import request_capture_extension as rc
 
 
 MESSAGES = [{"role": "user", "content": "secret prompt"}]

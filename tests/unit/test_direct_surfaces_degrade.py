@@ -19,7 +19,7 @@ from src.internal.handler.chat_handler import (
 from src.internal.handler.tool_handler import create_tool_router
 
 APP = "src.internal.servers.web.app"
-TOOL_RUNNER = "src.internal.servers.web.tool_agent_runner._run_tool_agent"
+TOOL_RUNNER = "src.internal.service.tool_agent_service._run_tool_agent"
 
 
 async def _unavailable(*args, **kwargs):
@@ -291,7 +291,7 @@ def test_chat_other_errors_keep_error(monkeypatch, stream):
         assert resp.json()["degraded"] is None
 
 
-PLAIN_RUNNER = "src.internal.servers.web.plain_chat_runner._run_plain_chat"
+PLAIN_RUNNER = "src.internal.service.plain_chat_service._run_plain_chat"
 
 
 def test_chat_stream_through_the_real_wrapper_streams_tokens(monkeypatch):

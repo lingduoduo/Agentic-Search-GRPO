@@ -10,7 +10,7 @@ from time import perf_counter
 
 from src.config import AppSettings, load_app_settings
 
-from src.internal.servers.web.intent.types import IntentModelDecision, RouteStrategy
+from src.internal.core.routing.intent.types import IntentModelDecision, RouteStrategy
 
 logger = logging.getLogger(__name__)
 

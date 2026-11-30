@@ -8,7 +8,7 @@ import httpx
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.internal.servers.web.debug_router import create_debug_router
+from src.internal.handler.debug_handler import create_debug_router
 
 
 def _client(handler, db=None) -> TestClient:
@@ -40,7 +40,7 @@ class _StubPipeline:
 
 
 def test_query_transform_returns_variants_and_filters(monkeypatch):
-    import src.internal.servers.web.debug_router as mod
+    import src.internal.handler.debug_handler as mod
     from src.internal.core.rag.query_transform import TransformedQueryBundle
 
     bundle = TransformedQueryBundle(
@@ -67,7 +67,7 @@ def test_query_transform_returns_variants_and_filters(monkeypatch):
 
 
 def test_query_transform_no_pipeline_is_inactive(monkeypatch):
-    import src.internal.servers.web.debug_router as mod
+    import src.internal.handler.debug_handler as mod
 
     monkeypatch.setattr(
         mod, "build_query_transform_pipeline_from_env", lambda llm: None
@@ -329,7 +329,7 @@ def test_eval_results_groups_retrieval_apart_from_generation(tmp_path, monkeypat
 
 
 def test_latency_endpoint_reports_stages_beside_routes(monkeypatch):
-    import src.internal.servers.web.debug_router as mod
+    import src.internal.handler.debug_handler as mod
     from src.internal.extension.observability import stage_metrics as sm
 
     stats = sm.StageLatencyStats()

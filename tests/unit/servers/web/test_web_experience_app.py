@@ -851,7 +851,7 @@ def test_auto_route_agentic_rag_for_chat(monkeypatch, tmp_path):
     from unittest.mock import AsyncMock, MagicMock
     from src.internal.core.agent.search import AgenticRAGResult
     from src.internal.core.rag.models import SearchContextBundle
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 
     monkeypatch.setattr(
         "src.internal.servers.web.app.recognize_intent",
@@ -888,7 +888,7 @@ def test_auto_route_search_uses_direct_provider_order_without_local_model(
         called.append(source_provider)
         return []
 
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 
     monkeypatch.setattr(
         "src.internal.servers.web.app.recognize_intent",
@@ -939,7 +939,7 @@ def test_auto_route_tool_agent_runs_tool_loop_when_model_available(
     """TOOL route with a local model → ToolAgentLoop runs with real tools."""
     from unittest.mock import AsyncMock, MagicMock
     from src.internal.core.agent.core.base import AgentLoopOutput
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
     import json
 
     monkeypatch.setattr(
@@ -985,7 +985,7 @@ def test_agent_no_llm_chat_degrades_to_pipeline(monkeypatch, tmp_path):
     can't repopulate it (delenv alone is insufficient — the reload re-adds it).
     """
     from src.config import AppSettings
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 
     monkeypatch.setattr("src.internal.servers.web.app.load_dotenv", lambda: None)
     monkeypatch.setenv("OPENAI_API_KEY", "")
@@ -1532,7 +1532,7 @@ def _write_dispatch_index(tmp_path):
 def _stub_encode_texts(monkeypatch, vector_by_query):
     import numpy as np
 
-    from src.internal.servers.web.intent import similarity
+    from src.internal.core.routing.intent import similarity
 
     def _fake(texts):
         return np.stack([vector_by_query[text] for text in texts]).astype(np.float32)

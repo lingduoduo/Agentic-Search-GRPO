@@ -58,15 +58,15 @@ async def _run_plain_chat(
 ) -> str:
     """Delegate to the plain-chat runner.
 
-    Deferred import: plain_chat_runner lives inside src.internal.servers.web,
-    whose package __init__ eagerly imports app.py, and app.py's
-    _register_routers imports this module back to mount the router. A
-    module-level import here would deadlock that cycle when this module is
+    Deferred import, kept from when plain_chat_runner lived inside the
+    web-app package, whose __init__ eagerly imported app.py, and app.py's
+    _register_routers imported this module back to mount the router: a
+    module-level import here deadlocked that cycle when this module was
     the import entry point (e.g. in tests). Defined as a real function here
     (rather than imported directly into the endpoint) so tests can
     monkeypatch chat_handler._run_plain_chat.
     """
-    from src.internal.servers.web.plain_chat_runner import (
+    from src.internal.service.plain_chat_service import (
         _run_plain_chat as _impl,
     )
 
@@ -217,7 +217,7 @@ def create_chat_router(
 
     @router.post("/send-chat-message", response_model=None)
     async def send_chat_message(body: SendChatMessageRequest, http_request: Request):
-        from src.internal.servers.web.tool_agent_runner import NO_LOCAL_MODEL_MESSAGE
+        from src.internal.service.tool_agent_service import NO_LOCAL_MODEL_MESSAGE
 
         manager = getattr(http_request.app.state, "search_agent_manager", None)
         tokenizer = getattr(http_request.app.state, "search_agent_tokenizer", None)

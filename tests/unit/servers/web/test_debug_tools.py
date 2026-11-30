@@ -4,7 +4,7 @@ import httpx
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.internal.servers.web.debug_router import create_debug_router
+from src.internal.handler.debug_handler import create_debug_router
 from src.internal.core.tools.base import FunctionTool, ResultKind, ToolEffect
 from src.internal.core.tools.registry import tool_registry
 

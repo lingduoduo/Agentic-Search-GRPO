@@ -171,7 +171,7 @@ def test_unguarded_websocket_route_still_fails():
 
 def test_websocket_route_guarded_inline_passes():
     """A socket authenticates inline; it cannot carry an auth dependency."""
-    from src.internal.servers.web.ws_channel import authenticate_ws
+    from src.internal.handler.ws_handler import authenticate_ws
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 

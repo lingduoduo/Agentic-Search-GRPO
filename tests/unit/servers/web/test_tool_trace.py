@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from unittest.mock import AsyncMock, MagicMock
 
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
-from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 from src.internal.core.agent.core.base import AgentLoopOutput
 
 

@@ -97,11 +97,11 @@ def create_tool_router(
 
     @router.post("/send-tool-message", response_model=None)
     async def send_tool_message(body: SendToolMessageRequest, http_request: Request):
-        # Deferred to call time: tool_agent_runner lives inside src.internal.servers.web,
-        # whose package __init__ eagerly imports app.py, and app.py's _register_routers
-        # imports this module back to mount the router. A module-level import here would
-        # deadlock that cycle when this module is the import entry point (e.g. in tests).
-        from src.internal.servers.web.tool_agent_runner import (
+        # Deferred to call time, kept from when tool_agent_runner lived inside the
+        # web-app package, whose __init__ eagerly imported app.py, and app.py's
+        # _register_routers imported this module back to mount the router: a
+        # module-level import here deadlocked that cycle (e.g. in tests).
+        from src.internal.service.tool_agent_service import (
             NO_LOCAL_MODEL_MESSAGE,
             _run_tool_agent,
         )
@@ -165,7 +165,7 @@ def create_tool_router(
         async def _search_only_answer() -> str:
             # Lazy for the same cycle as tool_agent_runner above.
             from src.internal.servers.web.app import _auto_search_pipeline
-            from src.internal.servers.web.tool_agent_runner import (
+            from src.internal.service.tool_agent_service import (
                 _CORPUS_SEARCH_TOP_K,
             )
 

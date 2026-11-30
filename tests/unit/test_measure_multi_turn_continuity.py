@@ -493,7 +493,7 @@ def test_knn_router_refuses_to_run_when_the_encoder_cannot_predict(monkeypatch):
     # The index loads from numpy alone; the encoder is only touched per query,
     # and predict_route swallows its failure and returns None — which would make
     # `knn` route exactly like `rules`.
-    from src.internal.servers.web.intent import similarity
+    from src.internal.core.routing.intent import similarity
 
     monkeypatch.setattr(similarity, "load_intent_index", lambda settings: object())
     monkeypatch.setattr(similarity, "predict_route", lambda query, settings=None: None)

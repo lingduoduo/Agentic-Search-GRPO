@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from src.internal.servers.web.intent.types import RouteStrategy
+from src.internal.core.routing.intent.types import RouteStrategy
 
 _SEARCH_RE = re.compile(
     r"\b(find|list|retrieve|search for|show me|pull|get me|look up|fetch)\b",

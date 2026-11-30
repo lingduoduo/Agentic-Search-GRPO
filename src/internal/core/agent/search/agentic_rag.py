@@ -194,10 +194,12 @@ class AgenticRAGLoop:
         round_index: int,
         documents: list[ContextDocument],
     ) -> None:
-        # Deferred import: src.internal.servers.web's package __init__ imports
-        # agent-loop modules (via app.py), so a top-level import here would be
-        # circular.
-        from src.internal.servers.web import request_capture as _capture
+        # Deferred import, kept from when request_capture lived in the web-app
+        # package, whose __init__ imported agent-loop modules (via app.py), so a
+        # top-level import here was circular.
+        from src.internal.extension.observability import (
+            request_capture_extension as _capture,
+        )
 
         if _capture.active() is None:
             return

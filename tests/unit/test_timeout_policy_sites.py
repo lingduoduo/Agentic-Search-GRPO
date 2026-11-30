@@ -446,7 +446,7 @@ def test_tool_loop_config_and_recovery_follow_policy():
 
 
 def test_brokers_follow_policy():
-    from src.internal.servers.web.tool_approval import (
+    from src.internal.service.tool_approval_service import (
         ToolApprovalBroker,
         ToolEscalationBroker,
     )

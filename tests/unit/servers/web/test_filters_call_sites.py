@@ -37,7 +37,7 @@ def patched_tool_agent(monkeypatch, seen):
 
     monkeypatch.setattr(web_app, "_run_tool_agent", _fake_tool_agent)
     monkeypatch.setattr(
-        "src.internal.servers.web.tool_agent_runner._run_tool_agent", _fake_tool_agent
+        "src.internal.service.tool_agent_service._run_tool_agent", _fake_tool_agent
     )
     return _fake_tool_agent
 

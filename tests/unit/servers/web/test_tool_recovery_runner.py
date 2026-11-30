@@ -121,7 +121,7 @@ async def test_stopped_answer_survives_the_explicit_mode_fallback(monkeypatch):
 
 def test_send_tool_message_json_carries_tool_recovery(monkeypatch):
     from tests.unit.test_tool_backend import _make_app
-    from src.internal.servers.web import tool_agent_runner
+    from src.internal.service import tool_agent_service as tool_agent_runner
 
     async def fake_run_tool_agent(query, *, on_turn=None, on_approval=None, **kw):
         return (
@@ -151,7 +151,7 @@ def test_send_tool_message_json_carries_tool_recovery(monkeypatch):
 
 def test_send_tool_message_stream_done_event_carries_tool_recovery(monkeypatch):
     from tests.unit.test_tool_backend import _make_app
-    from src.internal.servers.web import tool_agent_runner
+    from src.internal.service import tool_agent_service as tool_agent_runner
 
     async def fake_run_tool_agent(query, *, on_turn=None, on_approval=None, **kw):
         return (

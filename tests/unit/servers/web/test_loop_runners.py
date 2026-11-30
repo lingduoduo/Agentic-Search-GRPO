@@ -421,7 +421,7 @@ async def test_tool_agent_keeps_externally_registered_tools(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_tool_agent_prepends_tool_use_system_prompt(monkeypatch):
-    from src.internal.servers.web.tool_agent_runner import TOOL_AGENT_SYSTEM_PROMPT
+    from src.internal.service.tool_agent_service import TOOL_AGENT_SYSTEM_PROMPT
 
     captured = await _run(monkeypatch)
     assert captured["messages"][0] == {
@@ -435,7 +435,7 @@ async def test_tool_agent_prepends_tool_use_system_prompt(monkeypatch):
 async def test_tool_agent_merges_a_leading_system_message_after_its_own_prompt(
     monkeypatch,
 ):
-    from src.internal.servers.web.tool_agent_runner import TOOL_AGENT_SYSTEM_PROMPT
+    from src.internal.service.tool_agent_service import TOOL_AGENT_SYSTEM_PROMPT
 
     history = [types.SimpleNamespace(role="system", content="caller system prompt")]
     captured = await _run(monkeypatch, history=history)
@@ -448,7 +448,7 @@ async def test_tool_agent_merges_a_leading_system_message_after_its_own_prompt(
 @pytest.mark.asyncio
 async def test_tool_agent_merges_a_leading_working_memory_summary(monkeypatch):
     from src.internal.core.memory.working import SUMMARY_PREFIX
-    from src.internal.servers.web.tool_agent_runner import TOOL_AGENT_SYSTEM_PROMPT
+    from src.internal.service.tool_agent_service import TOOL_AGENT_SYSTEM_PROMPT
 
     history = [types.SimpleNamespace(role="system", content=SUMMARY_PREFIX + "S")]
     captured = await _run(monkeypatch, history=history)
@@ -499,7 +499,7 @@ async def test_answer_budget_falls_back_when_config_lacks_the_field(monkeypatch)
         on_turn=None,
         with_search_tool=True,
     )
-    from src.internal.servers.web.tool_agent_runner import TOOL_AGENT_MAX_TOKENS
+    from src.internal.service.tool_agent_service import TOOL_AGENT_MAX_TOKENS
 
     assert captured["sampling_params"]["max_tokens"] == TOOL_AGENT_MAX_TOKENS
 
@@ -585,7 +585,7 @@ async def test_auto_routed_tool_strategy_defaults_to_no_user_scoped_tools(
     ``False``, so a caller that omits it — e.g. one that never resolved an
     authenticated user — fails closed instead of leaking user-scoped tools.
     """
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
     from src.internal.core.tools.base import FunctionTool
     from src.internal.core.tools.registry import ToolRegistry
 
@@ -696,7 +696,7 @@ async def test_auto_routed_tool_strategy_gets_a_filtered_corpus_search(monkeypat
     request-bound, ACL-filtered instance rather than the unfiltered seeded one.
     """
     from src.internal.core.rag.models import SearchFilters
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 
     built = {}
     real_builder = web_app_routing_tools.build_search_routing_tool

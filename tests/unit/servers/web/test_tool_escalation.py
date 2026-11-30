@@ -26,7 +26,7 @@ from src.internal.servers.web.app import (
     _request_tool_escalation,
     create_web_app,
 )
-from src.internal.servers.web.tool_approval import (
+from src.internal.service.tool_approval_service import (
     ApprovalConflict,
     ApprovalForbidden,
     ApprovalNotFound,
@@ -401,7 +401,7 @@ def test_tool_stream_emits_escalation_required(monkeypatch):
     from src.config import load_app_settings
     from src.internal.handler import tool_handler as tool_backend
     from src.internal.handler.tool_handler import create_tool_router
-    from src.internal.servers.web import tool_agent_runner
+    from src.internal.service import tool_agent_service as tool_agent_runner
 
     captured: dict[str, object] = {}
 

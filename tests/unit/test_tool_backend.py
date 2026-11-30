@@ -41,8 +41,8 @@ def test_tool_history_anonymous_is_empty():
 
 
 def test_send_tool_message_streams_progress_then_done(monkeypatch):
-    from src.internal.servers.web import tool_agent_runner
-    from src.internal.servers.web.tool_agent_runner import ToolCallView
+    from src.internal.service import tool_agent_service as tool_agent_runner
+    from src.internal.service.tool_agent_service import ToolCallView
 
     async def fake_run_tool_agent(query, *, on_turn=None, **kw):
         if on_turn is not None:
@@ -84,7 +84,7 @@ def test_send_tool_message_streams_progress_then_done(monkeypatch):
 
 def test_tool_stream_sets_proxy_buffering_headers(monkeypatch):
     """A buffering reverse proxy would otherwise deliver the stream in one lump."""
-    from src.internal.servers.web import tool_agent_runner
+    from src.internal.service import tool_agent_service as tool_agent_runner
 
     async def fake_run_tool_agent(query, *, on_turn=None, **kw):
         return ("answer", [], [], "tool", {"tool_calls": [], "num_turns": 1})
@@ -103,7 +103,7 @@ def test_send_tool_message_emits_approval_required(monkeypatch):
     from dataclasses import dataclass
 
     from src.internal.handler import tool_handler as tool_backend
-    from src.internal.servers.web.tool_agent_runner import ToolCallView
+    from src.internal.service.tool_agent_service import ToolCallView
 
     @dataclass
     class _View:
@@ -141,7 +141,7 @@ def test_send_tool_message_emits_approval_required(monkeypatch):
         )
         return ("done", [], [], "tool", {"tool_calls": [tc], "num_turns": 1})
 
-    from src.internal.servers.web import tool_agent_runner
+    from src.internal.service import tool_agent_service as tool_agent_runner
 
     monkeypatch.setattr(tool_agent_runner, "_run_tool_agent", fake_run_tool_agent)
 
@@ -176,7 +176,7 @@ def test_send_tool_message_emits_approval_required(monkeypatch):
 
 
 def test_no_broker_means_on_approval_none(monkeypatch):
-    from src.internal.servers.web.tool_agent_runner import ToolCallView
+    from src.internal.service.tool_agent_service import ToolCallView
 
     captured = {}
 
@@ -192,7 +192,7 @@ def test_no_broker_means_on_approval_none(monkeypatch):
         )
         return ("done", [], [], "tool", {"tool_calls": [tc], "num_turns": 1})
 
-    from src.internal.servers.web import tool_agent_runner
+    from src.internal.service import tool_agent_service as tool_agent_runner
 
     monkeypatch.setattr(tool_agent_runner, "_run_tool_agent", fake_run_tool_agent)
 
@@ -244,7 +244,7 @@ def _seed_long(store, n=45):
 
 
 def _capture_tool_agent(monkeypatch):
-    from src.internal.servers.web import tool_agent_runner
+    from src.internal.service import tool_agent_service as tool_agent_runner
 
     captured: list = []
 
@@ -466,7 +466,7 @@ async def test_tool_stream_cancels_the_run_when_the_client_disconnects(monkeypat
     """
     import asyncio
 
-    from src.internal.servers.web import tool_agent_runner
+    from src.internal.service import tool_agent_service as tool_agent_runner
 
     started = asyncio.Event()
     cancelled = asyncio.Event()

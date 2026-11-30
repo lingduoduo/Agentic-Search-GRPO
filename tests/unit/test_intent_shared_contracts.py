@@ -17,7 +17,8 @@ def test_shared_intent_contracts_import_without_runtime_dependencies():
         class BlockRuntime:
             def find_spec(self, fullname, path=None, target=None):
                 if (fullname.split('.')[0] in {{'torch', 'sentence_transformers'}}
-                    or fullname.startswith(('src.training', 'src.internal.servers.web'))):
+                    or fullname.startswith(('src.training', 'src.internal.servers.web',
+                                            'src.internal.core.routing.intent'))):
                     raise ImportError('runtime dependency: ' + fullname)
                 return None
 

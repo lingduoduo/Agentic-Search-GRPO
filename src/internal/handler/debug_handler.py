@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import httpx
 from fastapi import APIRouter, Request, Response
-from pydantic import BaseModel, Field, field_validator
 
 from src.internal.core.retrievers.query_transform_factory import (
     build_query_transform_pipeline_from_env,
@@ -22,33 +21,13 @@ from src.internal.extension.observability.metric_taxonomy import (
 )
 from src.internal.extension.observability.stage_metrics import STAGE_LATENCY
 from src.internal.middleware.latency_logging import ROUTE_LATENCY
+from src.internal.schema.debug_schema import (
+    DebugQueryTransformRequest,
+    DebugRetrievalRequest,
+    DebugToolDiscoverRequest,
+)
 
 _MODES = {"sparse", "dense", "hybrid", "graph"}
-
-
-class DebugRetrievalRequest(BaseModel):
-    query: str = Field(..., min_length=1)
-    top_k: int = Field(default=5, ge=1, le=100)
-    rrf_k: int = Field(default=60, ge=10, le=200)
-    mmr_lambda: float = Field(default=0.5, ge=0.0, le=1.0)
-    over_fetch: int = Field(default=2, ge=1, le=4)
-    rerank: bool = False
-
-
-class DebugQueryTransformRequest(BaseModel):
-    query: str = Field(..., min_length=1)
-    filters: dict | None = None
-
-
-class DebugToolDiscoverRequest(BaseModel):
-    query: str = Field(..., min_length=1)
-
-    @field_validator("query")
-    @classmethod
-    def _not_blank(cls, v: str) -> str:
-        if not v.strip():
-            raise ValueError("query must not be blank")
-        return v
 
 
 def _retrieval_base(search_url: str) -> str:

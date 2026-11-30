@@ -344,9 +344,12 @@ class OpenAICompatibleLLM(LLM):
         self, messages: LanguageModelInput, **kwargs: Any
     ) -> LLMResponse | str:
         """Non-streaming completion — used for short utility calls."""
-        # Deferred import: src.internal.servers.web's package __init__ imports
-        # this module (via app.py), so a top-level import here would be circular.
-        from src.internal.servers.web import request_capture as _capture
+        # Deferred import, kept from when request_capture lived in the web-app
+        # package, whose __init__ imported this module (via app.py), so a
+        # top-level import here was circular.
+        from src.internal.extension.observability import (
+            request_capture_extension as _capture,
+        )
 
         normalised = self._normalise_messages(messages)
         body: dict[str, Any] = {

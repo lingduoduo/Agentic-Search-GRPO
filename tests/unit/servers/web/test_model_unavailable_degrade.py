@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from src.internal.core.rag.models import ContextDocument, ModelUnavailableError
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
-from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 
 APP = "src.internal.servers.web.app"
 

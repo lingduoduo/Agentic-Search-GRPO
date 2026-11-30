@@ -511,7 +511,7 @@ def test_cli_and_web_intent_scoring_parity(
     import numpy as np
 
     from src import config as configs
-    from src.internal.servers.web.intent import similarity
+    from src.internal.core.routing.intent import similarity
     from src.training.pre_training.intents.model import (
         DEFAULT_ENCODER,
         INDEX_FILENAME,

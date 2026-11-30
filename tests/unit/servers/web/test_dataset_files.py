@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from src.internal.servers.web.dataset_files import UploadError, parse_upload
+from src.internal.service.dataset_files_service import UploadError, parse_upload
 
 
 def _jsonl(*rows):

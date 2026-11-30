@@ -140,7 +140,7 @@ _INLINE_GUARDS = _AUTH_DEPENDENCIES | {
         "src.internal.handler.search_handler",
         "_authenticated_search_filters",
     ),
-    ("src.internal.servers.web.ws_channel", "authenticate_ws"),
+    ("src.internal.handler.ws_handler", "authenticate_ws"),
 }
 
 

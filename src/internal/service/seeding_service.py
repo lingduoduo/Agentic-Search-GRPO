@@ -15,39 +15,14 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Any
 
-from pydantic import BaseModel
-
+from src.internal.schema.seeding_schema import SeedConfiguration, UserSeed
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import UserRecord
 
 logger = logging.getLogger(__name__)
 
 _SEED_CONFIG_ENV_VAR = "ENV_SEED_CONFIGURATION"
-
-
-# ---------------------------------------------------------------------------
-# Seed models
-# ---------------------------------------------------------------------------
-
-
-class UserSeed(BaseModel):
-    """Fields forwarded to ``AgenticSearchStore.upsert_user``."""
-
-    id: str
-    email: str | None = None
-    name: str | None = None
-    metadata: dict[str, Any] = {}
-
-
-class SeedConfiguration(BaseModel):
-    """Top-level seed configuration loaded from ``ENV_SEED_CONFIGURATION``."""
-
-    users: list[UserSeed] = []
-    # IDs to surface as admin in AppSettings.auth.super_users.
-    # Recorded here for documentation; no DB action is taken.
-    admin_user_ids: list[str] = []
 
 
 # ---------------------------------------------------------------------------

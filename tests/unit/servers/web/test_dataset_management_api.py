@@ -13,7 +13,7 @@ from src.config import load_app_settings
 from src.internal.service.store_service import AgenticSearchStore
 from src.app.http import retrieval_demo as demo
 from src.internal.service import corpus_registry_service as corpus_registry
-from src.internal.servers.web import datasets as datasets_api
+from src.internal.handler import datasets_handler as datasets_api
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 
 LEGACY_DOCS = [

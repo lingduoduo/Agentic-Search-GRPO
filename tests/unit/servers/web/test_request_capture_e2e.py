@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 from src.internal.core.agent.search import AgenticRAGResult
 from src.internal.core.rag.models import SearchContextBundle
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
-from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 from src.internal.service.auth import generate_user_jwt_token
 from src.internal.entity.record_entity import UserRecord
 

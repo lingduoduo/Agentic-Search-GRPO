@@ -21,7 +21,7 @@ from src.pkg.resilience.circuit_breaker import (
     is_failure_status,
 )
 from src.internal.extension.observability.stage_metrics import note_generation
-from src.internal.servers.web import request_capture as _capture
+from src.internal.extension.observability import request_capture_extension as _capture
 
 logger = logging.getLogger(__name__)
 

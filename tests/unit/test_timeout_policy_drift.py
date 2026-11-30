@@ -23,13 +23,13 @@ MIGRATED = [
     "src/internal/core/rag/models.py",
     "src/internal/core/agent/tool/tool_calling.py",
     "src/internal/core/agent/tool/recovery.py",
-    "src/internal/servers/web/tool_approval.py",
+    "src/internal/service/tool_approval_service.py",
     "src/internal/core/rag/tool_evidence.py",
     "src/internal/core/rag/retrieval_pipeline.py",
     "src/internal/service/sse_service.py",
     "src/internal/servers/web/app.py",
-    "src/internal/servers/web/tool_agent_runner.py",
-    "src/internal/servers/web/readiness.py",
+    "src/internal/service/tool_agent_service.py",
+    "src/internal/service/readiness_service.py",
 ]
 POLICY_WORDS = (
     "timeout",

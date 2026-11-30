@@ -429,10 +429,12 @@ class AgentLoopBase:
         metrics["prompt_hard_truncated"] = 1.0 if self.prompt_hard_truncated else 0.0
 
     def _record_tool_stage(self, name: str, args: dict[str, Any], result: Any) -> None:
-        # Deferred import: src.internal.servers.web's package __init__ imports
-        # agent-loop modules (via app.py), so a top-level import here would be
-        # circular.
-        from src.internal.servers.web import request_capture as _capture
+        # Deferred import, kept from when request_capture lived in the web-app
+        # package, whose __init__ imported agent-loop modules (via app.py), so a
+        # top-level import here was circular.
+        from src.internal.extension.observability import (
+            request_capture_extension as _capture,
+        )
 
         _capture.record_stage(
             "tool", name, {"name": name, "args": args, "result": result}

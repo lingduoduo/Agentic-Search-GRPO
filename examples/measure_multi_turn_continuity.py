@@ -442,8 +442,8 @@ def check_criteria(
 
 def make_router(name: str, index_dir: Path = INTENT_INDEX_DIR) -> Router:
     from src.config import load_app_settings
-    from src.internal.servers.web.intent import similarity
-    from src.internal.servers.web.intent.recognizer import recognize_intent
+    from src.internal.core.routing.intent import similarity
+    from src.internal.core.routing.intent.recognizer import recognize_intent
 
     if name not in ("rules", "knn"):
         raise ValueError(f"unknown router {name!r}")

@@ -1,5 +1,5 @@
 def test_symbols_importable_from_new_module():
-    from src.internal.servers.web.tool_agent_runner import (
+    from src.internal.service.tool_agent_service import (
         ToolCallView,
         _extract_tool_calls_and_docs,
         _run_tool_agent,
@@ -12,14 +12,15 @@ def test_symbols_importable_from_new_module():
 
 def test_app_reexports_same_objects():
     # app.py must import (not redefine) the relocated symbols.
-    from src.internal.servers.web import app, tool_agent_runner
+    from src.internal.servers.web import app
+    from src.internal.service import tool_agent_service as tool_agent_runner
 
     assert app.ToolCallView is tool_agent_runner.ToolCallView
     assert app._run_tool_agent is tool_agent_runner._run_tool_agent
 
 
 def test_extract_empty_trace_returns_empty():
-    from src.internal.servers.web.tool_agent_runner import _extract_tool_calls_and_docs
+    from src.internal.service.tool_agent_service import _extract_tool_calls_and_docs
 
     class _Out:
         action_trace = ""
@@ -32,7 +33,7 @@ def test_citeable_tool_output_becomes_documents():
     """A citeable tool's {title, content, url} array turns into source cards."""
     import json
 
-    from src.internal.servers.web.tool_agent_runner import (
+    from src.internal.service.tool_agent_service import (
         _extract_tool_calls_and_docs,
     )
 
@@ -58,7 +59,7 @@ def test_citeable_tool_output_becomes_documents():
 def test_non_citeable_tool_output_is_not_cited():
     import json
 
-    from src.internal.servers.web.tool_agent_runner import (
+    from src.internal.service.tool_agent_service import (
         _extract_tool_calls_and_docs,
     )
 
@@ -81,7 +82,7 @@ def test_document_ids_are_unique_across_citeable_tools():
     """Two citeable tools in one turn must not both emit D1."""
     import json
 
-    from src.internal.servers.web.tool_agent_runner import (
+    from src.internal.service.tool_agent_service import (
         _extract_tool_calls_and_docs,
     )
 
@@ -111,7 +112,7 @@ def test_citeable_tool_with_non_conforming_result_yields_no_documents():
     """web_search is citeable but answers with prose; that must not error."""
     import json
 
-    from src.internal.servers.web.tool_agent_runner import (
+    from src.internal.service.tool_agent_service import (
         _extract_tool_calls_and_docs,
     )
 

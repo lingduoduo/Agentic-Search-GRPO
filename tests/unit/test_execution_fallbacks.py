@@ -23,7 +23,7 @@ from src.internal.core.rag.models import (
     ContextDocument,
 )
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
-from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 from src.internal.core.agent.core.base import AgentLoopOutput
 
 

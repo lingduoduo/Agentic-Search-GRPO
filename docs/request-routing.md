@@ -306,13 +306,13 @@ See [Configuration](configuration.md) for setup details.
 | Concern | Code |
 |---|---|
 | API models and shared dispatcher | `src/internal/servers/web/app.py` |
-| Public intent recognition | `src/internal/servers/web/intent/__init__.py` (`recognize_intent`) |
-| Cascade, classifier, and routing metadata | `src/internal/servers/web/intent/recognizer.py` |
+| Public intent recognition | `src/internal/core/routing/intent/__init__.py` (`recognize_intent`) |
+| Cascade, classifier, and routing metadata | `src/internal/core/routing/intent/recognizer.py` |
 | Shared vocabulary and scoring defaults | `src/config/intent.py` |
-| Shared decision types and deterministic rules | `src/internal/servers/web/intent/types.py`, `rules.py` |
-| Lazy similarity adapter | `src/internal/servers/web/intent/similarity.py` |
+| Shared decision types and deterministic rules | `src/internal/core/routing/intent/types.py`, `rules.py` |
+| Lazy similarity adapter | `src/internal/core/routing/intent/similarity.py` |
 | Offline index and evaluation | `src/training/pre_training/intents/` |
-| Request capture and inspector metadata | `src/internal/servers/web/request_capture.py` |
+| Request capture and inspector metadata | `src/internal/extension/observability/request_capture_extension.py` |
 | Search, tool, and RAG loops | `src/internal/core/agent/` |
 | Web provider services | `src/app/http/web_search_*.py`, `src/internal/core/retrievers/web_search/` |
 | Internal retrieval backend routing | `src/internal/core/retrievers/` |

@@ -13,7 +13,7 @@ import asyncio
 import pytest
 from starlette.websockets import WebSocketDisconnect
 
-from src.internal.servers.web.ws_channel import RunHandle, WsSession, serve
+from src.internal.handler.ws_handler import RunHandle, WsSession, serve
 
 
 class FakeWebSocket:
@@ -187,11 +187,15 @@ def test_documented_server_events_are_exactly_the_ones_emitted():
     import re
     from pathlib import Path
 
-    from src.internal.servers.web.ws_channel import SERVER_EVENTS
+    from src.internal.handler.ws_handler import SERVER_EVENTS
 
     emitted: set[str] = set()
-    for name in ("app.py", "run_driver.py", "ws_channel.py"):
-        source = Path("src/internal/servers/web") / name
+    for name in (
+        "src/internal/servers/web/app.py",
+        "src/internal/task/run_driver_task.py",
+        "src/internal/handler/ws_handler.py",
+    ):
+        source = Path(name)
         emitted |= set(re.findall(r'"type": "([a-z_.]+)"', source.read_text()))
 
     assert emitted == set(SERVER_EVENTS)

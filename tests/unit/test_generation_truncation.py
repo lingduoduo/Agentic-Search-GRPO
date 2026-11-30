@@ -232,7 +232,7 @@ async def test_send_tool_message_reports_truncation(monkeypatch):
         )
 
     monkeypatch.setattr(
-        "src.internal.servers.web.tool_agent_runner._run_tool_agent",
+        "src.internal.service.tool_agent_service._run_tool_agent",
         fake_run_tool_agent,
     )
     request = types.SimpleNamespace(

@@ -15,7 +15,7 @@ import types
 import pytest
 
 from src.config import AppSettings
-from src.internal.servers.web.intent import similarity
+from src.internal.core.routing.intent import similarity
 from src.training.pre_training.intents import model as model_mod
 
 _WAIT = 5.0

@@ -12,9 +12,9 @@ from src.internal.middleware.auth_middleware import make_require_admin
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.servers.web.auth_check import PUBLIC_ENDPOINT_SPECS
 from src.internal.servers.web.auth_check import check_router_auth
-from src.internal.servers.web.seeding import SeedConfiguration
-from src.internal.servers.web.seeding import get_seed_config
-from src.internal.servers.web.seeding import seed_db
+from src.internal.service.seeding_service import SeedConfiguration
+from src.internal.service.seeding_service import get_seed_config
+from src.internal.service.seeding_service import seed_db
 from src.internal.service.limits.tenant_usage_limits import (
     get_tenant_usage_limit_overrides,
 )

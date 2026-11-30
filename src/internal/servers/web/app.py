@@ -87,12 +87,12 @@ from src.internal.core.rag.session.ranking import DefaultRankingStage
 from src.internal.core.rag.session.stages import RerankHTTPRankingStage
 from src.internal.handler.admin_surface_handler import create_admin_surface_router
 from src.internal.handler.analytics_handler import create_analytics_router
-from src.internal.servers.web import request_capture as _capture
+from src.internal.extension.observability import request_capture_extension as _capture
 from src.internal.servers.web.auth_check import PUBLIC_ENDPOINT_SPECS
 from src.internal.servers.web.auth_check import check_router_auth
 from src.internal.handler.billing_handler import create_billing_router
 from src.internal.handler.tools_handler import create_tools_router
-from src.internal.servers.web.datasets import create_datasets_router
+from src.internal.handler.datasets_handler import create_datasets_router
 from src.internal.handler.enterprise_settings_handler import (
     create_enterprise_settings_routers,
 )
@@ -120,19 +120,19 @@ from src.internal.handler.query_history_handler import create_query_history_rout
 from src.internal.handler.reporting_handler import create_reporting_router
 from src.internal.handler.scim_handler import create_scim_router
 from src.internal.handler.scim_handler import register_scim_exception_handlers
-from src.internal.servers.web.seeding import seed_db
+from src.internal.service.seeding_service import seed_db
 from src.internal.core.tools.knowledge_base import seed_tools, tool_knowledge_base
 from src.internal.core.tools.registry import tool_registry
 from src.internal.extension.redis.redis_pool import WS_TOKEN_TTL_SECONDS
 from src.internal.extension.redis.redis_pool import WsTokenRateLimitExceeded
 from src.internal.extension.redis.redis_pool import store_ws_token
-from src.internal.servers.web.run_driver import AgentRunDriver
-from src.internal.servers.web.ws_channel import WS_CLOSE_UNAUTHENTICATED
-from src.internal.servers.web.ws_channel import RunHandle
-from src.internal.servers.web.ws_channel import authenticate_ws
-from src.internal.servers.web.ws_channel import WsSession
-from src.internal.servers.web.ws_channel import serve
-from src.internal.servers.web.tool_approval import (
+from src.internal.task.run_driver_task import AgentRunDriver
+from src.internal.handler.ws_handler import WS_CLOSE_UNAUTHENTICATED
+from src.internal.handler.ws_handler import RunHandle
+from src.internal.handler.ws_handler import authenticate_ws
+from src.internal.handler.ws_handler import WsSession
+from src.internal.handler.ws_handler import serve
+from src.internal.service.tool_approval_service import (
     ApprovalConflict,
     ApprovalExpired,
     ApprovalForbidden,
@@ -165,11 +165,11 @@ from src.internal.core.tools.search import (
     search_category,
 )
 
-from src.internal.servers.web.static import APP_CSS
-from src.internal.servers.web.static import APP_HTML
-from src.internal.servers.web.static import APP_JS
-from src.internal.servers.web.intent import RouteStrategy, recognize_intent
-from src.internal.servers.web.tool_agent_runner import (
+from src.app.http.web_static_assets import APP_CSS
+from src.app.http.web_static_assets import APP_HTML
+from src.app.http.web_static_assets import APP_JS
+from src.internal.core.routing.intent import RouteStrategy, recognize_intent
+from src.internal.service.tool_agent_service import (
     NO_LOCAL_MODEL_MESSAGE,
     ToolCallView,
     _run_tool_agent,
@@ -190,7 +190,7 @@ from src.internal.extension.observability.stage_metrics import STAGE_LATENCY
 from src.internal.extension.observability.prometheus import observe_readiness
 from src.internal.extension.observability.prometheus import observe_stages
 from src.internal.extension.observability.prometheus import render_latest
-from src.internal.servers.web.readiness import _check_retrieval, check_readiness
+from src.internal.service.readiness_service import _check_retrieval, check_readiness
 
 logger = logging.getLogger(__name__)
 
@@ -624,7 +624,7 @@ def _register_routers(
     app.include_router(create_feedback_router(db))
 
     # --- Process telemetry (admin) ---
-    from src.internal.servers.web.metrics_router import create_metrics_router
+    from src.internal.handler.metrics_handler import create_metrics_router
 
     app.include_router(create_metrics_router(db, settings))
 
@@ -635,7 +635,7 @@ def _register_routers(
 
     # --- Dev console (gated; dev-only observability) ---
     if debug_panels:
-        from src.internal.servers.web.debug_router import create_debug_router
+        from src.internal.handler.debug_handler import create_debug_router
 
         app.include_router(
             create_debug_router(search_url=search_url, llm=llm, db=db),
@@ -1716,7 +1716,9 @@ def create_web_app(
         resolved.timeouts.tool_loop.escalation_timeout_seconds
     )
     import os as _os
-    from src.internal.servers.web.request_capture_store import RequestCaptureStore
+    from src.internal.extension.observability.request_capture_store_extension import (
+        RequestCaptureStore,
+    )
 
     app.state.request_captures = RequestCaptureStore(
         max_size=int(_os.environ.get("AGENTIC_SEARCH_REQUEST_CAPTURE_MAX", "20"))

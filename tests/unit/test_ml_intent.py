@@ -6,8 +6,8 @@ import numpy as np
 import pytest
 
 from src.config import AppSettings
-from src.internal.servers.web.intent import RouteStrategy
-from src.internal.servers.web.intent import similarity
+from src.internal.core.routing.intent import RouteStrategy
+from src.internal.core.routing.intent import similarity
 from src.training.pre_training.intents.model import DEFAULT_ENCODER
 from src.training.pre_training.intents.model import (
     INDEX_FILENAME,
@@ -322,7 +322,7 @@ def test_predict_route_records_no_capture_stage_on_any_path(tmp_path, monkeypatc
     )
     recorded = []
     monkeypatch.setattr(
-        "src.internal.servers.web.request_capture.record_stage",
+        "src.internal.extension.observability.request_capture_extension.record_stage",
         lambda *a, **k: recorded.append(a),
     )
 

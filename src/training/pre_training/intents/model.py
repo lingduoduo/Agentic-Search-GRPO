@@ -53,7 +53,7 @@ from src.config.intent import DEFAULT_TOP_K as TOP_K
 # explainable; orthogonal primitives are the right end state at several thousand.
 #
 # The module names are not invented. Each is drawn from a regex cue already used
-# by ``src/internal/servers/web/intent/rules.py``, so the taxonomy describes
+# by ``src/internal/core/routing/intent/rules.py``, so the taxonomy describes
 # distinctions the router already makes.
 # ---------------------------------------------------------------------------
 

@@ -35,7 +35,7 @@ def patched_tool_agent(monkeypatch, seen):
 
     monkeypatch.setattr(web_app, "_run_tool_agent", _fake_tool_agent)
     monkeypatch.setattr(
-        "src.internal.servers.web.tool_agent_runner._run_tool_agent", _fake_tool_agent
+        "src.internal.service.tool_agent_service._run_tool_agent", _fake_tool_agent
     )
     return _fake_tool_agent
 
@@ -68,7 +68,7 @@ def test_tool_agent_mode_withholds_user_scoped_tools_from_a_claimed_user_id(
 def test_auto_route_withholds_user_scoped_tools_from_a_claimed_user_id(
     monkeypatch, patched_tool_agent, seen, tmp_path
 ):
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 
     monkeypatch.setattr(
         web_app,

@@ -1,7 +1,7 @@
 """Public serving-time intent recognition API."""
 
-from src.internal.servers.web.intent.recognizer import recognize_intent
-from src.internal.servers.web.intent.types import (
+from src.internal.core.routing.intent.recognizer import recognize_intent
+from src.internal.core.routing.intent.types import (
     Clarification,
     ClarificationOption,
     RouteDecision,
