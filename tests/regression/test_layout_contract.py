@@ -58,6 +58,16 @@ LAZY_EXPORT_PACKAGES = [
     "src.model.post_training.grpo",
     "src.model.post_training.ppo",
 ]
+# Attribute holding the names each package's ``__getattr__`` serves lazily.
+# ``document_index`` has no ``__all__``, so its names come only from this map.
+LAZY_EXPORT_MAPS = {
+    "src": "_LAZY_EXPORTS",
+    "src.internal.document_index": "_BUILDER_EXPORTS",
+    "src.internal.observability": "_LAZY",
+    "src.internal.utils": "_LAZY_EXPORTS",
+    "src.model.post_training.grpo": "_LAZY_EXPORTS",
+    "src.model.post_training.ppo": "_LAZY_EXPORTS",
+}
 TORCH_PACKAGES = {"src.model.post_training.grpo", "src.model.post_training.ppo"}
 
 # Specs, plans and archives are historical records and keep the old paths; the
@@ -168,7 +178,11 @@ def test_lazy_exports_resolve(package):
     if package in TORCH_PACKAGES:
         pytest.importorskip("torch")
     pkg = importlib.import_module(package)
-    for name in getattr(pkg, "__all__", []):
+    names = set(getattr(pkg, "__all__", [])) | set(
+        getattr(pkg, LAZY_EXPORT_MAPS[package])
+    )
+    assert names, f"{package} serves no lazy exports"
+    for name in sorted(names):
         getattr(pkg, name)
 
 
