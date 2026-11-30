@@ -23,7 +23,7 @@ from sqlalchemy import text  # noqa: E402
 # create_schema_if_not_exists removed
 # drop_schema removed
 # get_session_with_shared_schema removed
-from shared_configs.configs import TENANT_ID_PREFIX  # noqa: E402
+from src.config.configs import TENANT_ID_PREFIX  # noqa: E402
 
 
 def _schema_exists(schema_name: str) -> bool:

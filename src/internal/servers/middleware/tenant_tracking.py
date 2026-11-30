@@ -4,7 +4,7 @@ The previous version set CURRENT_TENANT_ID_CONTEXTVAR per request by
 extracting tenant identity from Redis session tokens, API-key headers,
 anonymous user JWT cookies, and PostgreSQL schema names. This requires
 the full multi-tenant infrastructure (Redis, PostgreSQL multi-schema,
-shared_configs contextvars) which does not exist in this single-tenant
+src.config.contextvars) which does not exist in this single-tenant
 self-hosted deployment.
 
 In this repo every request implicitly belongs to the single local tenant.

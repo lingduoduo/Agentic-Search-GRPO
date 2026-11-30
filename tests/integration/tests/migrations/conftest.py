@@ -26,7 +26,7 @@ from tests.integration.common_utils.types import POSTGRES_USER
 
 # build_connection_string removed
 # SYNC_DB_API removed
-from shared_configs.configs import POSTGRES_DEFAULT_SCHEMA
+from src.config.configs import POSTGRES_DEFAULT_SCHEMA
 
 
 def _create_sync_engine() -> Engine:

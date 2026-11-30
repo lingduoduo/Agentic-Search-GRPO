@@ -10,7 +10,8 @@ This guide explains the repository layout, agent families, request routing, and 
 src/
 ├── agents/                      # Agent loops (SearchAgentLoop, ToolAgentLoop, AgenticRAGLoop, …)
 ├── context/                     # Retrieval-grounded context & prompt builders
-├── shared_configs/              # Shared configuration dataclasses
+├── config/                      # Typed settings, timeouts, shared intent/contextvar modules
+├── internal/entity/             # Shared enums and DB constants (*_entity.py)
 ├── model/                       # Split by *when* the training happens
 │   ├── serving.py               # ServerManager backends — neither half; runs whatever model exists
 │   ├── pre_training/

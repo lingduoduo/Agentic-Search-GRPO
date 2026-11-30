@@ -3,7 +3,7 @@
 The previous version used Redis (get_cached_license_metadata),
 SQLAlchemy, and CACHE_TRANSIENT_ERRORS. This repo uses the file-backed
 license store from src/servers/license/api.py and the allowlist from
-src/configs/license_enforcement_config.py.
+src/config/license_enforcement_config.py.
 
 Behaviour (when license_enforcement_enabled=True in AppSettings):
   1. GATED_ACCESS (license fully expired) → block all non-exempt paths.

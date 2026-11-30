@@ -108,7 +108,7 @@ class QueryType(StrEnum):
     HYBRID = "hybrid"
 
 
-# Type alias matching shared_configs.model_server_models.Embedding
+# Type alias matching src.config.model_server_models.Embedding
 Embedding = list[float]
 
 
