@@ -16,13 +16,13 @@ prometheus-client>=0.20,<1
 aiohttp==3.9.3
 beautifulsoup4==4.15.0
 numpy==2.5.4
-# scikit-learn powers the lightweight demo/TF-IDF retrieval (servers/retrieval/demo.py)
+# scikit-learn powers the lightweight demo/TF-IDF retrieval (core/retrievers/tfidf.py)
 # exercised by unit tests — light enough for CI (not one of the mocked heavy ML deps).
 scikit-learn==1.9.1
 redis>=6.2.0
 python-dotenv
 # mcp 2.x removed mcp.client.streamable_http.streamablehttp_client, which
-# src/internal/tools/mcp_client.py imports; fastmcp 4.x requires mcp 2.x.
+# src/internal/core/tools/mcp_client.py imports; fastmcp 4.x requires mcp 2.x.
 mcp>=1.0.0,<2
 fastmcp>=2.0.0,<4
 jsonschema>=4.18,<5

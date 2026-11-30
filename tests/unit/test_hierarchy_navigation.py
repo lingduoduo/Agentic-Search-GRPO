@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import pytest
 
-from src.internal.document_index.decision_retriever import (
+from src.internal.core.indexing.decision_retriever import (
     DecisionRetriever,
     DecisionRetrieverConfig,
 )
-from src.internal.document_index.hierarchy import HierarchyConfig, build_hierarchy
+from src.internal.core.indexing.hierarchy import HierarchyConfig, build_hierarchy
 
 
 class Judge:
@@ -162,7 +162,7 @@ def test_server_loads_offline_artifact_without_loading_build_models(
     import sys
     from unittest.mock import patch
     from fastapi.testclient import TestClient
-    from src.internal.servers.retrieval.decision import main
+    from src.app.http.retrieval_decision import main
 
     tree = artifact(
         [{"id": "a", "text": "local answer", "metadata": {"hierarchy_path": ["Docs"]}}]
@@ -185,18 +185,18 @@ def test_server_loads_offline_artifact_without_loading_build_models(
         ],
     )
     with (
-        patch("src.internal.servers.retrieval.decision.load_environment"),
+        patch("src.app.http.retrieval_decision.load_environment"),
         patch(
-            "src.internal.document_index.decision_model.LocalDecisionModel.from_pretrained",
+            "src.internal.core.indexing.decision_model.LocalDecisionModel.from_pretrained",
             return_value=Judge(),
         ),
-        patch("src.internal.servers.retrieval.decision.run_uvicorn_app") as serve,
+        patch("src.app.http.retrieval_decision.run_uvicorn_app") as serve,
         patch(
-            "src.internal.document_index.hierarchy.models.SentenceEmbedding",
+            "src.internal.core.indexing.hierarchy.models.SentenceEmbedding",
             side_effect=AssertionError("offline only"),
         ),
         patch(
-            "src.internal.document_index.hierarchy.models.LocalHierarchyDescriber",
+            "src.internal.core.indexing.hierarchy.models.LocalHierarchyDescriber",
             side_effect=AssertionError("offline only"),
         ),
     ):

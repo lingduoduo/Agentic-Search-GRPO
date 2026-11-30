@@ -3,12 +3,12 @@ import copy
 import numpy as np
 import pytest
 
-from src.internal.document_index.hierarchy import (
+from src.internal.core.indexing.hierarchy import (
     HierarchyArtifact,
     HierarchyConfig,
     build_hierarchy,
 )
-from src.internal.document_index.hierarchy.descriptions import (
+from src.internal.core.indexing.hierarchy.descriptions import (
     select_description_samples,
 )
 from tests.unit.hierarchy_fakes import CountingDescriber, TopicEmbedder, docs

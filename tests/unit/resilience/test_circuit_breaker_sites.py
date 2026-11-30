@@ -10,8 +10,8 @@ import aiohttp
 import pytest
 from yarl import URL
 
-from src.internal.configs.timeouts import load_timeout_policies, use_timeout_policies
-from src.internal.resilience.circuit_breaker import get_breaker
+from src.config.timeouts import load_timeout_policies, use_timeout_policies
+from src.pkg.resilience.circuit_breaker import get_breaker
 
 
 @contextmanager
@@ -32,7 +32,7 @@ def _aiohttp_status_error(status: int) -> aiohttp.ClientResponseError:
 
 def _serp(monkeypatch, outcome):
     """Fake _get_json: raise ``outcome`` if it is an exception, else return it."""
-    from src.internal.tools import search
+    from src.internal.core.tools import search
 
     calls = []
 
@@ -88,8 +88,8 @@ def test_serpapi_success_resets(monkeypatch):
 
 
 def test_serpapi_missing_key_never_touches_the_breaker(monkeypatch):
-    from src.internal.resilience.circuit_breaker import breaker_snapshots
-    from src.internal.tools import search
+    from src.pkg.resilience.circuit_breaker import breaker_snapshots
+    from src.internal.core.tools import search
 
     monkeypatch.delenv("SERPAPI_API_KEY", raising=False)
     monkeypatch.delenv("SERP_API_KEY", raising=False)
@@ -102,7 +102,7 @@ def test_serpapi_missing_key_never_touches_the_breaker(monkeypatch):
 
 
 def _cascade(browser_outcome):
-    from src.internal.tools.search import SearchPage, make_web_cascade_search
+    from src.internal.core.tools.search import SearchPage, make_web_cascade_search
 
     calls = []
 
@@ -139,7 +139,7 @@ def test_browser_open_breaker_skips_the_call():
 
 
 def test_browser_all_error_pages_count_as_failure():
-    from src.internal.tools.search import SearchPage
+    from src.internal.core.tools.search import SearchPage
 
     fn, _ = _cascade([SearchPage(error="503")])
     with threshold(2):
@@ -166,7 +166,7 @@ def _rerank_stage(monkeypatch, outcome):
     """Patch httpx.AsyncClient: post raises ``outcome`` or returns it."""
     import httpx
 
-    from src.internal.search import stages
+    from src.internal.core.rag.session import stages
 
     calls = []
 
@@ -190,8 +190,8 @@ def _rerank_stage(monkeypatch, outcome):
 
 
 def _candidates():
-    from src.context.search import SearchResult
-    from src.internal.search.models import CandidateSet
+    from src.internal.core.rag.search_state import SearchResult
+    from src.internal.core.rag.session.models import CandidateSet
 
     return CandidateSet(
         query="q",
@@ -203,7 +203,7 @@ def _candidates():
 def test_rerank_open_breaker_raises_without_calling(monkeypatch):
     import httpx
 
-    from src.internal.resilience.circuit_breaker import CircuitOpenError
+    from src.pkg.resilience.circuit_breaker import CircuitOpenError
 
     stage, calls = _rerank_stage(monkeypatch, httpx.ConnectError("down"))
     with threshold(2):
@@ -232,8 +232,8 @@ def test_rerank_5xx_counts_and_4xx_does_not(monkeypatch):
 
 
 def test_rerank_cache_hit_never_touches_the_breaker(monkeypatch):
-    from src.internal.resilience.circuit_breaker import breaker_snapshots
-    from src.internal.search import stages
+    from src.pkg.resilience.circuit_breaker import breaker_snapshots
+    from src.internal.core.rag.session import stages
 
     class _Cache:
         def get(self, key):
@@ -251,8 +251,8 @@ def test_rerank_cache_hit_never_touches_the_breaker(monkeypatch):
 
 
 def test_default_ranking_reports_circuit_open():
-    from src.internal.resilience.circuit_breaker import CircuitOpenError
-    from src.internal.search.ranking import DefaultRankingStage
+    from src.pkg.resilience.circuit_breaker import CircuitOpenError
+    from src.internal.core.rag.session.ranking import DefaultRankingStage
 
     class _OpenReranker:
         async def rank(self, query, candidates, top_k):
@@ -303,7 +303,7 @@ class _Resp:
 
 def _llm(monkeypatch, outcome, base_url="http://llm"):
     """A remote manager whose session.post raises ``outcome`` or returns it."""
-    from src.model.serving import OpenAIServerManager
+    from src.internal.core.language_model.serving import OpenAIServerManager
 
     calls = []
 
@@ -350,7 +350,7 @@ def test_remote_llm_open_breaker_raises_without_calling(monkeypatch, stream):
 @pytest.mark.parametrize("stream", [False, True])
 def test_remote_llm_5xx_and_429_count(monkeypatch, stream):
     for status in (503, 429):
-        from src.internal.resilience.circuit_breaker import reset_breakers
+        from src.pkg.resilience.circuit_breaker import reset_breakers
 
         reset_breakers()
         m, _ = _llm(monkeypatch, _Resp(status=status))
@@ -434,7 +434,7 @@ def test_remote_llm_breaker_is_per_server(monkeypatch):
 def test_remote_llm_unavailable_paths_raise_model_unavailable(
     monkeypatch, stream, outcome
 ):
-    from src.context.models import ModelUnavailableError
+    from src.internal.core.rag.models import ModelUnavailableError
 
     m, _ = _llm(monkeypatch, outcome)
     with threshold(1):

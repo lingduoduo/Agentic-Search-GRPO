@@ -1,4 +1,4 @@
-"""Tests for the license enforcement middleware (src/servers/middleware/license_enforcement.py).
+"""Tests for the license enforcement middleware (src/internal/middleware/license_enforcement.py).
 
 Our middleware is simpler than the sampled version: it reads the license from a
 file (no Redis, no DB) and uses AppSettings.license_enforcement_enabled.
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.internal.servers.middleware.license_enforcement import _load_payload
+from src.internal.middleware.license_enforcement import _load_payload
 
 
 class TestIsPathAllowedForTier:
@@ -20,13 +20,13 @@ class TestIsPathAllowedForTier:
         ["/auth/callback", "/health", "/assets/app.js", "/admin/billing/checkout"],
     )
     def test_allowed_paths_pass(self, path: str) -> None:
-        from src.internal.configs import is_license_enforcement_exempt
+        from src.config import is_license_enforcement_exempt
 
         assert is_license_enforcement_exempt(path) is True
 
     @pytest.mark.parametrize("path", ["/api/chat", "/search", "/admin/connectors"])
     def test_gated_paths_are_not_exempt(self, path: str) -> None:
-        from src.internal.configs import is_license_enforcement_exempt
+        from src.config import is_license_enforcement_exempt
 
         assert is_license_enforcement_exempt(path) is False
 
@@ -50,11 +50,11 @@ class TestLicenseEnforcementMiddlewareIntegration:
     def _make_client(self, tmp_path, *, enforcement: bool = False):
         from fastapi.testclient import TestClient
 
-        from src.internal.auth import generate_user_jwt_token
-        from src.internal.configs import AppSettings, AuthSettings
-        from src.internal.db import AgenticSearchStore
-        from src.internal.db.models import UserRecord
-        from src.internal.servers.web.app import (
+        from src.internal.service.auth import generate_user_jwt_token
+        from src.config import AppSettings, AuthSettings
+        from src.internal.service.store_service import AgenticSearchStore
+        from src.internal.entity.record_entity import UserRecord
+        from src.app.http.web_app import (
             SearchExperienceSettings,
             create_web_app,
         )

@@ -59,7 +59,7 @@ serves that bundle itself, which is handy for single-process local use.
 The SPA routes are mirrored in four places that must change together:
 `ROUTES` in the frontend's `src/router.tsx`, its `vite.config.ts` bypass entries,
 its `nginx/default.conf.template`, and `spa_page` in
-`src/internal/servers/web/app.py` here.
+`src/app/http/web_app.py` here.
 
 ## Logging in (Search / Chat / Tools pages)
 

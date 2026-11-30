@@ -6,14 +6,14 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from src.internal.configs import AppSettings, AuthSettings
-from src.internal.configs.license_enforcement_config import (
+from src.config import AppSettings, AuthSettings
+from src.config.license_enforcement_config import (
     is_license_enforcement_exempt,
 )
-from src.internal.configs.timeouts import load_timeout_policies, use_timeout_policies
-from src.internal.db import AgenticSearchStore
-from src.internal.servers.web import readiness
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.config.timeouts import load_timeout_policies, use_timeout_policies
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.service import readiness_service as readiness
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 
 
 def _app(tmp_path, **settings):
@@ -214,7 +214,7 @@ def test_ready_503_when_store_ping_hangs_past_the_probe_timeout(tmp_path, monkey
 
 
 def _ready_metric(name, labels=None):
-    from src.internal.observability.prometheus import REGISTRY
+    from src.internal.extension.observability.prometheus import REGISTRY
 
     return REGISTRY.get_sample_value(name, labels or {})
 
@@ -245,7 +245,7 @@ def test_a_failed_check_is_recorded_per_check(tmp_path, monkeypatch):
 
 
 def test_observe_readiness_rejects_an_unknown_check():
-    from src.internal.observability.prometheus import observe_readiness
+    from src.internal.extension.observability.prometheus import observe_readiness
 
     with pytest.raises(ValueError):
         observe_readiness(True, {"dns": True})

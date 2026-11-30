@@ -12,7 +12,7 @@ import random
 
 import numpy as np
 
-from src.model.post_training.qlearning.agent import QLearningAgent
+from src.training.post_training.qlearning.agent import QLearningAgent
 
 
 def main() -> None:

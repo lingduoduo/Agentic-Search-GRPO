@@ -4,8 +4,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from src.agents.tool import ApprovalDecision, ToolApprovalRequest
-from src.internal.servers.web.tool_approval import (
+from src.internal.core.agent.tool import ApprovalDecision, ToolApprovalRequest
+from src.internal.service.tool_approval_service import (
     ApprovalConflict,
     ApprovalExpired,
     ApprovalForbidden,
@@ -194,7 +194,9 @@ async def test_registration_callback_failure_cleans_up_and_logs_error(
     def fail_registration(_view) -> None:
         raise RuntimeError("publication failed")
 
-    with caplog.at_level(logging.INFO, logger="src.internal.servers.web.tool_approval"):
+    with caplog.at_level(
+        logging.INFO, logger="src.internal.service.tool_approval_service"
+    ):
         with pytest.raises(RuntimeError, match="publication failed"):
             await broker.request("owner", _request(), fail_registration)
 

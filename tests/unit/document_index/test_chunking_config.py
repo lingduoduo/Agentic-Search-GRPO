@@ -1,6 +1,6 @@
 import pytest
 
-from src.internal.document_index.models import ChunkingConfig
+from src.internal.core.indexing.models import ChunkingConfig
 
 
 def test_semantic_defaults_are_off():

@@ -9,10 +9,10 @@ import dataclasses
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.internal.configs import load_app_settings
-from src.internal.db.store import AgenticSearchStore
-from src.internal.observability import stage_metrics as sm
-from src.internal.servers.web.metrics_router import create_metrics_router
+from src.config import load_app_settings
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.extension.observability import stage_metrics as sm
+from src.internal.handler.metrics_handler import create_metrics_router
 
 
 def _client(db: AgenticSearchStore, *, admin: bool) -> TestClient:
@@ -34,7 +34,7 @@ def test_requires_admin():
 
 
 def test_returns_routes_stages_and_feedback_by_target(monkeypatch):
-    import src.internal.servers.web.metrics_router as mod
+    import src.internal.handler.metrics_handler as mod
 
     stats = sm.StageLatencyStats()
     monkeypatch.setattr(mod, "STAGE_LATENCY", stats)
@@ -62,7 +62,7 @@ def test_returns_routes_stages_and_feedback_by_target(monkeypatch):
 
 
 def test_reports_circuit_breakers_once_used():
-    from src.internal.resilience.circuit_breaker import get_breaker
+    from src.pkg.resilience.circuit_breaker import get_breaker
 
     client = _client(AgenticSearchStore(":memory:"), admin=True)
     assert client.get("/api/admin/metrics").json()["circuits"] == []

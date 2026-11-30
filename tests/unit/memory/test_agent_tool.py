@@ -1,6 +1,6 @@
-from src.internal.db.store import AgenticSearchStore
-from src.internal.memory.agent_tool import build_search_memory_tool
-from src.internal.tools.base import ToolEffect
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.core.memory.agent_tool import build_search_memory_tool
+from src.internal.core.tools.base import ToolEffect
 
 
 async def test_search_memory_tool_is_user_scoped():

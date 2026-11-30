@@ -32,7 +32,7 @@ def test_routing_one_request_stays_under_the_latency_ceiling():
     """Encode plus decide, the whole serving cost of a route decision."""
     pytest.importorskip("sentence_transformers")
 
-    from src.model.pre_training.intents.model import (
+    from src.training.pre_training.intents.model import (
         INDEX_FILENAME,
         IntentIndex,
         encode_texts,
@@ -41,7 +41,7 @@ def test_routing_one_request_stays_under_the_latency_ceiling():
     index_dir = DATA / "intent_index"
     if not (index_dir / INDEX_FILENAME).exists():
         pytest.skip(
-            "run `python -m src.model.pre_training.intents.cli build --canonical "
+            "run `python -m src.training.pre_training.intents.cli build --canonical "
             f"data/intent_canonical.json --output {index_dir}` to measure latency"
         )
 

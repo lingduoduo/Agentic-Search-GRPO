@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from src.model.post_training.eval.cohort import (
+from src.training.post_training.eval.cohort import (
     CohortConfig,
     EvalRecord,
     effect_size_summary,
     generate_cohort,
 )
-from src.model.post_training.eval.unseen_users import (
+from src.training.post_training.eval.unseen_users import (
     BEHAVIOR_COMPONENTS,
     MIN_ALIGNMENT_USERS,
     evaluate_unseen_users,
@@ -18,8 +18,8 @@ from src.model.post_training.eval.unseen_users import (
     split_users,
 )
 
-from src.model.post_training.eval.instruction_following import CONSTRAINT_NAMES
-from src.model.post_training.eval.stats import benjamini_hochberg
+from src.training.post_training.eval.instruction_following import CONSTRAINT_NAMES
+from src.training.post_training.eval.stats import benjamini_hochberg
 
 
 def test_split_is_deterministic_for_a_fixed_seed():

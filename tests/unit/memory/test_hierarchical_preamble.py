@@ -1,5 +1,5 @@
-from src.internal.db.store import AgenticSearchStore
-from src.internal.memory.service import (
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.core.memory.service import (
     _MEMORY_PREAMBLE_HEADER,
     MEMORY_INJECTION_MAX,
     memory_preamble,

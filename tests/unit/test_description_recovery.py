@@ -5,12 +5,12 @@ from dataclasses import replace
 import pytest
 from fastapi.testclient import TestClient
 
-from src.internal.document_index.decision_retriever import (
+from src.internal.core.indexing.decision_retriever import (
     DecisionRetriever,
     DecisionRetrieverConfig,
 )
-from src.internal.document_index.hierarchy import HierarchyConfig, build_hierarchy
-from src.internal.servers.retrieval.decision import create_app
+from src.internal.core.indexing.hierarchy import HierarchyConfig, build_hierarchy
+from src.app.http.retrieval_decision import create_app
 
 
 class Judge:

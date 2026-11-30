@@ -52,8 +52,8 @@ def _build_judge_llm():
 
     if not (os.environ.get("GEN_AI_API_KEY") or os.environ.get("OPENAI_API_KEY")):
         return None
-    from src.internal.llm.interfaces import LLMConfig
-    from src.internal.llm.providers import OpenAICompatibleLLM
+    from src.internal.core.language_model.interfaces import LLMConfig
+    from src.internal.core.language_model.providers import OpenAICompatibleLLM
 
     return OpenAICompatibleLLM(
         LLMConfig(
@@ -129,12 +129,12 @@ def _build_arg_parser() -> argparse.ArgumentParser:
 def _run(args: argparse.Namespace) -> None:
     import torch
 
-    from src.model.post_training.eval.bamboogle import load_bamboogle
-    from src.model.post_training.grpo.algorithms import (
+    from src.training.post_training.eval.bamboogle import load_bamboogle
+    from src.training.post_training.grpo.algorithms import (
         LLMJudge,
         SimulatedPreferenceJudge,
     )
-    from src.model.post_training.grpo.training import (
+    from src.training.post_training.grpo.training import (
         LLMGRPOConfig,
         LLMGRPOTrainer,
     )

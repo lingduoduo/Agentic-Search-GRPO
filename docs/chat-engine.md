@@ -58,7 +58,7 @@ local model with no retrieval and no tools:
   `answer`, then `done` (`error` on failure). Requires a local model
   (`SEARCH_AGENT_MODEL` / `SEARCH_AGENT_SERVER_URL`); returns **400** otherwise.
   `stream:false` returns one JSON `{ session_id, answer }`. The runner is
-  `src/internal/servers/web/plain_chat_runner.py`.
+  `src/internal/service/plain_chat_service.py`.
 - If the local model is unavailable mid-request (connection error, timeout, or
   an open circuit), the answer is the fixed notice "The chat model is
   temporarily unavailable. Please try again in a moment." and the response (or

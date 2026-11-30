@@ -3,9 +3,9 @@ import copy
 
 import pytest
 
-from src.internal.cache import serving
-from src.internal.cache.ttl_cache import TTLCache
-from src.internal.tools.search import SearchPage, make_web_cascade_search
+from src.internal.extension.cache import serving
+from src.internal.extension.cache.ttl_cache import TTLCache
+from src.internal.core.tools.search import SearchPage, make_web_cascade_search
 
 
 def _ok(url):
@@ -124,7 +124,7 @@ def test_a_genuinely_empty_search_stays_empty():
 
 
 def test_seeded_web_search_uses_cascade_not_retrieval():
-    from src.internal.tools.knowledge_base import tool_knowledge_base
+    from src.internal.core.tools.knowledge_base import tool_knowledge_base
 
     tools = {t.name: t for t in tool_knowledge_base(search_url="http://x/retrieve")}
     web = tools["web_search"]
@@ -142,7 +142,7 @@ def serp_calls(monkeypatch):
         calls.append(query)
         return copy.deepcopy(reply["pages"])
 
-    monkeypatch.setattr("src.internal.tools.search.serpapi_search", _fake)
+    monkeypatch.setattr("src.internal.core.tools.search.serpapi_search", _fake)
     return calls, reply
 
 
@@ -185,7 +185,7 @@ def test_a_stale_browser_answer_is_served_but_counts_as_a_breaker_failure():
     """The browser leg answered from stale rows because its live call failed:
     the pages are still useful, but recording a success would reset the
     breaker (or close it from half-open) while the browser server is down."""
-    from src.internal.resilience.circuit_breaker import get_breaker
+    from src.pkg.resilience.circuit_breaker import get_breaker
 
     async def fake_serp(query, **kw):
         return [_err()]

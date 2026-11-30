@@ -3,7 +3,7 @@
 #
 # Three companions carry what a serving image does not:
 #   requirements-retrieval-heavy.txt  faiss-cpu, pyserini -- the FAISS and BM25
-#                                     backends of servers/retrieval/server.py
+#                                     backends of app/http/retrieval_server.py
 #   requirements-training.txt         datasets, pyarrow -- examples/ training
 #   requirements-unit-test.txt        the CI unit-test install
 #
@@ -28,7 +28,7 @@ chardet>=3.0
 # it previously arrived only as a transitive of mcp/fastmcp/openai. This is
 # `httpx`, not pydantic's separate `httpx2` successor, which nothing here imports.
 httpx>=0.28.1,<1.0
-# /metrics exposition (src/internal/observability/prometheus.py). Pure Python.
+# /metrics exposition (src/internal/extension/observability/prometheus.py). Pure Python.
 prometheus-client>=0.20,<1
 aiohttp==3.9.3
 beautifulsoup4==4.15.0
@@ -54,7 +54,7 @@ google-api-python-client
 
 # MCP server support.
 # mcp 2.x removed mcp.client.streamable_http.streamablehttp_client, which
-# src/internal/tools/mcp_client.py imports; fastmcp 4.x requires mcp 2.x.
+# src/internal/core/tools/mcp_client.py imports; fastmcp 4.x requires mcp 2.x.
 mcp>=1.0.0,<2
 fastmcp>=2.0.0,<4
 jsonschema>=4.18,<5
@@ -65,14 +65,14 @@ jsonschema>=4.18,<5
 pytest-asyncio>=0.23.0
 # Notes:
 # - `uvicorn` is only needed for FastAPI server entry points under
-#   `src/internal/servers/retrieval/`.
+#   `src/app/http/`.
 #   It is not used by the local single-turn / search / tool CLI path in
 #   `examples/run_agentic_search.py`.
 # - On macOS Apple Silicon, local Hugging Face causal-LM inference is safest on CPU in this repo.
 #   The MPS backend can segfault for some models / torch / transformers combinations.
 # - `python-multipart` and `urllib3` are never imported directly and are still
 #   required: FastAPI needs the former for the UploadFile routes in
-#   servers/enterprise_settings/api.py, and the latter pins a floor for
+#   handler/enterprise_settings_handler.py, and the latter pins a floor for
 #   requests/transformers.
 
 

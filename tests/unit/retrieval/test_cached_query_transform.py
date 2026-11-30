@@ -2,8 +2,13 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from src.context.query_transform import QueryTransformConfig, QueryTransformPipeline
-from src.internal.retrieval.cached_query_transform import CachedQueryTransformPipeline
+from src.internal.core.rag.query_transform import (
+    QueryTransformConfig,
+    QueryTransformPipeline,
+)
+from src.internal.core.retrievers.cached_query_transform import (
+    CachedQueryTransformPipeline,
+)
 
 
 class FakeRedis:
@@ -43,7 +48,10 @@ def test_disabled_without_redis_passes_through():
 
 
 def test_cache_hit_remerges_caller_filters():
-    from src.context.query_transform import QueryTransformConfig, QueryTransformPipeline
+    from src.internal.core.rag.query_transform import (
+        QueryTransformConfig,
+        QueryTransformPipeline,
+    )
 
     leaf = QueryTransformPipeline(QueryTransformConfig(), _fake_llm())
     redis = FakeRedis()
@@ -54,7 +62,10 @@ def test_cache_hit_remerges_caller_filters():
 
 
 def test_caller_filters_not_leaked_across_callers():
-    from src.context.query_transform import QueryTransformConfig, QueryTransformPipeline
+    from src.internal.core.rag.query_transform import (
+        QueryTransformConfig,
+        QueryTransformPipeline,
+    )
 
     leaf = QueryTransformPipeline(QueryTransformConfig(), _fake_llm())
     redis = FakeRedis()

@@ -8,7 +8,7 @@ import math
 
 import pytest
 
-from src.internal.observability.metric_taxonomy import (
+from src.internal.extension.observability.metric_taxonomy import (
     GROUPS,
     classify_metric,
     flatten_metrics,

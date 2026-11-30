@@ -1,10 +1,13 @@
 import numpy as np
 
-from src.context.models import SearchContextBundle
-from src.context.prompts import build_answer_prompt, build_structured_answer_prompt
-from src.internal.db.store import AgenticSearchStore
-from src.internal.memory import service
-from src.internal.memory.service import (
+from src.internal.core.rag.models import SearchContextBundle
+from src.internal.core.rag.prompts import (
+    build_answer_prompt,
+    build_structured_answer_prompt,
+)
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.core.memory import service
+from src.internal.core.memory.service import (
     MEMORY_INJECTION_MAX,
     MEMORY_RELEVANT_SLOTS,
     memory_preamble,
@@ -73,8 +76,11 @@ class _CapturingLLM:
 def test_generate_answer_injects_memory_into_system_message():
     """End-to-end through the real pipeline: the memory reaches the LLM's system
     message, not just a helper string."""
-    from src.context.models import AnswerGenerationRequest, GroundedGenerationConfig
-    from src.context.pipeline import generate_answer
+    from src.internal.core.rag.models import (
+        AnswerGenerationRequest,
+        GroundedGenerationConfig,
+    )
+    from src.internal.core.rag.retrieval_pipeline import generate_answer
 
     ctx = SearchContextBundle(query="q", documents=[])
     pre = "\n\nUser memory:\n- User is allergic to peanuts"
@@ -265,8 +271,8 @@ def test_memory_preamble_above_cap_deduplicates_identical_texts():
 async def test_recall_falls_back_to_lexical_when_encoder_is_slow(monkeypatch):
     import threading
 
-    from src.internal.hooks.lifecycle import TurnContext
-    from src.internal.memory import lifecycle
+    from src.internal.task.hook_lifecycle_task import TurnContext
+    from src.internal.core.memory import lifecycle
 
     monkeypatch.setattr(lifecycle, "RECALL_ENCODER_BUDGET_SECONDS", 0.05)
     release = threading.Event()

@@ -2,8 +2,8 @@
 
 import pytest
 
-from src.internal.servers.web.intent.rules import _rule_based_route_or_none
-from src.internal.servers.web.intent.types import RouteStrategy
+from src.internal.core.routing.intent.rules import _rule_based_route_or_none
+from src.internal.core.routing.intent.types import RouteStrategy
 
 
 @pytest.mark.parametrize(

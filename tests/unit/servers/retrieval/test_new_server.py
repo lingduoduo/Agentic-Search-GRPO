@@ -1,19 +1,19 @@
-"""Tests for the new retrieval service FastAPI app (server.py)."""
+"""Tests for the new retrieval service FastAPI app (retrieval_server.py)."""
 
 from __future__ import annotations
 
 import os
 import pytest
-from src.internal.auth.users import generate_user_jwt_token
-from src.internal.configs import AppSettings, AuthSettings
+from src.internal.service.auth.users import generate_user_jwt_token
+from src.config import AppSettings, AuthSettings
 
 from unittest.mock import MagicMock
 
 from fastapi.testclient import TestClient
 
-from src.internal.retrieval.backends.base import RetrievalResult
-from src.internal.retrieval.service import RetrievalService
-from src.internal.servers.retrieval.server import create_app
+from src.internal.core.retrievers.backends.base import RetrievalResult
+from src.internal.core.retrievers.service import RetrievalService
+from src.app.http.retrieval_server import create_app
 
 
 def _make_service(

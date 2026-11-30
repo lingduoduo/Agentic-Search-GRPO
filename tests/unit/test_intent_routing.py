@@ -7,19 +7,19 @@ from unittest.mock import AsyncMock, patch
 import numpy as np
 import pytest
 
-from src.agents.core.base import AgentLoopOutput
-from src.internal.configs import AppSettings
-from src.internal.servers.web import request_capture as rc
-from src.internal.servers.web.intent import RouteStrategy, recognize_intent
-from src.internal.servers.web.intent import similarity
-from src.internal.servers.web.tool_agent_runner import _infer_intent_from_output
-from src.internal.tools.routing_tools import (
+from src.internal.core.agent.core.base import AgentLoopOutput
+from src.config import AppSettings
+from src.internal.extension.observability import request_capture_extension as rc
+from src.internal.core.routing.intent import RouteStrategy, recognize_intent
+from src.internal.core.routing.intent import similarity
+from src.internal.service.tool_agent_service import _infer_intent_from_output
+from src.internal.core.tools.routing_tools import (
     build_rag_routing_tool,
     build_search_routing_tool,
 )
-from src.internal.tools import ToolEffect
-from src.model.pre_training.intents.model import DEFAULT_ENCODER
-from src.model.pre_training.intents.model import (
+from src.internal.core.tools import ToolEffect
+from src.training.pre_training.intents.model import DEFAULT_ENCODER
+from src.training.pre_training.intents.model import (
     INDEX_FILENAME,
     CanonicalExample,
     IntentIndex,
@@ -104,13 +104,13 @@ def test_build_rag_routing_tool_schema():
 
 
 def test_search_routing_tool_returns_json():
-    from src.internal.tools.search import SearchPage
+    from src.internal.core.tools.search import SearchPage
 
     fake_pages = [SearchPage(title="Doc A", summary="Content A", url="http://a.com")]
 
     async def run():
         with patch(
-            "src.internal.tools.routing_tools.search_tool",
+            "src.internal.core.tools.routing_tools.search_tool",
             new=AsyncMock(return_value=fake_pages),
         ):
             tool = build_search_routing_tool(
@@ -128,7 +128,7 @@ def test_search_routing_tool_returns_json():
 
 
 def test_rag_routing_tool_returns_answer():
-    from src.context.models import (
+    from src.internal.core.rag.models import (
         AnswerGenerationResult,
         PromptBundle,
         SearchContextBundle,
@@ -145,7 +145,8 @@ def test_rag_routing_tool_returns_answer():
 
     async def run():
         with patch(
-            "src.context.answer_with_retrieval", new=AsyncMock(return_value=fake_result)
+            "src.internal.core.rag.answer_with_retrieval",
+            new=AsyncMock(return_value=fake_result),
         ):
             tool = build_rag_routing_tool(
                 llm=None, search_url="http://localhost:8001/retrieve", top_k=3
@@ -469,11 +470,11 @@ def test_shadow_mode_is_off_by_default():
 
 
 def test_classify_route_bounds_the_llm_call_by_policy():
-    from src.internal.configs.timeouts import (
+    from src.config.timeouts import (
         load_timeout_policies,
         use_timeout_policies,
     )
-    from src.internal.servers.web.intent.recognizer import classify_route
+    from src.internal.core.routing.intent.recognizer import classify_route
 
     seen = []
 
@@ -492,7 +493,7 @@ def test_classify_route_bounds_the_llm_call_by_policy():
 
 
 def test_classifier_timeout_falls_back_to_the_rules_router(monkeypatch):
-    from src.context.models import LLMTimeoutError
+    from src.internal.core.rag.models import LLMTimeoutError
 
     monkeypatch.setattr(similarity, "predict_route", lambda q, settings=None: None)
 

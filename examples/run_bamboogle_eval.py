@@ -43,7 +43,7 @@ def build_server_manager_from_args(args: argparse.Namespace, tokenizer: Any) -> 
     Public because run_bamboogle_synthetic_grpo evaluates the same agent from
     the same flags.
     """
-    from src.model.serving import build_server_manager
+    from src.internal.core.language_model.serving import build_server_manager
 
     if args.local:
         return build_server_manager(
@@ -66,9 +66,14 @@ def build_search_loop(
     The evaluation thresholds are deliberately low: Bamboogle scores the final
     answer, so a round that returns one short snippet is still progress.
     """
-    from src.agents.core.base import get_registered_agent_loop, resolve_agent_name
-    from src.agents.search import SearchAgentLoopConfig
-    from src.agents.components.result_evaluation import SearchEvaluationConfig
+    from src.internal.core.agent.core.base import (
+        get_registered_agent_loop,
+        resolve_agent_name,
+    )
+    from src.internal.core.agent.search import SearchAgentLoopConfig
+    from src.internal.core.agent.components.result_evaluation import (
+        SearchEvaluationConfig,
+    )
 
     # Resolve the class the way run_agentic_search does, so the benchmark scores
     # whatever the "search" alias points at rather than a hardcoded class.
@@ -132,7 +137,10 @@ def _build_agent(args: argparse.Namespace, tokenizer: Any, server_manager: Any) 
 def _build_reward_fn(preset: str | None) -> Any:
     if preset is None:
         return None
-    from src.model.post_training.reward import SearchRewardConfig, SearchRewardFunction
+    from src.training.post_training.reward import (
+        SearchRewardConfig,
+        SearchRewardFunction,
+    )
 
     presets = {
         "sparse_final_only": SearchRewardConfig.sparse_final_only,
@@ -234,7 +242,7 @@ def main() -> None:
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token_id = tokenizer.eos_token_id
 
-    from src.model.post_training.eval.bamboogle import evaluate_bamboogle
+    from src.training.post_training.eval.bamboogle import evaluate_bamboogle
 
     server_manager = build_server_manager_from_args(args, tokenizer)
     agent = _build_agent(args, tokenizer, server_manager)

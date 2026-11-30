@@ -623,7 +623,7 @@ def db_session() -> Generator[Session, None, None]:
     """Create database session for tests."""
     # get_session_with_current_tenant removed — no direct DB access
     # SqlEngine removed — no direct DB access
-    from shared_configs.contextvars import CURRENT_TENANT_ID_CONTEXTVAR
+    from src.config.contextvars import CURRENT_TENANT_ID_CONTEXTVAR
 
     SqlEngine.init_engine(pool_size=10, max_overflow=5)  # noqa: F821,F841
 

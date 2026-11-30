@@ -9,7 +9,7 @@ clients, see [MCP server](mcp.md).
 
 ## Capabilities
 
-- **Structured tool dispatch** — `ToolAgentLoop` (`src/agents/tool/tool_calling.py`)
+- **Structured tool dispatch** — `ToolAgentLoop` (`src/internal/core/agent/tool/tool_calling.py`)
   runs a generic multi-turn function-calling loop over registered tools, threading
   tool results back into the conversation.
 - **Routing and memory** — tool requests are auto-routed and carry bounded session
@@ -61,8 +61,8 @@ surface, parallel to `/search/*` and `/chat/*`:
 - `GET /tool/tool-history` — past sessions for the caller (session proxy, like
   `/search/search-history`).
 
-The router (`create_tool_router`, `src/internal/servers/query_and_chat/tool_backend.py`)
-reuses the shared loop runner in `src/internal/servers/web/tool_agent_runner.py`.
+The router (`create_tool_router`, `src/internal/handler/tool_handler.py`)
+reuses the shared loop runner in `src/internal/service/tool_agent_service.py`.
 In the web UI, the **Tool Agent** tab drives this endpoint and renders a running
 transcript: each turn interleaves its live tool-call trace, and gated tools show
 an inline approval prompt (Approve / Deny) before they run.
@@ -81,7 +81,7 @@ A failed side-effecting call is escalated the same way, through
 ## Tool registry and discovery
 
 The **`ToolRegistry` is the single source of truth** for the web/agent process's
-runnable tools. `src/internal/tools/knowledge_base.py` provides the built-in seed set, and
+runnable tools. `src/internal/core/tools/knowledge_base.py` provides the built-in seed set, and
 `seed_tools(tool_registry)` loads it at web startup; OpenAPI tools are added at
 runtime via `register_from_openapi`.
 
@@ -155,7 +155,7 @@ failed live lookup is answered from a stale serving-cache entry, marked
 To run the fallback leg:
 
 ```bash
-python3 -m src.internal.servers.web_search.browser --port 8003
+python3 -m src.app.http.web_search_browser --port 8003
 # then, on the web backend:
 AGENTIC_SEARCH_BROWSER_SEARCH_URL=http://localhost:8003/retrieve
 ```

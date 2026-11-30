@@ -4,9 +4,9 @@ import copy
 
 import pytest
 
-from src.internal.document_index.description_eval import evaluate_descriptions
-from src.internal.document_index.hierarchy import HierarchyConfig, build_hierarchy
-from src.internal.document_index.decision_retriever import DecisionRetrieverConfig
+from src.internal.core.indexing.description_eval import evaluate_descriptions
+from src.internal.core.indexing.hierarchy import HierarchyConfig, build_hierarchy
+from src.internal.core.indexing.decision_retriever import DecisionRetrieverConfig
 
 
 class Judge:
@@ -95,8 +95,8 @@ def test_invalid_cases_fail_before_model_calls(cases):
 
 def test_ragged_paths_missing_stages_and_multigold_conditioning():
     from types import SimpleNamespace
-    from src.internal.document_index.description_eval import _query_metrics
-    from src.internal.document_index.decision_retriever import DecisionStage
+    from src.internal.core.indexing.description_eval import _query_metrics
+    from src.internal.core.indexing.decision_retriever import DecisionStage
 
     paths = {
         "a::passage-0": ("g/root", "d0", "d0/s0", "a::passage-0"),
@@ -127,7 +127,7 @@ def test_ragged_paths_missing_stages_and_multigold_conditioning():
 
 
 def test_paired_bootstrap_is_seeded_and_excludes_not_applicable():
-    from src.internal.document_index.description_eval import _paired
+    from src.internal.core.indexing.description_eval import _paired
 
     left = [{"metrics": {"x": 0}}, {"metrics": {"x": 1}}, {"metrics": {"x": None}}]
     right = [{"metrics": {"x": 1}}, {"metrics": {"x": 0}}, {"metrics": {"x": 1}}]
@@ -192,7 +192,7 @@ def test_structure_group_ids_do_not_impersonate_section_paths():
 
 
 def test_bootstrap_conditional_macro_excludes_zero_denominator_pairs():
-    from src.internal.document_index.description_eval import _paired
+    from src.internal.core.indexing.description_eval import _paired
 
     left = [
         {"metrics": {"section/conditional": None}},

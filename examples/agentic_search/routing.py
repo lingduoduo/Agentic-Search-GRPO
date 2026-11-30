@@ -37,12 +37,12 @@ def _load_intent_prediction(index_dir: str, question: str) -> IntentPrediction |
     None means the winning route did not clear the configured margin over
     the runner-up. This is not a signal worth switching a generation model on.
     """
-    from src.internal.configs import load_app_settings
+    from src.config import load_app_settings
 
     # Imported from the defining submodule, not the package: the package
     # __init__ re-exports bind their own reference at import time, so patching
     # `intent.model.encode_texts` would not reach a package-level alias.
-    from src.model.pre_training.intents.model import (
+    from src.training.pre_training.intents.model import (
         DEFAULT_ENCODER,
         INDEX_FILENAME,
         IntentIndex,
@@ -61,7 +61,7 @@ def _load_intent_prediction(index_dir: str, question: str) -> IntentPrediction |
             f"--intent_index at {index_dir} was built with encoder "
             f"{index.encoder!r}, but this CLI encodes queries with "
             f"{DEFAULT_ENCODER!r}. Rebuild the index with the current "
-            "encoder (`python -m src.model.pre_training.intents.cli build`) before "
+            "encoder (`python -m src.training.pre_training.intents.cli build`) before "
             "using --intent_index."
         )
     decision = index.decide(

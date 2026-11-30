@@ -7,9 +7,9 @@ import json
 
 import pytest
 
-from src.agents.tool.tool_calling import ToolAgentLoopConfig
-from src.internal.tools.public_data import knowledge
-from src.internal.tools.public_data._http import PublicDataError
+from src.internal.core.agent.tool.tool_calling import ToolAgentLoopConfig
+from src.internal.core.tools.public_data import knowledge
+from src.internal.core.tools.public_data._http import PublicDataError
 
 
 def _run(tool, **arguments):
@@ -182,7 +182,7 @@ def test_wayback_upstream_failure_returns_error(monkeypatch):
     ],
 )
 def test_knowledge_tools_are_citeable_and_read_only(factory):
-    from src.internal.tools import ToolEffect
+    from src.internal.core.tools import ToolEffect
 
     tool = factory()
     assert tool.citeable is True
@@ -283,7 +283,7 @@ def test_wikipedia_default_call_fits_tool_response_cap(monkeypatch):
 
 def test_arxiv_truncation_keeps_the_leading_ranked_items(monkeypatch):
     """Verify that oversized arxiv responses keep the top-ranked (first) papers when truncated."""
-    from src.agents.tool.tool_calling import _truncate_tool_text
+    from src.internal.core.agent.tool.tool_calling import _truncate_tool_text
 
     entries = "\n".join(
         f"""
@@ -331,7 +331,7 @@ def test_arxiv_truncation_keeps_the_leading_ranked_items(monkeypatch):
 
 def test_wikipedia_truncation_keeps_the_leading_ranked_items(monkeypatch):
     """Verify that oversized wikipedia responses keep the top-ranked (first) pages when truncated."""
-    from src.agents.tool.tool_calling import _truncate_tool_text
+    from src.internal.core.agent.tool.tool_calling import _truncate_tool_text
 
     page_count = 5  # 5 pages with long extracts
     # pageid starts at 1: _search_wikipedia drops hits where

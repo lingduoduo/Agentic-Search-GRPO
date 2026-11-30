@@ -6,8 +6,8 @@ import httpx
 import pytest
 from starlette.requests import Request
 
-from src.internal.mcp_server.auth import AgenticSearchTokenVerifier
-from src.internal.servers.users.api import resolve_request_user
+from src.internal.service.mcp.auth import AgenticSearchTokenVerifier
+from src.internal.service.auth.user_resolution import resolve_request_user
 
 
 def _response(payload: object, status_code: int = 200) -> Mock:
@@ -45,9 +45,9 @@ async def test_exchanges_opaque_me_credential_for_resolvable_downstream_jwt() ->
     )
 
     with (
-        patch("src.internal.mcp_server.auth.get_http_client", return_value=client),
+        patch("src.internal.service.mcp.auth.get_http_client", return_value=client),
         patch(
-            "src.internal.mcp_server.auth.build_web_base_url",
+            "src.internal.service.mcp.auth.build_web_base_url",
             return_value="http://web",
         ),
     ):
@@ -74,7 +74,7 @@ async def test_exchanges_opaque_me_credential_for_resolvable_downstream_jwt() ->
 )
 async def test_malformed_me_identity_fails_closed(payload: object) -> None:
     client = Mock(get=AsyncMock(return_value=_response(payload)))
-    with patch("src.internal.mcp_server.auth.get_http_client", return_value=client):
+    with patch("src.internal.service.mcp.auth.get_http_client", return_value=client):
         access_token = await AgenticSearchTokenVerifier().verify_token("opaque-pat")
 
     assert access_token is None
@@ -85,7 +85,7 @@ async def test_invalid_me_json_fails_closed() -> None:
     response = _response(None)
     response.json.side_effect = ValueError("invalid json")
     client = Mock(get=AsyncMock(return_value=response))
-    with patch("src.internal.mcp_server.auth.get_http_client", return_value=client):
+    with patch("src.internal.service.mcp.auth.get_http_client", return_value=client):
         access_token = await AgenticSearchTokenVerifier().verify_token("opaque-pat")
 
     assert access_token is None

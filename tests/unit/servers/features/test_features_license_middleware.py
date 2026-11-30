@@ -4,18 +4,18 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-from src.internal.auth import generate_user_jwt_token
-from src.internal.configs import AppSettings
-from src.internal.configs import AuthSettings
-from src.internal.db import AgenticSearchStore
-from src.internal.db.models import HookRecord
-from src.internal.db.models import UserRecord
-from src.internal.servers.middleware.tenant_tracking import (
+from src.internal.service.auth import generate_user_jwt_token
+from src.config import AppSettings
+from src.config import AuthSettings
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import HookRecord
+from src.internal.entity.record_entity import UserRecord
+from src.internal.middleware.tenant_tracking import (
     add_api_server_tenant_id_middleware,
 )
-from src.internal.servers.middleware.tier_gate import add_tier_gate_middleware
-from src.internal.servers.web.app import SearchExperienceSettings
-from src.internal.servers.web.app import create_web_app
+from src.internal.middleware.tier_gate import add_tier_gate_middleware
+from src.app.http.web_app import SearchExperienceSettings
+from src.app.http.web_app import create_web_app
 
 _ADMIN = "admin-user"
 _USER = "regular-user"
@@ -41,7 +41,7 @@ def _make_client(tmp_path, *, monkeypatch=None, data_dir=None):
 
 
 # ---------------------------------------------------------------------------
-# db/models — HookRecord
+# entity/record_entity — HookRecord
 # ---------------------------------------------------------------------------
 
 
@@ -59,7 +59,7 @@ def test_hook_record_defaults():
 
 
 # ---------------------------------------------------------------------------
-# db/store — hook CRUD
+# service/store_service — hook CRUD
 # ---------------------------------------------------------------------------
 
 
@@ -187,13 +187,13 @@ def test_hooks_require_admin(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# license/models
+# schema/license_schema.py
 # ---------------------------------------------------------------------------
 
 
 def test_license_status_response_defaults():
-    from src.internal.servers.license.models import LicenseStatusResponse
-    from src.internal.utils.license_expiry import ExpiryWarningStage
+    from src.internal.schema.license_schema import LicenseStatusResponse
+    from src.pkg.utils.license_expiry import ExpiryWarningStage
 
     resp = LicenseStatusResponse(has_license=False)
     assert resp.expiry_warning_stage == ExpiryWarningStage.NONE
@@ -201,19 +201,19 @@ def test_license_status_response_defaults():
 
 
 # ---------------------------------------------------------------------------
-# license/api — file store helpers
+# license_handler — file store helpers
 # ---------------------------------------------------------------------------
 
 
 def test_strip_pem_removes_delimiters():
-    from src.internal.servers.license.api import _strip_pem
+    from src.internal.handler.license_handler import _strip_pem
 
     content = "-----BEGIN AGENTIC SEARCH LICENSE-----\nabc123\n-----END AGENTIC SEARCH LICENSE-----"
     assert _strip_pem(content) == "abc123"
 
 
 def test_strip_pem_passthrough_for_plain():
-    from src.internal.servers.license.api import _strip_pem
+    from src.internal.handler.license_handler import _strip_pem
 
     assert _strip_pem("abc123") == "abc123"
 
@@ -288,7 +288,7 @@ def test_license_claim_returns_501_without_cloud_url(tmp_path, monkeypatch):
 def test_tenant_tracking_middleware_noop():
     from fastapi import FastAPI
 
-    from src.internal.configs import load_app_settings
+    from src.config import load_app_settings
 
     app = FastAPI()
     settings = load_app_settings({})
@@ -302,7 +302,7 @@ def test_tenant_tracking_middleware_noop():
 def test_tier_gate_middleware_registered_when_gates_exist():
     from fastapi import FastAPI
 
-    from src.internal.configs import load_app_settings
+    from src.config import load_app_settings
 
     app = FastAPI()
     settings = load_app_settings({})

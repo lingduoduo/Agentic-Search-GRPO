@@ -8,8 +8,8 @@ fixture text to the paid provider. tests/conftest.py blanks both keys.
 
 from __future__ import annotations
 
-from src.internal.servers.web import app as web_app
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.app.http import web_app
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 
 
 def test_default_web_app_builds_no_real_llm_client(monkeypatch, tmp_path):

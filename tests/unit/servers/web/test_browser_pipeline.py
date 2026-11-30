@@ -13,14 +13,14 @@ from __future__ import annotations
 
 import pytest
 
-from src.context.models import ContextDocument
-from src.internal.servers.web.app import (
+from src.internal.core.rag.models import ContextDocument
+from src.app.http.web_app import _run_direct_search
+from src.internal.service.web_search_flow_service import (
     _is_web_provider,
     _reindex_documents,
     _run_browser_search,
-    _run_direct_search,
 )
-from src.internal.tools.search import SearchPage
+from src.internal.core.tools.search import SearchPage
 
 
 # ---------------------------------------------------------------------------
@@ -50,7 +50,9 @@ async def test_run_browser_search_returns_context_documents(monkeypatch):
         assert search_url == "http://browser.test:8002"
         return pages
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", fake_search)
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service.search_tool", fake_search
+    )
 
     docs = await _run_browser_search(
         "what is FAISS",
@@ -74,7 +76,9 @@ async def test_run_browser_search_ids_start_after_existing_count(monkeypatch):
     async def fake_search(query, *, provider, search_url, page_size, **_):
         return [_page("T", "https://t.test")]
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", fake_search)
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service.search_tool", fake_search
+    )
 
     docs = await _run_browser_search(
         "query",
@@ -93,7 +97,9 @@ async def test_run_browser_search_returns_empty_on_exception(monkeypatch):
     async def failing_search(query, *, provider, search_url, page_size, **_):
         raise ConnectionRefusedError("browser server not running")
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", failing_search)
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service.search_tool", failing_search
+    )
 
     docs = await _run_browser_search(
         "query",
@@ -140,9 +146,12 @@ async def test_browser_docs_skip_fetch_pages_concurrently(monkeypatch):
         fetch_called.append(True)
         return pages
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", fake_search)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", fake_fetch
+        "src.internal.service.web_search_flow_service.search_tool", fake_search
+    )
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        fake_fetch,
     )
 
     await _run_direct_search(
@@ -175,7 +184,9 @@ async def test_direct_search_merges_browser_sidecar_before_mmr(monkeypatch):
             return [browser_page]
         return [primary_page]
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", fake_search)
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service.search_tool", fake_search
+    )
 
     # source_provider="retrieval" + browser_search_url → sidecar adds browser docs
     docs = await _run_direct_search(
@@ -200,7 +211,9 @@ async def test_direct_search_deduplicates_browser_and_primary_overlap(monkeypatc
     async def fake_search(query, *, provider, search_url, page_size, **_):
         return [shared_page]
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", fake_search)
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service.search_tool", fake_search
+    )
 
     docs = await _run_direct_search(
         "query",
@@ -245,7 +258,9 @@ async def test_browser_docs_have_mmr_rank_after_full_pipeline(monkeypatch):
             return [browser_page]
         return []
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", fake_search)
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service.search_tool", fake_search
+    )
 
     docs = await _run_direct_search(
         "query",

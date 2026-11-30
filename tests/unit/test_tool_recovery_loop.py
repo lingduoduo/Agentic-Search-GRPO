@@ -1,15 +1,15 @@
 import asyncio
 import json
 
-from src.agents import (
+from src.internal.core.agent import (
     ApprovalDecision,
     EscalationDecision,
     ToolAgentLoop,
     ToolAgentLoopConfig,
 )
-from src.agents.core.state import TaskStatus
-from src.agents.tool.recovery import RecoveryPolicy
-from src.internal.tools import (
+from src.internal.core.agent.core.state import TaskStatus
+from src.internal.core.agent.tool.recovery import RecoveryPolicy
+from src.internal.core.tools import (
     FailureCategory,
     FunctionTool,
     ResultKind,
@@ -453,7 +453,7 @@ def test_loop_does_not_retry_a_tool_that_retries_internally():
 
 
 def _tool_run_snapshot(outcome):
-    from src.internal.observability.prometheus import REGISTRY
+    from src.internal.extension.observability.prometheus import REGISTRY
 
     return tuple(
         REGISTRY.get_sample_value(name, {"agent": "tool", "outcome": outcome}) or 0
@@ -507,7 +507,7 @@ def test_tool_run_failure_metrics(monkeypatch):
 
 
 def test_timeout_retry_is_two_attempts_with_recovery():
-    from src.internal.observability.prometheus import REGISTRY
+    from src.internal.extension.observability.prometheus import REGISTRY
 
     def values():
         return tuple(
@@ -536,7 +536,7 @@ def test_timeout_retry_is_two_attempts_with_recovery():
 
 
 def test_denied_approval_is_not_a_tool_attempt():
-    from src.internal.observability.prometheus import REGISTRY
+    from src.internal.extension.observability.prometheus import REGISTRY
 
     def values():
         return tuple(

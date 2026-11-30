@@ -57,7 +57,7 @@ and does not change the request or response schemas.
 
 The function-calling `search` and `web_search` tools accept an optional `domain`.
 MCP's `search_web` accepts it too. The shared taxonomy lives in
-`src/internal/tools/search.py`, which exports `AVAILABLE_DOMAINS`. The field keeps
+`src/internal/core/tools/search.py`, which exports `AVAILABLE_DOMAINS`. The field keeps
 its name, but each value is now a **search-source category** — the kind of source
 a query should reach — rather than a subject. Subjects such as health, energy,
 security, or gaming are part of the query, and one subject can suit several
@@ -221,7 +221,7 @@ serper restricts through that provider. Corpus
 (`retrieval`) legs get the raw query. Categories without a list, and every
 category when the setting is off, make the single suffix call they made before.
 The same behavior applies on the HTTP direct and hybrid paths
-(`_category_search_fns` in `src/internal/servers/web/app.py`), the multi-query
+(`_category_search_fns` in `src/internal/service/web_search_flow_service.py`), the multi-query
 `web_search` tool, `DomainSearch`, and the MCP `search_web` tool.
 
 `AGENTIC_SEARCH_CATEGORY_SITES` controls it. **It defaults to on.** Set it to `0`
@@ -312,7 +312,7 @@ suggestion, not a verdict.
   the 160 from round one (8 per category), unchanged, plus 4 more each for
   books, jobs, news, resource, business, events, media, patent and
   social_media, added in v2. Both batches were written by subagents that never
-  saw the test labels. `python -m src.model.pre_training.categories.cli build
+  saw the test labels. `python -m src.training.pre_training.categories.cli build
   --examples data/category_examples.json --output data/category_index` encodes
   them into `data/category_index/index.npz`, which is not tracked in git.
   Rebuild `data/category_index` after upgrading: the defaults (2, 0.03) were
@@ -473,7 +473,7 @@ That comparison has now been run, and it did not find an effect.
 **This measures the old topic hints, not the source categories.** The labels
 are keyed by the sixteen pre-source topic identifiers, and their authority hosts
 were chosen for those subjects. `HISTORICAL_TOPIC_HINTS` in
-`src/internal/retrieval/domain_eval.py` freezes those topics' hints, so a rerun
+`src/internal/core/retrievers/domain_eval.py` freezes those topics' hints, so a rerun
 reproduces the original measurement (and hits the same cache) rather than
 silently reading `health` or `gaming` as a `web` alias with an empty hint — which
 would make both arms identical. A label file keyed by a source category is
@@ -746,7 +746,7 @@ domain field. It queries the local index only, where topic hints do not apply.
 
 ## Native domain search features
 
-`DomainSearch` in `src/internal/tools/search.py` combines the existing
+`DomainSearch` in `src/internal/core/tools/search.py` combines the existing
 web-search flow, public-data tools, and page fetcher. It adds no service
 integration, credentials, or CLI. The taxonomy remains in `search.py`.
 
@@ -790,7 +790,7 @@ field deliberately does not reuse the routing layer's `RetrieverTarget`: every
 routed tool here is a remote API, so that enum would be constant, and its
 values name local retrieval mechanisms rather than result shape.
 
-The routing layer's own route list in `src/internal/routing/registry.py` stays
+The routing layer's own route list in `src/internal/core/routing/registry.py` stays
 separate. Its entries name modalities — docs, structured, graph, live — and a
 source category is orthogonal to a modality: a financial question may be an
 article, a table, or a live quote.
@@ -906,7 +906,7 @@ propagates to all outstanding workers.
 ### Python and result contracts
 
 ```python
-from src.internal.tools import DomainSearch
+from src.internal.core.tools import DomainSearch
 
 async def lookup():
     search = DomainSearch()

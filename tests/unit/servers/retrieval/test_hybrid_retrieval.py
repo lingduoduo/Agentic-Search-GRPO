@@ -1,7 +1,8 @@
 import numpy as np
 from fastapi.testclient import TestClient
 
-from src.internal.servers.retrieval.hybrid import DenseEmbeddingRetriever, create_app
+from src.app.http.retrieval_hybrid import create_app
+from src.internal.core.retrievers.local_hybrid import DenseEmbeddingRetriever
 
 
 def _stub_encoder(vectors_by_text):
@@ -100,7 +101,7 @@ def test_build_dense_failure_logs_actionable_hint(monkeypatch, caplog):
     warning that points to the setup/troubleshooting doc (not just the raw error)."""
     import logging
 
-    from src.internal.servers.retrieval import hybrid
+    from src.app.http import retrieval_hybrid as hybrid
 
     def _boom(*args, **kwargs):
         raise RuntimeError("Could not import module 'BertModel'")

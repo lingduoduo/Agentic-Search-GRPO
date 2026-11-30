@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from src.internal.retrieval.domain_eval import (
+from src.internal.core.retrievers.domain_eval import (
     DiskCache,
     SourceLabelledQuery,
     load_labels,
@@ -16,7 +16,7 @@ from src.internal.retrieval.domain_eval import (
     on_list_share,
     run_source_query,
 )
-from src.internal.tools.search import restricted_query
+from src.internal.core.tools.search import restricted_query
 
 SUFFIX = "etf fees financial market data filings"
 
@@ -193,7 +193,7 @@ async def test_failed_suffix_arm_is_excluded_and_not_cached(tmp_path):
     )
     out = await run_source_query(label, search_fn=stub, cache=cache)
     assert out.excluded and out.suffix.error
-    from src.internal.retrieval.domain_eval import cache_key
+    from src.internal.core.retrievers.domain_eval import cache_key
 
     assert cache.get(cache_key(SUFFIX, provider="serpapi")) is None
 
@@ -209,7 +209,7 @@ def _cli():
 
 
 def _outcome(domain, d_suffix, *, excluded=False, fallback=False):
-    from src.internal.retrieval.domain_eval import ArmResult, SourceQueryOutcome
+    from src.internal.core.retrievers.domain_eval import ArmResult, SourceQueryOutcome
 
     arm = ArmResult(urls=["u"], empty=False, seconds=1.0)
     return SourceQueryOutcome(
@@ -333,7 +333,7 @@ def test_pending_calls_counts_the_pilot_selection(tmp_path):
 
 
 def test_summary_without_plain_reports_it_as_not_run():
-    from src.internal.retrieval.domain_eval import ArmResult, SourceQueryOutcome
+    from src.internal.core.retrievers.domain_eval import ArmResult, SourceQueryOutcome
 
     cli = _cli()
     arm = ArmResult(urls=["u"], empty=False, seconds=1.0)

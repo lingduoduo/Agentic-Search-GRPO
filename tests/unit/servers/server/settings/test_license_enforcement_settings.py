@@ -1,4 +1,4 @@
-"""Tests for the settings API (src/servers/settings/api.py).
+"""Tests for the settings API (src/internal/handler/settings_handler.py).
 
 Our settings API is simpler than the sampled version: no Redis, no DB — it
 reads the license file directly via load_stored_license() and returns a
@@ -8,20 +8,20 @@ Settings model with tier / ee_features_enabled / application_status.
 from __future__ import annotations
 
 
-from src.internal.configs import Tier
-from src.internal.servers.settings.api import Settings
-from src.internal.servers.settings.api import _load_license_status
-from src.internal.utils.license import ApplicationStatus
+from src.config import Tier
+from src.internal.schema.settings_schema import Settings
+from src.internal.service.settings_service import _load_license_status
+from src.pkg.utils.license import ApplicationStatus
 
 
 def _enforcement_enabled_settings():
-    from src.internal.configs import AppSettings
+    from src.config import AppSettings
 
     return AppSettings(license_enforcement_enabled=True)
 
 
 def _enforcement_disabled_settings():
-    from src.internal.configs import AppSettings
+    from src.config import AppSettings
 
     return AppSettings(license_enforcement_enabled=False)
 
@@ -63,9 +63,9 @@ class TestSettingsEndpoint:
     def _make_client(self, tmp_path, *, enforcement: bool = False):
         from fastapi.testclient import TestClient
 
-        from src.internal.configs import AppSettings, AuthSettings
-        from src.internal.db import AgenticSearchStore
-        from src.internal.servers.web.app import (
+        from src.config import AppSettings, AuthSettings
+        from src.internal.service.store_service import AgenticSearchStore
+        from src.app.http.web_app import (
             SearchExperienceSettings,
             create_web_app,
         )

@@ -95,7 +95,7 @@ def simulate(
     ``incremental`` and ``rebuild`` are ``(embedder, describer)`` pairs; each is
     used only for its own track so their call counts stay separate.
     """
-    from src.internal.document_index.hierarchy import build_hierarchy
+    from src.internal.core.indexing.hierarchy import build_hierarchy
 
     tracks = dict(incremental=_counted(incremental), rebuild=_counted(rebuild))
     totals = {name: dict.fromkeys(COST_KEYS, 0) for name in tracks}
@@ -170,11 +170,11 @@ def plan_days(documents, days, daily_add, daily_delete, seed):
 
 def evaluate_tree(artifact, model, cases, seed):
     """Evaluate the stored descriptions on cases whose gold is in the tree."""
-    from src.internal.document_index.decision_retriever import (
+    from src.internal.core.indexing.decision_retriever import (
         DecisionRetriever,
         DecisionRetrieverConfig,
     )
-    from src.internal.document_index.description_eval import evaluate_descriptions
+    from src.internal.core.indexing.description_eval import evaluate_descriptions
 
     config = DecisionRetrieverConfig()
     paths = DecisionRetriever(
@@ -232,8 +232,8 @@ def main(argv=None):
             if getattr(args, name) < 0:
                 raise ValueError(f"--{name.replace('_', '-')} must be >= 0")
         # Import only after argparse: --help does not import ML libraries.
-        from src.internal.document_index.hierarchy import HierarchyConfig
-        from src.internal.document_index.hierarchy.models import (
+        from src.internal.core.indexing.hierarchy import HierarchyConfig
+        from src.internal.core.indexing.hierarchy.models import (
             LocalHierarchyDescriber,
             SentenceEmbedding,
         )
@@ -269,7 +269,7 @@ def main(argv=None):
             cumulative=result["cumulative"],
         )
         if args.decision_model:
-            from src.internal.document_index.decision_model import LocalDecisionModel
+            from src.internal.core.indexing.decision_model import LocalDecisionModel
 
             model = LocalDecisionModel.from_pretrained(
                 args.decision_model, device=args.device

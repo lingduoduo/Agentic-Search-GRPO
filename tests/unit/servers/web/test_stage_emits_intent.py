@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import logging
 
-from src.context.models import ChatMessage
-from src.internal.servers.web import request_capture as rc
-from src.internal.servers.web.intent import recognize_intent
-from src.internal.servers.web.intent import recognizer as ir
-from src.internal.servers.web.intent import similarity
-from src.internal.servers.web.intent.types import IntentModelDecision
+from src.internal.core.rag.models import ChatMessage
+from src.internal.extension.observability import request_capture_extension as rc
+from src.internal.core.routing.intent import recognize_intent
+from src.internal.core.routing.intent import recognizer as ir
+from src.internal.core.routing.intent import similarity
+from src.internal.core.routing.intent.types import IntentModelDecision
 
 
 class _FakeLLM:

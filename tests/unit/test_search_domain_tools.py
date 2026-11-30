@@ -2,7 +2,7 @@
 
 import asyncio
 import pytest
-from src.internal.tools.search import MultiQueryWebSearchTool
+from src.internal.core.tools.search import MultiQueryWebSearchTool
 
 
 @pytest.mark.parametrize("domain", ["general", "academic"])
@@ -43,8 +43,8 @@ def test_invalid_domain_never_dispatches(queries):
 
 def test_domain_queries_use_existing_cache(monkeypatch):
     monkeypatch.setenv("AGENTIC_SEARCH_CATEGORY_SITES", "1")
-    from src.internal.cache import serving
-    from src.internal.tools.search import SearchPage, restricted_query
+    from src.internal.extension.cache import serving
+    from src.internal.core.tools.search import SearchPage, restricted_query
 
     calls = []
 
@@ -52,7 +52,7 @@ def test_domain_queries_use_existing_cache(monkeypatch):
         calls.append(query)
         return [SearchPage(url="https://example.test/result")]
 
-    monkeypatch.setattr("src.internal.tools.search.serpapi_search", fake)
+    monkeypatch.setattr("src.internal.core.tools.search.serpapi_search", fake)
     serving.configure_serving_cache(60)
     try:
         tool = MultiQueryWebSearchTool(provider="serpapi")
@@ -68,7 +68,7 @@ def test_domain_queries_use_existing_cache(monkeypatch):
 
 
 def test_domain_applied_once_through_cascade():
-    from src.internal.tools.search import SearchPage, make_web_cascade_search
+    from src.internal.core.tools.search import SearchPage, make_web_cascade_search
 
     seen = []
 

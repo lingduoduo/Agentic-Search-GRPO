@@ -11,9 +11,9 @@ import pytest
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.testclient import TestClient
 
-from src.internal.configs import AppSettings, AuthSettings
-from src.internal.servers._auth import make_require_admin
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.config import AppSettings, AuthSettings
+from src.internal.middleware.auth_middleware import make_require_admin
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 
 
 def _request():

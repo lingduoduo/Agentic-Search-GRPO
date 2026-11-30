@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from src.internal.tools.base import FunctionTool
-from src.internal.tools.registry import ToolRegistry
-from src.internal.tools.search import MultiQueryWebSearchTool
+from src.internal.core.tools.base import FunctionTool
+from src.internal.core.tools.registry import ToolRegistry
+from src.internal.core.tools.search import MultiQueryWebSearchTool
 
 
 def test_functiontool_defaults_false():

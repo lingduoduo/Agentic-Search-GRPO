@@ -5,8 +5,8 @@ import pytest
 
 def test_memory_module_imports_and_registers_tools():
     # Importing the tools module must register the tools on the shared server
-    from src.internal.mcp_server import api  # noqa: F401
-    from src.internal.mcp_server.tools import memory  # noqa: F401
+    from src.app.http import mcp_app  # noqa: F401
+    from src.internal.handler.mcp_tools import memory  # noqa: F401
 
     assert hasattr(memory, "save_memory")
     assert hasattr(memory, "update_memory_from_conversation")
@@ -14,8 +14,8 @@ def test_memory_module_imports_and_registers_tools():
 
 
 def test_resolve_user_id_defaults_without_token(monkeypatch):
-    from src.internal.mcp_server.tools import memory
-    from src.internal.memory.service import DEFAULT_MEMORY_USER_ID
+    from src.internal.handler.mcp_tools import memory
+    from src.internal.core.memory.service import DEFAULT_MEMORY_USER_ID
 
     def _raise():
         raise ValueError("no token")
@@ -27,7 +27,7 @@ def test_resolve_user_id_defaults_without_token(monkeypatch):
 def test_old_stub_removed():
     import importlib.util
 
-    assert importlib.util.find_spec("src.internal.mcp_server.memory") is None
+    assert importlib.util.find_spec("src.internal.service.mcp.memory") is None
 
 
 def test_resolve_user_id_refuses_anonymous_under_strict_mode(monkeypatch):
@@ -37,7 +37,7 @@ def test_resolve_user_id_refuses_anonymous_under_strict_mode(monkeypatch):
     operator who set it would still have an unauthenticated MCP client writing
     into the shared ``default_user`` memories.
     """
-    from src.internal.mcp_server.tools import memory
+    from src.internal.handler.mcp_tools import memory
 
     def _raise():
         raise ValueError("no token")
@@ -49,7 +49,7 @@ def test_resolve_user_id_refuses_anonymous_under_strict_mode(monkeypatch):
 
 
 def test_strict_mode_still_honours_a_token(monkeypatch):
-    from src.internal.mcp_server.tools import memory
+    from src.internal.handler.mcp_tools import memory
 
     monkeypatch.setattr(
         memory,

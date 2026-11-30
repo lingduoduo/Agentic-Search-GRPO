@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from src.internal.tools.search import (
+from src.internal.core.tools.search import (
     AVAILABLE_DOMAINS,
     DOMAIN_CATEGORIES,
     DOMAIN_REGISTRY,
@@ -189,7 +189,7 @@ def test_category_sites_setting_defaults_on(monkeypatch):
 
 
 def test_discovery_directory_exposes_source_sites():
-    from src.internal.tools.search import DomainSearch
+    from src.internal.core.tools.search import DomainSearch
 
     directory = DomainSearch(
         web_search_fn=lambda *a, **k: [], tools=[]

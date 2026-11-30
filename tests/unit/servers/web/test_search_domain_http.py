@@ -15,15 +15,15 @@ import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-from src.internal.configs.timeouts import WebHybridPolicy
-from src.internal.servers.web.app import (
+from src.config.timeouts import WebHybridPolicy
+from src.app.http.web_app import (
     AgentExperienceRequest,
     _reject_domain_for_mode,
     _run_direct_search,
     _run_hybrid_search,
     create_web_app,
 )
-from src.internal.tools.search import (
+from src.internal.core.tools.search import (
     AVAILABLE_DOMAINS,
     DOMAIN_CATEGORIES,
     DOMAIN_REGISTRY,
@@ -32,6 +32,8 @@ from src.internal.tools.search import (
     prepare_domain_query,
     restricted_query,
 )
+import src.app.http.web_app as web_app
+from src.internal.service import web_search_flow_service
 
 
 @pytest.fixture
@@ -105,10 +107,12 @@ def _capture_search_tool(seen: dict[str, str]):
 
 def _patch_providers(monkeypatch, seen: dict[str, str]) -> None:
     monkeypatch.setattr(
-        "src.internal.servers.web.app.search_tool", _capture_search_tool(seen)
+        "src.internal.service.web_search_flow_service.search_tool",
+        _capture_search_tool(seen),
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", _passthrough_fetch
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        _passthrough_fetch,
     )
 
 
@@ -189,12 +193,15 @@ async def test_hybrid_hints_each_expanded_query_exactly_once(monkeypatch):
             seen.append(query)
         return [SearchPage(title="t", url="http://x", summary="c")]
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", fake_search_tool)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", _passthrough_fetch
+        "src.internal.service.web_search_flow_service.search_tool", fake_search_tool
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app._expanded_queries",
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        _passthrough_fetch,
+    )
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service._expanded_queries",
         lambda query, llm: [query, f"{query} alt"],
     )
     await _run_hybrid_search(
@@ -215,7 +222,7 @@ async def test_hybrid_hints_each_expanded_query_exactly_once(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_hybrid_corpus_branch_stays_raw(monkeypatch):
-    from src.internal.search.process_search_query import SearchQueryResult
+    from src.internal.core.rag.session.process_search_query import SearchQueryResult
 
     seen: list[str] = []
 
@@ -226,7 +233,8 @@ async def test_hybrid_corpus_branch_stays_raw(monkeypatch):
         )
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app.run_expanded_search", fake_expanded
+        "src.internal.service.web_search_flow_service.run_expanded_search",
+        fake_expanded,
     )
     await _run_hybrid_search(
         "etf fees",
@@ -259,10 +267,12 @@ async def test_direct_search_scopes_web_providers_then_falls_back(
     monkeypatch.setenv("AGENTIC_SEARCH_CATEGORY_SITES", "1")
     calls: list = []
     monkeypatch.setattr(
-        "src.internal.servers.web.app.search_tool", _recording_search_tool(calls)
+        "src.internal.service.web_search_flow_service.search_tool",
+        _recording_search_tool(calls),
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", _passthrough_fetch
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        _passthrough_fetch,
     )
     await _run_direct_search(
         "etf fees",
@@ -281,7 +291,8 @@ async def test_direct_search_scopes_web_providers_then_falls_back(
 async def test_direct_search_corpus_leg_stays_raw(monkeypatch):
     calls: list = []
     monkeypatch.setattr(
-        "src.internal.servers.web.app.search_tool", _recording_search_tool(calls)
+        "src.internal.service.web_search_flow_service.search_tool",
+        _recording_search_tool(calls),
     )
     await _run_direct_search(
         "etf fees",
@@ -298,10 +309,12 @@ async def test_direct_search_setting_off_issues_todays_query(monkeypatch):
     monkeypatch.setenv("AGENTIC_SEARCH_CATEGORY_SITES", "0")
     calls: list = []
     monkeypatch.setattr(
-        "src.internal.servers.web.app.search_tool", _recording_search_tool(calls)
+        "src.internal.service.web_search_flow_service.search_tool",
+        _recording_search_tool(calls),
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", _passthrough_fetch
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        _passthrough_fetch,
     )
     await _run_direct_search(
         "etf fees",
@@ -324,11 +337,12 @@ async def test_direct_search_tags_documents_with_their_leg(monkeypatch):
         ]
     }
     monkeypatch.setattr(
-        "src.internal.servers.web.app.search_tool",
+        "src.internal.service.web_search_flow_service.search_tool",
         _recording_search_tool([], answers),
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", _passthrough_fetch
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        _passthrough_fetch,
     )
     docs = await _run_direct_search(
         "etf fees",
@@ -355,10 +369,10 @@ async def test_direct_search_keeps_leg_tags_through_the_real_page_fetch(monkeypa
         return "FETCHED BODY"
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app.search_tool",
+        "src.internal.service.web_search_flow_service.search_tool",
         _recording_search_tool([], answers),
     )
-    monkeypatch.setattr("src.internal.tools.search.fetch_url", fake_fetch_url)
+    monkeypatch.setattr("src.internal.core.tools.search.fetch_url", fake_fetch_url)
     docs = await _run_direct_search(
         "etf fees",
         source_provider="serpapi",
@@ -376,13 +390,15 @@ async def test_hybrid_scopes_each_expanded_query_once(monkeypatch):
     monkeypatch.setenv("AGENTIC_SEARCH_CATEGORY_SITES", "1")
     calls: list = []
     monkeypatch.setattr(
-        "src.internal.servers.web.app.search_tool", _recording_search_tool(calls)
+        "src.internal.service.web_search_flow_service.search_tool",
+        _recording_search_tool(calls),
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", _passthrough_fetch
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        _passthrough_fetch,
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app._expanded_queries",
+        "src.internal.service.web_search_flow_service._expanded_queries",
         lambda query, llm: [query, f"{query} alt"],
     )
     await _run_hybrid_search(
@@ -420,7 +436,8 @@ def _small_hybrid_wait(monkeypatch, wait_seconds: float) -> None:
         )
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.get_timeout_policies", lambda: policies
+        "src.internal.service.web_search_flow_service.get_timeout_policies",
+        lambda: policies,
     )
 
 
@@ -435,12 +452,16 @@ async def test_hybrid_slow_fallback_keeps_restricted_results(monkeypatch):
         await asyncio.sleep(5)  # the suffix fallback outlives the leg budget
         return []
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", fake)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", _passthrough_fetch
+        "src.internal.service.web_search_flow_service.search_tool", fake
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app._expanded_queries", lambda query, llm: [query]
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        _passthrough_fetch,
+    )
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service._expanded_queries",
+        lambda query, llm: [query],
     )
     _small_hybrid_wait(monkeypatch, 0.2)
     result = await asyncio.wait_for(
@@ -465,10 +486,12 @@ async def test_hybrid_auto_browser_fallback_gets_the_suffix_query(monkeypatch):
     monkeypatch.setenv("AGENTIC_SEARCH_CATEGORY_SITES", "1")
     calls: list = []
     monkeypatch.setattr(
-        "src.internal.servers.web.app.search_tool", _recording_search_tool(calls)
+        "src.internal.service.web_search_flow_service.search_tool",
+        _recording_search_tool(calls),
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app._expanded_queries", lambda query, llm: [query]
+        "src.internal.service.web_search_flow_service._expanded_queries",
+        lambda query, llm: [query],
     )
     browser_queries: list[str] = []
 
@@ -477,7 +500,7 @@ async def test_hybrid_auto_browser_fallback_gets_the_suffix_query(monkeypatch):
         return []
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_browser_search", fake_browser
+        "src.internal.service.web_search_flow_service._run_browser_search", fake_browser
     )
     await _run_hybrid_search(
         "etf fees",
@@ -550,7 +573,8 @@ def _capture_kwarg(monkeypatch, target: str, captured: dict) -> None:
         captured["domain"] = kwargs.get("domain")
         return []
 
-    monkeypatch.setattr(f"src.internal.servers.web.app.{target}", fake)
+    monkeypatch.setattr(f"src.app.http.web_app.{target}", fake)
+    monkeypatch.setattr(web_search_flow_service, target, fake)
 
 
 def test_explicit_search_tool_mode_forwards_the_domain(client, monkeypatch):
@@ -571,13 +595,16 @@ def test_explicit_hybrid_mode_forwards_the_domain(client, monkeypatch):
     async def fake_hybrid(query, **kwargs):
         captured["query"] = query
         captured["domain"] = kwargs.get("domain")
-        from src.internal.servers.web.app import _HybridSearchResult
+        from src.internal.service.web_search_flow_service import _HybridSearchResult
 
         return _HybridSearchResult(
             executed_queries=[query], documents=[], status="empty", ranking={}
         )
 
-    monkeypatch.setattr("src.internal.servers.web.app._run_hybrid_search", fake_hybrid)
+    monkeypatch.setattr("src.app.http.web_app._run_hybrid_search", fake_hybrid)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_hybrid_search", web_app._run_hybrid_search
+    )
     client.post(
         "/api/agent",
         json={"query": "etf fees", "mode": "hybrid_search", "domain": "finance"},
@@ -588,7 +615,8 @@ def test_explicit_hybrid_mode_forwards_the_domain(client, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_auto_pipeline_forwards_the_domain_to_the_hybrid_leaf(monkeypatch):
-    from src.internal.servers.web.app import _auto_search_pipeline, _HybridSearchResult
+    from src.app.http.web_app import _auto_search_pipeline
+    from src.internal.service.web_search_flow_service import _HybridSearchResult
 
     captured: dict = {}
 
@@ -598,7 +626,10 @@ async def test_auto_pipeline_forwards_the_domain_to_the_hybrid_leaf(monkeypatch)
             executed_queries=[query], documents=[], status="empty", ranking={}
         )
 
-    monkeypatch.setattr("src.internal.servers.web.app._run_hybrid_search", fake_hybrid)
+    monkeypatch.setattr("src.app.http.web_app._run_hybrid_search", fake_hybrid)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_hybrid_search", web_app._run_hybrid_search
+    )
     await _auto_search_pipeline(
         "etf fees",
         llm=None,
@@ -636,7 +667,9 @@ async def test_direct_or_escalate_forwards_the_domain_to_external_fallback(monke
     unreachable" rather than a visible failure, so this asserts the parameter
     exists and arrives at the external fallback.
     """
-    from src.internal.servers.web.app import _run_search_direct_or_escalate
+    from src.internal.service.web_search_flow_service import (
+        _run_search_direct_or_escalate,
+    )
 
     seen: list[tuple[str, str | None]] = []
 
@@ -647,8 +680,14 @@ async def test_direct_or_escalate_forwards_the_domain_to_external_fallback(monke
     async def fake_agent(*_a, **_k):
         return ("answer", [], [], "search", {})
 
-    monkeypatch.setattr("src.internal.servers.web.app._run_direct_search", fake_direct)
-    monkeypatch.setattr("src.internal.servers.web.app._run_search_agent", fake_agent)
+    monkeypatch.setattr("src.app.http.web_app._run_direct_search", fake_direct)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_direct_search", web_app._run_direct_search
+    )
+    monkeypatch.setattr("src.app.http.web_app._run_search_agent", fake_agent)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_search_agent", web_app._run_search_agent
+    )
     await _run_search_direct_or_escalate(
         "etf fees",
         manager=object(),
@@ -715,10 +754,12 @@ async def test_direct_search_default_sends_both_legs(monkeypatch):
     monkeypatch.delenv("AGENTIC_SEARCH_CATEGORY_SITES", raising=False)
     calls: list = []
     monkeypatch.setattr(
-        "src.internal.servers.web.app.search_tool", _recording_search_tool(calls)
+        "src.internal.service.web_search_flow_service.search_tool",
+        _recording_search_tool(calls),
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", _passthrough_fetch
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        _passthrough_fetch,
     )
     await _run_direct_search(
         "etf fees",
@@ -779,7 +820,9 @@ def test_bad_domains_are_rejected_before_any_search(client, monkeypatch, body):
         called.append(1)
         return []
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", boom)
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service.search_tool", boom
+    )
     r = client.post("/api/agent", json={"query": "q", "mode": "search_tool", **body})
     assert r.status_code == 400
     assert called == []
@@ -806,11 +849,12 @@ async def test_direct_search_fans_out_and_tags_categories(monkeypatch):
     }
     calls: list = []
     monkeypatch.setattr(
-        "src.internal.servers.web.app.search_tool",
+        "src.internal.service.web_search_flow_service.search_tool",
         _recording_search_tool(calls, answers),
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", _passthrough_fetch
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        _passthrough_fetch,
     )
     docs = await _run_direct_search(
         "q",
@@ -830,13 +874,15 @@ async def test_hybrid_several_categories_scope_only_the_original_query(monkeypat
     monkeypatch.setenv("AGENTIC_SEARCH_CATEGORY_SITES", "0")
     calls: list = []
     monkeypatch.setattr(
-        "src.internal.servers.web.app.search_tool", _recording_search_tool(calls)
+        "src.internal.service.web_search_flow_service.search_tool",
+        _recording_search_tool(calls),
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", _passthrough_fetch
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        _passthrough_fetch,
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app._expanded_queries",
+        "src.internal.service.web_search_flow_service._expanded_queries",
         lambda query, llm: [query, f"{query} alt"],
     )
     browser: list = []
@@ -846,7 +892,7 @@ async def test_hybrid_several_categories_scope_only_the_original_query(monkeypat
         return []
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_browser_search", fake_browser
+        "src.internal.service.web_search_flow_service._run_browser_search", fake_browser
     )
     await _run_hybrid_search(
         "q",
@@ -906,10 +952,10 @@ def test_single_entry_domains_echoes_null(client, monkeypatch):
 
 
 def test_auto_mode_forwards_several_domains_to_the_search_leaf(client, monkeypatch):
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.SEARCH),
     )
     captured: dict = {}
@@ -919,7 +965,8 @@ def test_auto_mode_forwards_several_domains_to_the_search_leaf(client, monkeypat
         return "answer", [], [], "search", {}
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_search_direct_or_escalate", fake_search
+        "src.internal.service.web_search_flow_service._run_search_direct_or_escalate",
+        fake_search,
     )
     client.post("/api/agent", json={"query": "q", "domains": ["news", "code"]})
     assert captured["domain"] == ("news", "code")
@@ -937,9 +984,7 @@ def _patch_resolver(monkeypatch, selected, status="ok"):
             return list(selected), {"selected": list(selected), "status": status}
         return domains, None
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.resolve_auto_domains", fake_resolve
-    )
+    monkeypatch.setattr("src.app.http.web_app.resolve_auto_domains", fake_resolve)
     return seen
 
 
@@ -1016,7 +1061,9 @@ def test_auto_mixed_with_names_is_rejected_before_any_search(client, monkeypatch
         called.append(1)
         return []
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", boom)
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service.search_tool", boom
+    )
     r = client.post(
         "/api/agent",
         json={"query": "q", "mode": "search_tool", "domains": ["auto", "news"]},

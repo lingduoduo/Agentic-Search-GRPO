@@ -50,13 +50,13 @@ python3 -m examples.run_agentic_search \
 
 ```bash
 # Demo — TF-IDF over a local corpus (no Java, no FAISS)
-python3 -m src.internal.servers.retrieval.demo --corpus_path data/corpus.jsonl
+python3 -m src.app.http.retrieval_demo --corpus_path data/corpus.jsonl
 
 # Hybrid — RRF-fused dense E5 + sparse TF-IDF (add --no-dense for TF-IDF only)
-python3 -m src.internal.servers.retrieval.hybrid --corpus_path data/corpus.jsonl
+python3 -m src.app.http.retrieval_hybrid --corpus_path data/corpus.jsonl
 
 # Standalone cross-encoder reranker
-python3 -m src.internal.servers.retrieval.rerank
+python3 -m src.app.http.retrieval_rerank
 ```
 
 ### Run a deterministic search trace (no model required)
@@ -92,7 +92,7 @@ python3 -m examples.run_grpo_training_pipeline
 ### SearchClient — async HTTP client
 
 ```python
-from src.context.retrieval.client import SearchClient, SearchClientConfig
+from src.internal.core.rag.retrieval.client import SearchClient, SearchClientConfig
 
 client = SearchClient(SearchClientConfig(url="http://localhost:8000/retrieve", topk=5))
 results = await client.retrieve_one("What is BM25?")
@@ -102,7 +102,7 @@ results = await client.retrieve_one("What is BM25?")
 ### HybridRetriever — in-process dense + sparse fusion
 
 ```python
-from src.internal.document_index.hybrid_retriever import HybridRetriever, HybridRetrieverConfig
+from src.internal.core.indexing.hybrid_retriever import HybridRetriever, HybridRetrieverConfig
 
 retriever = HybridRetriever(HybridRetrieverConfig(
     dense_index_path="indexes/dense",
@@ -116,8 +116,8 @@ results = retriever.retrieve("machine learning for IR")
 ### SearchAgentLoop — multi-turn research loop
 
 ```python
-from src.agents.search import SearchAgentLoop
-from src.agents.base import AgentLoopConfig
+from src.internal.core.agent.search import SearchAgentLoop
+from src.internal.core.agent.base import AgentLoopConfig
 
 loop = SearchAgentLoop(AgentLoopConfig(
     model=server_manager,
@@ -141,8 +141,8 @@ export SERP_API_KEY=...      # SerpAPI (alternative)
 Start the web search server:
 
 ```bash
-python3 -m src.internal.servers.web_search.google   # Google Custom Search
-python3 -m src.internal.servers.web_search.serp     # SerpAPI
+python3 -m src.app.http.web_search_google   # Google Custom Search
+python3 -m src.app.http.web_search_serp     # SerpAPI
 ```
 
 ## When to Use Each Mode

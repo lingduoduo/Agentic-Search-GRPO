@@ -7,7 +7,7 @@ import json
 import numpy as np
 import pytest
 
-from src.model.pre_training.categories.evaluation import (
+from src.training.pre_training.categories.evaluation import (
     V2_BAR_HIT,
     V2_BAR_MEAN_PICKS,
     V2_BAR_PRECISION,
@@ -16,7 +16,7 @@ from src.model.pre_training.categories.evaluation import (
     load_multilabel_queries,
     tune_multilabel,
 )
-from src.model.pre_training.categories.model import CategoryExample, CategoryIndex
+from src.training.pre_training.categories.model import CategoryExample, CategoryIndex
 
 
 def _write(tmp_path, queries, marker="category_selection_v2"):
@@ -141,7 +141,7 @@ def test_tuning_falls_back_when_nothing_is_feasible():
 
 
 def test_choice_filters_infeasible_points_before_maximizing_hit():
-    from src.model.pre_training.categories.evaluation import _choose_tuning
+    from src.training.pre_training.categories.evaluation import _choose_tuning
 
     grid = [
         {
@@ -167,7 +167,7 @@ def test_choice_filters_infeasible_points_before_maximizing_hit():
 
 
 def test_feasibility_bounds_are_inclusive():
-    from src.model.pre_training.categories.evaluation import _feasible
+    from src.training.pre_training.categories.evaluation import _feasible
 
     assert _feasible({"precision": 0.60, "mean_picks": 2.0})
     assert not _feasible({"precision": 0.5999, "mean_picks": 2.0})
@@ -208,7 +208,7 @@ def _same_vector_encoder(texts):
 
 
 def test_leakage_against_has_no_allowlist_and_checks_dev(tmp_path):
-    from src.model.pre_training.categories.evaluation import find_leakage_multilabel
+    from src.training.pre_training.categories.evaluation import find_leakage_multilabel
 
     # The round-one allowlisted pair is flagged against a v2 file.
     ex, test, dev = _leak_files(
@@ -300,7 +300,7 @@ def test_v2_files_load_and_test_set_has_three_per_category():
 
 def _collisions(examples, dev, test):
     """Example or dev texts that normalize equal to a test query."""
-    from src.model.pre_training.categories.model import _normalize
+    from src.training.pre_training.categories.model import _normalize
 
     keys = {_normalize(t) for t in test}
     return [
@@ -375,8 +375,8 @@ def test_loader_rejects_malformed_records_with_value_error(tmp_path, record, msg
 
 def _cli_setup(tmp_path, monkeypatch, ids):
     """Tiny one-hot index on disk + v2 labels; encoder maps query text -> vector."""
-    from src.model.pre_training.categories import evaluation
-    from src.model.pre_training.categories.model import INDEX_FILENAME
+    from src.training.pre_training.categories import evaluation
+    from src.training.pre_training.categories.model import INDEX_FILENAME
 
     _index().save(tmp_path / "index" / INDEX_FILENAME)
     vec = {"qa": [1.0, 0.0, 0.0], "qb": [0.0, 0.0, 1.0]}
@@ -417,7 +417,7 @@ def _sha256(path):
 
 
 def test_tune_v2_refuses_test_set_ids(tmp_path, monkeypatch, capsys):
-    from src.model.pre_training.categories import cli
+    from src.training.pre_training.categories import cli
 
     index, labels = _cli_setup(tmp_path, monkeypatch, ["d-news-1", "t-code-1"])
     report = tmp_path / "tuning.json"
@@ -432,7 +432,7 @@ def test_tune_v2_refuses_test_set_ids(tmp_path, monkeypatch, capsys):
 def test_tune_v2_refuses_the_committed_test_file(tmp_path, monkeypatch, capsys):
     from pathlib import Path
 
-    from src.model.pre_training.categories import cli
+    from src.training.pre_training.categories import cli
 
     index, _ = _cli_setup(tmp_path, monkeypatch, ["d-1", "d-2"])
     repo = Path(__file__).resolve().parents[2]
@@ -447,7 +447,7 @@ def test_tune_v2_refuses_the_committed_test_file(tmp_path, monkeypatch, capsys):
 
 
 def test_tune_v2_on_dev_ids_runs_and_records_label_provenance(tmp_path, monkeypatch):
-    from src.model.pre_training.categories import cli
+    from src.training.pre_training.categories import cli
 
     index, labels = _cli_setup(tmp_path, monkeypatch, ["d-news-1", "d-code-1"])
     report = tmp_path / "tuning.json"
@@ -460,7 +460,7 @@ def test_tune_v2_on_dev_ids_runs_and_records_label_provenance(tmp_path, monkeypa
 
 
 def test_evaluate_v2_report_split_bar_and_inclusive_pass(tmp_path, monkeypatch):
-    from src.model.pre_training.categories import cli
+    from src.training.pre_training.categories import cli
 
     index, labels = _cli_setup(tmp_path, monkeypatch, ["t-news-1", "t-code-1"])
     report = tmp_path / "eval.json"
@@ -487,7 +487,7 @@ def test_evaluate_v2_report_split_bar_and_inclusive_pass(tmp_path, monkeypatch):
 def test_leakage_cli_against_uses_v2_check_and_labels_uses_round_one(
     tmp_path, monkeypatch
 ):
-    from src.model.pre_training.categories import cli, evaluation
+    from src.training.pre_training.categories import cli, evaluation
 
     monkeypatch.setattr(evaluation, "encode_texts", _same_vector_encoder)
     example = "best time to visit iceland"
@@ -506,7 +506,7 @@ def test_leakage_cli_against_uses_v2_check_and_labels_uses_round_one(
 
 
 def test_leakage_cli_needs_labels_or_against(tmp_path):
-    from src.model.pre_training.categories import cli
+    from src.training.pre_training.categories import cli
 
     ex, _, _ = _leak_files(tmp_path, "a", "b", "c")
     with pytest.raises(SystemExit) as exc:
@@ -515,7 +515,7 @@ def test_leakage_cli_needs_labels_or_against(tmp_path):
 
 
 def test_tune_v2_refuses_the_test_path_even_with_dev_ids(tmp_path, monkeypatch):
-    from src.model.pre_training.categories import cli
+    from src.training.pre_training.categories import cli
 
     index, labels = _cli_setup(tmp_path, monkeypatch, ["d-news-1", "d-code-1"])
     monkeypatch.setattr(cli, "V2_TEST_LABELS", labels.resolve())

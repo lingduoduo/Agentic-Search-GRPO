@@ -1,6 +1,6 @@
 """A browser-search server without playwright-cli must say so, not return nothing.
 
-`browser.py` shells out to a `playwright-cli` binary. Nothing declares it: the
+The browser provider shells out to a `playwright-cli` binary. Nothing declares it: the
 `playwright` pip wheel does not provide it (that ships `playwright`), and the
 container installs no such tool -- so the browser provider could never work
 there. #628 removed the mis-declared wheel, which made the gap visible without
@@ -18,11 +18,11 @@ from __future__ import annotations
 
 import pytest
 
-from src.internal.servers.web_search.browser import (
+from src.app.http.web_search_browser import playwright_cli_available
+from src.internal.core.retrievers.web_search.browser import (
     BrowserSearchConfig,
     BrowserSearchEngine,
     BrowserSearchUnavailableError,
-    playwright_cli_available,
 )
 
 
@@ -32,7 +32,7 @@ def _engine() -> BrowserSearchEngine:
 
 def test_a_missing_binary_raises_an_error_that_names_it(monkeypatch):
     monkeypatch.setattr(
-        "src.internal.servers.web_search.browser.PLAYWRIGHT_CMD",
+        "src.internal.core.retrievers.web_search.browser.PLAYWRIGHT_CMD",
         "playwright-cli-does-not-exist",
     )
 
@@ -51,7 +51,7 @@ def test_the_error_survives_the_search_path_as_a_distinct_signal(monkeypatch):
     absent, so the absence is re-raised rather than swallowed.
     """
     monkeypatch.setattr(
-        "src.internal.servers.web_search.browser.PLAYWRIGHT_CMD",
+        "src.internal.core.retrievers.web_search.browser.PLAYWRIGHT_CMD",
         "playwright-cli-does-not-exist",
     )
 
@@ -74,17 +74,17 @@ def test_a_real_search_failure_still_degrades_to_no_results(monkeypatch):
 def test_availability_is_reportable_without_running_a_search(monkeypatch):
     """main() checks this before serving; a server that cannot work should not start."""
     monkeypatch.setattr(
-        "src.internal.servers.web_search.browser.PLAYWRIGHT_CMD",
+        "src.app.http.web_search_browser.PLAYWRIGHT_CMD",
         "playwright-cli-does-not-exist",
     )
     assert playwright_cli_available() is False
 
-    monkeypatch.setattr("src.internal.servers.web_search.browser.PLAYWRIGHT_CMD", "sh")
+    monkeypatch.setattr("src.app.http.web_search_browser.PLAYWRIGHT_CMD", "sh")
     assert playwright_cli_available() is True
 
 
 def test_main_refuses_to_serve_without_the_binary(monkeypatch):
-    from src.internal.servers.web_search import browser
+    from src.app.http import web_search_browser as browser
 
     monkeypatch.setattr(browser, "PLAYWRIGHT_CMD", "playwright-cli-does-not-exist")
     monkeypatch.setattr(browser, "load_environment", lambda: None)

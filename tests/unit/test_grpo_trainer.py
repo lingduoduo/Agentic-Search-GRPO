@@ -9,7 +9,7 @@ import pytest
 pytest.importorskip("torch")
 import torch
 
-from src.model.post_training.grpo.training import (
+from src.training.post_training.grpo.training import (
     Policy,
     compute_group_advantages,
     grpo_clipped_policy_loss,

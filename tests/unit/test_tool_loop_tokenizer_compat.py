@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import asyncio
 
-from src.agents import ToolAgentLoop, ToolAgentLoopConfig
+from src.internal.core.agent import ToolAgentLoop, ToolAgentLoopConfig
 
 
 class _BatchEncoding(dict):

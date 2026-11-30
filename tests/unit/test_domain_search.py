@@ -5,11 +5,11 @@ import json
 
 import pytest
 
-from src.internal.tools.base import FunctionTool, InvalidToolInput, ToolEffect
-from src.internal.tools.search import DomainSearch
-from src.internal.tools.search import SearchPage
-from src.internal.tools.search import AVAILABLE_DOMAINS
-from src.internal.tools.search import restricted_query
+from src.internal.core.tools.base import FunctionTool, InvalidToolInput, ToolEffect
+from src.internal.core.tools.search import DomainSearch
+from src.internal.core.tools.search import SearchPage
+from src.internal.core.tools.search import AVAILABLE_DOMAINS
+from src.internal.core.tools.search import restricted_query
 
 
 @pytest.fixture
@@ -204,7 +204,7 @@ async def test_backend_error_is_not_reported_as_empty_results(service):
 
 @pytest.mark.asyncio
 async def test_finance_route_reuses_real_stock_tool(monkeypatch):
-    from src.internal.tools.public_data import market
+    from src.internal.core.tools.public_data import market
 
     calls = []
 
@@ -273,7 +273,7 @@ async def test_batch_cancellation_cancels_workers(service, monkeypatch):
     ],
 )
 def test_legacy_tag_alias(tag, canonical):
-    from src.internal.tools.search import normalize_search_tag
+    from src.internal.core.tools.search import normalize_search_tag
 
     assert normalize_search_tag(tag) == canonical
 
@@ -377,7 +377,7 @@ async def test_web_capability_keeps_restricted_results_when_fallback_errors(
 
 def test_default_service_never_scopes_through_the_browser(monkeypatch):
     built = []
-    import src.internal.tools.search as module
+    import src.internal.core.tools.search as module
 
     real = module.make_web_cascade_search
     monkeypatch.setattr(
@@ -509,7 +509,9 @@ def _patch_search_resolver(monkeypatch, selected, status="ok"):
             return list(selected), {"selected": list(selected), "status": status}
         return domains, None
 
-    monkeypatch.setattr("src.internal.tools.search.resolve_auto_domains", fake_resolve)
+    monkeypatch.setattr(
+        "src.internal.core.tools.search.resolve_auto_domains", fake_resolve
+    )
     return seen
 
 

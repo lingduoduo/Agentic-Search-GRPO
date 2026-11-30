@@ -1,5 +1,5 @@
 # tests/unit/db/test_memory_trajectories.py
-from src.internal.db.store import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 
 
 def test_trajectory_round_trip_newest_first():

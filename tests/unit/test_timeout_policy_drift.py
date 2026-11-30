@@ -6,30 +6,30 @@ import pathlib
 import pytest
 
 MIGRATED = [
-    "src/internal/tools/public_data/_http.py",
-    "src/internal/tools/public_data/geo.py",
-    "src/internal/tools/search.py",
-    "src/internal/tools/routing_tools.py",
-    "src/internal/tools/api.py",
-    "src/internal/tools/mcp_client.py",
-    "src/context/retrieval/client.py",
-    "src/context/retrieval/search_runner.py",
-    "src/agents/search/search.py",
-    "src/agents/generation/single_turn.py",
-    "src/internal/search/stages.py",
-    "src/internal/llm/multi_llm.py",
-    "src/model/serving.py",
-    "src/agents/search/agentic_rag.py",
-    "src/context/models.py",
-    "src/agents/tool/tool_calling.py",
-    "src/agents/tool/recovery.py",
-    "src/internal/servers/web/tool_approval.py",
-    "src/context/tool_evidence.py",
-    "src/context/pipeline.py",
-    "src/internal/servers/sse.py",
-    "src/internal/servers/web/app.py",
-    "src/internal/servers/web/tool_agent_runner.py",
-    "src/internal/servers/web/readiness.py",
+    "src/internal/core/tools/public_data/_http.py",
+    "src/internal/core/tools/public_data/geo.py",
+    "src/internal/core/tools/search.py",
+    "src/internal/core/tools/routing_tools.py",
+    "src/internal/core/tools/api.py",
+    "src/internal/core/tools/mcp_client.py",
+    "src/internal/core/rag/retrieval/client.py",
+    "src/internal/core/rag/retrieval/search_runner.py",
+    "src/internal/core/agent/search/search.py",
+    "src/internal/core/agent/generation/single_turn.py",
+    "src/internal/core/rag/session/stages.py",
+    "src/internal/core/language_model/multi_llm.py",
+    "src/internal/core/language_model/serving.py",
+    "src/internal/core/agent/search/agentic_rag.py",
+    "src/internal/core/rag/models.py",
+    "src/internal/core/agent/tool/tool_calling.py",
+    "src/internal/core/agent/tool/recovery.py",
+    "src/internal/service/tool_approval_service.py",
+    "src/internal/core/rag/tool_evidence.py",
+    "src/internal/core/rag/retrieval_pipeline.py",
+    "src/internal/service/sse_service.py",
+    "src/app/http/web_app.py",
+    "src/internal/service/tool_agent_service.py",
+    "src/internal/service/readiness_service.py",
 ]
 POLICY_WORDS = (
     "timeout",
@@ -46,18 +46,18 @@ ALLOWED = {
     # PublicDataError.attempts: how many attempts a raised error reports having
     # made (a bookkeeping default of 1), not the tools.public_data.max_attempts
     # retry-loop policy.
-    "src/internal/tools/public_data/_http.py:68 attempts",
+    "src/internal/core/tools/public_data/_http.py:68 attempts",
     # _unavailable_result's `retries` parameter: the retry_count to report on an
     # already-decided unavailable outcome (0 = none happened), not a policy default.
-    "src/agents/tool/tool_calling.py:569 retries",
+    "src/internal/core/agent/tool/tool_calling.py:573 retries",
     # RecoveryState.retries: a per-run counter initialized to 0, not a
     # tool_loop.recovery.max_retries policy default.
-    "src/agents/tool/recovery.py:94 retries",
+    "src/internal/core/agent/tool/recovery.py:94 retries",
     # heartbeat_thread.join(timeout=0.1): grace period to let the heartbeat
     # thread notice stop_event after generation finishes, not the
     # llm.local_heartbeat_seconds interval itself (already read from policy a
     # few lines above) and not any other schema key.
-    "src/model/serving.py:626 timeout",
+    "src/internal/core/language_model/serving.py:626 timeout",
 }
 
 

@@ -15,7 +15,7 @@ async def test_run_feedback_grpo_step_wires_and_saves(monkeypatch, tmp_path):
         types.SimpleNamespace(question="q2", ground_truth="a2", metadata={"m": 2}),
     ]
     monkeypatch.setattr(
-        "src.model.post_training.data.load_feedback_examples", lambda *a, **k: ex
+        "src.training.post_training.data.load_feedback_examples", lambda *a, **k: ex
     )
 
     trainer = MagicMock()
@@ -23,7 +23,7 @@ async def test_run_feedback_grpo_step_wires_and_saves(monkeypatch, tmp_path):
     trainer.policy = MagicMock()
     trainer.tokenizer = MagicMock()
     monkeypatch.setattr(
-        "src.model.post_training.grpo.training.SearchAgentGRPOTrainer.from_pretrained",
+        "src.training.post_training.grpo.training.SearchAgentGRPOTrainer.from_pretrained",
         lambda *a, **k: trainer,
     )
 

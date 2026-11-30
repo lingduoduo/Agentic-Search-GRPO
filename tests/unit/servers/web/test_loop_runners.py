@@ -12,17 +12,17 @@ import types
 import pytest
 from unittest.mock import AsyncMock, MagicMock
 
-from src.agents.search import AgenticRAGResult
-from src.agents.core.base import AgentLoopOutput
-from src.context.models import (
+from src.internal.core.agent.search import AgenticRAGResult
+from src.internal.core.agent.core.base import AgentLoopOutput
+from src.internal.core.rag.models import (
     ChatMessage,
     ContextDocument,
     SearchContextBundle,
     SearchFilters,
 )
-from src.context.search import SearchResult
-from src.internal.servers.web import app as web_app
-from src.internal.tools import routing_tools as web_app_routing_tools
+from src.internal.core.rag.search_state import SearchResult
+from src.app.http import web_app
+from src.internal.core.tools import routing_tools as web_app_routing_tools
 
 
 def _search_output(
@@ -50,7 +50,7 @@ async def test_run_search_agent_returns_canonical_tuple(monkeypatch):
         results=[SearchResult(contents="Title\nbody", url=None)]
     )
     monkeypatch.setattr(
-        "src.agents.search.SearchAgentLoop.run",
+        "src.internal.core.agent.search.SearchAgentLoop.run",
         AsyncMock(return_value=_search_output(rounds=[[ctx]])),
     )
     answer, citations, documents, intent, extra = await web_app._run_search_agent(
@@ -76,7 +76,7 @@ async def test_run_search_agent_returns_canonical_tuple(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_run_search_agent_folds_leading_summary_into_system_prompt(monkeypatch):
-    from src.internal.memory.working import SUMMARY_PREFIX
+    from src.internal.core.memory.working import SUMMARY_PREFIX
 
     captured = {}
 
@@ -85,7 +85,7 @@ async def test_run_search_agent_folds_leading_summary_into_system_prompt(monkeyp
         captured["messages"] = messages
         return _search_output()
 
-    monkeypatch.setattr("src.agents.search.SearchAgentLoop.run", fake_run)
+    monkeypatch.setattr("src.internal.core.agent.search.SearchAgentLoop.run", fake_run)
     await web_app._run_search_agent(
         "q",
         manager=object(),
@@ -109,7 +109,7 @@ async def test_run_search_agent_folds_leading_summary_into_system_prompt(monkeyp
 async def test_run_search_agent_without_summary_keeps_default_system_prompt(
     monkeypatch,
 ):
-    from src.internal.memory.working import SUMMARY_PREFIX
+    from src.internal.core.memory.working import SUMMARY_PREFIX
 
     captured = {}
 
@@ -118,7 +118,7 @@ async def test_run_search_agent_without_summary_keeps_default_system_prompt(
         captured["messages"] = messages
         return _search_output()
 
-    monkeypatch.setattr("src.agents.search.SearchAgentLoop.run", fake_run)
+    monkeypatch.setattr("src.internal.core.agent.search.SearchAgentLoop.run", fake_run)
     await web_app._run_search_agent(
         "q",
         manager=object(),
@@ -143,7 +143,7 @@ async def test_run_agentic_rag_returns_canonical_tuple(monkeypatch):
         context=SearchContextBundle(query="q", documents=[]),
     )
     monkeypatch.setattr(
-        "src.agents.search.agentic_rag.AgenticRAGLoop.run",
+        "src.internal.core.agent.search.agentic_rag.AgenticRAGLoop.run",
         AsyncMock(return_value=result),
     )
     answer, citations, documents, intent, extra = await web_app._run_agentic_rag(
@@ -175,7 +175,7 @@ async def test_run_agentic_rag_labels_document_source(monkeypatch):
         context=SearchContextBundle(query="q", documents=[doc]),
     )
     monkeypatch.setattr(
-        "src.agents.search.agentic_rag.AgenticRAGLoop.run",
+        "src.internal.core.agent.search.agentic_rag.AgenticRAGLoop.run",
         AsyncMock(return_value=result),
     )
     _, _, documents, _, _ = await web_app._run_agentic_rag(
@@ -232,7 +232,9 @@ async def test_run_agentic_rag_threads_access_filters_into_loop(monkeypatch):
             context=SearchContextBundle(query=question, documents=[]),
         )
 
-    monkeypatch.setattr("src.agents.search.agentic_rag.AgenticRAGLoop.run", fake_run)
+    monkeypatch.setattr(
+        "src.internal.core.agent.search.agentic_rag.AgenticRAGLoop.run", fake_run
+    )
     await web_app._run_agentic_rag(
         "q",
         llm=MagicMock(),
@@ -265,7 +267,9 @@ async def test_run_agentic_rag_forwards_on_claim_to_the_loop(monkeypatch):
             context=SearchContextBundle(query=question, documents=[]),
         )
 
-    monkeypatch.setattr("src.agents.search.agentic_rag.AgenticRAGLoop.run", fake_run)
+    monkeypatch.setattr(
+        "src.internal.core.agent.search.agentic_rag.AgenticRAGLoop.run", fake_run
+    )
     callback = lambda text: None  # noqa: E731
 
     await web_app._run_agentic_rag(
@@ -292,7 +296,7 @@ async def test_run_tool_agent_exposes_assistant_fallback(monkeypatch):
         trajectory_messages=[{"role": "assistant", "content": "fallback text"}],
     )
     monkeypatch.setattr(
-        "src.agents.tool.tool_calling.ToolAgentLoop.run",
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run",
         AsyncMock(return_value=output),
     )
     answer, citations, documents, intent, extra = await web_app._run_tool_agent(
@@ -349,7 +353,7 @@ def _capture_tool_agent_loop(monkeypatch):
             captured["sampling_params"] = dict(sampling_params)
             return output
 
-    monkeypatch.setattr("src.agents.tool.ToolAgentLoop", _SpyLoop)
+    monkeypatch.setattr("src.internal.core.agent.tool.ToolAgentLoop", _SpyLoop)
     return captured
 
 
@@ -373,12 +377,12 @@ async def _run(monkeypatch, *, history=None, with_search_tool=True):
 async def test_tool_agent_sees_exactly_one_corpus_search_tool(
     monkeypatch, with_search_tool
 ):
-    from src.internal.tools.knowledge_base import seed_tools, tool_knowledge_base
-    from src.internal.tools.registry import ToolRegistry
+    from src.internal.core.tools.knowledge_base import seed_tools, tool_knowledge_base
+    from src.internal.core.tools.registry import ToolRegistry
 
     registry = ToolRegistry()
     seed_tools(registry, tools=tool_knowledge_base(llm=MagicMock()))
-    monkeypatch.setattr("src.internal.tools.tool_registry", registry)
+    monkeypatch.setattr("src.internal.core.tools.tool_registry", registry)
 
     captured = await _run(monkeypatch, with_search_tool=with_search_tool)
     names = [t.name for t in captured["tools"]]
@@ -394,8 +398,8 @@ async def test_tool_agent_sees_exactly_one_corpus_search_tool(
 
 @pytest.mark.asyncio
 async def test_tool_agent_keeps_externally_registered_tools(monkeypatch):
-    from src.internal.tools.base import FunctionTool
-    from src.internal.tools.registry import ToolRegistry
+    from src.internal.core.tools.base import FunctionTool
+    from src.internal.core.tools.registry import ToolRegistry
 
     async def _noop() -> str:
         return ""
@@ -409,7 +413,7 @@ async def test_tool_agent_keeps_externally_registered_tools(monkeypatch):
             parameters={"type": "object", "properties": {}},
         )
     )
-    monkeypatch.setattr("src.internal.tools.tool_registry", registry)
+    monkeypatch.setattr("src.internal.core.tools.tool_registry", registry)
 
     captured = await _run(monkeypatch)
     assert "jira_create_issue" in [t.name for t in captured["tools"]]
@@ -417,7 +421,7 @@ async def test_tool_agent_keeps_externally_registered_tools(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_tool_agent_prepends_tool_use_system_prompt(monkeypatch):
-    from src.internal.servers.web.tool_agent_runner import TOOL_AGENT_SYSTEM_PROMPT
+    from src.internal.service.tool_agent_service import TOOL_AGENT_SYSTEM_PROMPT
 
     captured = await _run(monkeypatch)
     assert captured["messages"][0] == {
@@ -431,7 +435,7 @@ async def test_tool_agent_prepends_tool_use_system_prompt(monkeypatch):
 async def test_tool_agent_merges_a_leading_system_message_after_its_own_prompt(
     monkeypatch,
 ):
-    from src.internal.servers.web.tool_agent_runner import TOOL_AGENT_SYSTEM_PROMPT
+    from src.internal.service.tool_agent_service import TOOL_AGENT_SYSTEM_PROMPT
 
     history = [types.SimpleNamespace(role="system", content="caller system prompt")]
     captured = await _run(monkeypatch, history=history)
@@ -443,8 +447,8 @@ async def test_tool_agent_merges_a_leading_system_message_after_its_own_prompt(
 
 @pytest.mark.asyncio
 async def test_tool_agent_merges_a_leading_working_memory_summary(monkeypatch):
-    from src.internal.memory.working import SUMMARY_PREFIX
-    from src.internal.servers.web.tool_agent_runner import TOOL_AGENT_SYSTEM_PROMPT
+    from src.internal.core.memory.working import SUMMARY_PREFIX
+    from src.internal.service.tool_agent_service import TOOL_AGENT_SYSTEM_PROMPT
 
     history = [types.SimpleNamespace(role="system", content=SUMMARY_PREFIX + "S")]
     captured = await _run(monkeypatch, history=history)
@@ -495,7 +499,7 @@ async def test_answer_budget_falls_back_when_config_lacks_the_field(monkeypatch)
         on_turn=None,
         with_search_tool=True,
     )
-    from src.internal.servers.web.tool_agent_runner import TOOL_AGENT_MAX_TOKENS
+    from src.internal.service.tool_agent_service import TOOL_AGENT_MAX_TOKENS
 
     assert captured["sampling_params"]["max_tokens"] == TOOL_AGENT_MAX_TOKENS
 
@@ -525,7 +529,7 @@ async def test_rollout_budget_leaves_room_for_tool_responses(monkeypatch):
 def test_generation_timeout_is_configurable():
     # The wall-clock stop, not the token budget, is what cuts long answers on
     # slow local hardware. It was hardcoded at 120s inside the server manager.
-    from src.internal.configs.app_configs import load_app_settings
+    from src.config.app_configs import load_app_settings
 
     assert load_app_settings({}).generation_timeout_seconds == 120.0
     assert (
@@ -538,8 +542,8 @@ def test_generation_timeout_is_configurable():
 
 @pytest.mark.asyncio
 async def test_tool_agent_withholds_user_scoped_tools_without_a_user(monkeypatch):
-    from src.internal.tools.base import FunctionTool
-    from src.internal.tools.registry import ToolRegistry
+    from src.internal.core.tools.base import FunctionTool
+    from src.internal.core.tools.registry import ToolRegistry
 
     async def _noop() -> str:
         return ""
@@ -554,7 +558,7 @@ async def test_tool_agent_withholds_user_scoped_tools_without_a_user(monkeypatch
         ),
         user_scoped=True,
     )
-    monkeypatch.setattr("src.internal.tools.tool_registry", registry)
+    monkeypatch.setattr("src.internal.core.tools.tool_registry", registry)
 
     captured = _capture_tool_agent_loop(monkeypatch)
     await web_app._run_tool_agent(
@@ -581,9 +585,9 @@ async def test_auto_routed_tool_strategy_defaults_to_no_user_scoped_tools(
     ``False``, so a caller that omits it — e.g. one that never resolved an
     authenticated user — fails closed instead of leaking user-scoped tools.
     """
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
-    from src.internal.tools.base import FunctionTool
-    from src.internal.tools.registry import ToolRegistry
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
+    from src.internal.core.tools.base import FunctionTool
+    from src.internal.core.tools.registry import ToolRegistry
 
     async def _noop() -> str:
         return ""
@@ -598,9 +602,9 @@ async def test_auto_routed_tool_strategy_defaults_to_no_user_scoped_tools(
         ),
         user_scoped=True,
     )
-    monkeypatch.setattr("src.internal.tools.tool_registry", registry)
+    monkeypatch.setattr("src.internal.core.tools.tool_registry", registry)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.TOOL),
     )
 
@@ -628,12 +632,12 @@ async def test_the_seeded_corpus_search_never_reaches_the_agent(monkeypatch):
     # The globally-seeded instance is built where no request identity exists,
     # so it is unfiltered. With with_search_tool=False the agent must get no
     # corpus search at all rather than that one.
-    from src.internal.tools.registry import ToolRegistry
-    from src.internal.tools.routing_tools import build_search_routing_tool
+    from src.internal.core.tools.registry import ToolRegistry
+    from src.internal.core.tools.routing_tools import build_search_routing_tool
 
     registry = ToolRegistry()
     registry.register(build_search_routing_tool(search_url="http://seeded/", top_k=5))
-    monkeypatch.setattr("src.internal.tools.tool_registry", registry)
+    monkeypatch.setattr("src.internal.core.tools.tool_registry", registry)
 
     captured = _capture_tool_agent_loop(monkeypatch)
     await web_app._run_tool_agent(
@@ -651,7 +655,7 @@ async def test_the_seeded_corpus_search_never_reaches_the_agent(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_the_request_bound_corpus_search_carries_the_filters(monkeypatch):
-    from src.context.models import SearchFilters
+    from src.internal.core.rag.models import SearchFilters
 
     built = {}
     real_builder = web_app_routing_tools.build_search_routing_tool
@@ -691,8 +695,8 @@ async def test_auto_routed_tool_strategy_gets_a_filtered_corpus_search(monkeypat
     corpus search at all. Passing the flag restores the capability with a
     request-bound, ACL-filtered instance rather than the unfiltered seeded one.
     """
-    from src.context.models import SearchFilters
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+    from src.internal.core.rag.models import SearchFilters
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 
     built = {}
     real_builder = web_app_routing_tools.build_search_routing_tool
@@ -703,7 +707,7 @@ async def test_auto_routed_tool_strategy_gets_a_filtered_corpus_search(monkeypat
 
     monkeypatch.setattr(web_app_routing_tools, "build_search_routing_tool", _spy)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.TOOL),
     )
 

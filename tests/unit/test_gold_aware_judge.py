@@ -11,7 +11,7 @@ with introducing an LLM into a training loop.
 
 import pytest
 
-from src.model.post_training.grpo.algorithms import (
+from src.training.post_training.grpo.algorithms import (
     GoldAgreementJudge,
     JudgeParseError,
     LLMJudge,

@@ -7,13 +7,13 @@ from unittest.mock import MagicMock
 
 from fastapi.testclient import TestClient
 
-from src.internal.auth import generate_user_jwt_token
-from src.internal.configs import AppSettings
-from src.internal.configs import AuthSettings
-from src.internal.db import AgenticSearchStore
-from src.internal.db.models import UserRecord
-from src.internal.servers.web.app import SearchExperienceSettings
-from src.internal.servers.web.app import create_web_app
+from src.internal.service.auth import generate_user_jwt_token
+from src.config import AppSettings
+from src.config import AuthSettings
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import UserRecord
+from src.app.http.web_app import SearchExperienceSettings
+from src.app.http.web_app import create_web_app
 
 _ADMIN = "admin-user"
 _USER = "regular-user"

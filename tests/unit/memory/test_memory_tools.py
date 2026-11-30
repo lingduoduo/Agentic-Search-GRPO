@@ -1,7 +1,7 @@
 import asyncio
 
-from src.internal.db.store import AgenticSearchStore
-from src.internal.memory.tools import build_memory_registry
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.core.memory.tools import build_memory_registry
 
 
 def test_memory_tools_mutate_store_and_count():

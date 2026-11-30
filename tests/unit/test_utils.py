@@ -8,26 +8,26 @@ from datetime import timezone
 
 import pytest
 
-from src.internal.configs import AppSettings
-from src.internal.configs import Tier
-from src.internal.utils.encryption import decrypt_bytes_to_string
-from src.internal.utils.encryption import encrypt_string_to_bytes
-from src.internal.utils.encryption import verify_encryption
-from src.internal.utils.license import ApplicationStatus
-from src.internal.utils.license import LicensePayload
-from src.internal.utils.license import get_license_status
-from src.internal.utils.license import is_license_valid
-from src.internal.utils.license_expiry import ExpiryWarningStage
-from src.internal.utils.license_expiry import get_expiry_warning_stage
-from src.internal.utils.license_expiry import get_grace_days_remaining
-from src.internal.utils.license_expiry import get_grace_period_end
-from src.internal.utils.license_notifications import notify_admins_for_stage
-from src.internal.utils.posthog_client import build_posthog_client
-from src.internal.utils.posthog_client import parse_posthog_cookie
-from src.internal.utils.telemetry import event_telemetry
-from src.internal.utils.telemetry import identify_user
-from src.internal.utils.tier import get_tier
-from src.internal.utils.tier import tier_at_least
+from src.config import AppSettings
+from src.config import Tier
+from src.pkg.utils.encryption import decrypt_bytes_to_string
+from src.pkg.utils.encryption import encrypt_string_to_bytes
+from src.pkg.utils.encryption import verify_encryption
+from src.pkg.utils.license import ApplicationStatus
+from src.pkg.utils.license import LicensePayload
+from src.pkg.utils.license import get_license_status
+from src.pkg.utils.license import is_license_valid
+from src.pkg.utils.license_expiry import ExpiryWarningStage
+from src.pkg.utils.license_expiry import get_expiry_warning_stage
+from src.pkg.utils.license_expiry import get_grace_days_remaining
+from src.pkg.utils.license_expiry import get_grace_period_end
+from src.pkg.utils.license_notifications import notify_admins_for_stage
+from src.pkg.utils.posthog_client import build_posthog_client
+from src.pkg.utils.posthog_client import parse_posthog_cookie
+from src.pkg.utils.telemetry import event_telemetry
+from src.pkg.utils.telemetry import identify_user
+from src.pkg.utils.tier import get_tier
+from src.pkg.utils.tier import tier_at_least
 
 _NOW = datetime.now(timezone.utc)
 
@@ -39,7 +39,7 @@ _NOW = datetime.now(timezone.utc)
 
 def test_encryption_passthrough_when_no_key(monkeypatch):
     monkeypatch.delenv("AGENTIC_SEARCH_ENCRYPTION_KEY", raising=False)
-    from src.internal.utils.encryption import _get_trimmed_key
+    from src.pkg.utils.encryption import _get_trimmed_key
 
     _get_trimmed_key.cache_clear()
     text = "hello world"
@@ -58,7 +58,7 @@ def test_encryption_roundtrip_with_explicit_key():
 def test_encryption_roundtrip_uses_env_key(monkeypatch):
     key = "32-byte-key-for-aes-256-bit-enc!"
     monkeypatch.setenv("AGENTIC_SEARCH_ENCRYPTION_KEY", key)
-    from src.internal.utils.encryption import _get_trimmed_key
+    from src.pkg.utils.encryption import _get_trimmed_key
 
     _get_trimmed_key.cache_clear()
     text = "my secret"
@@ -74,7 +74,7 @@ def test_encryption_different_keys_produce_different_ciphertext():
 
 
 def test_encryption_rejects_short_key():
-    from src.internal.utils.encryption import _get_trimmed_key
+    from src.pkg.utils.encryption import _get_trimmed_key
 
     _get_trimmed_key.cache_clear()
     with pytest.raises(ValueError, match="too short"):
@@ -84,7 +84,7 @@ def test_encryption_rejects_short_key():
 
 def test_verify_encryption_self_test_passes(monkeypatch):
     monkeypatch.delenv("AGENTIC_SEARCH_ENCRYPTION_KEY", raising=False)
-    from src.internal.utils.encryption import _get_trimmed_key
+    from src.pkg.utils.encryption import _get_trimmed_key
 
     _get_trimmed_key.cache_clear()
     verify_encryption()
@@ -285,14 +285,14 @@ def test_get_tier_enterprise_when_enforcement_disabled():
 
 
 def test_get_tier_free_when_enforcement_enabled_no_license():
-    from src.internal.configs import load_app_settings
+    from src.config import load_app_settings
 
     settings = load_app_settings({"AGENTIC_SEARCH_LICENSE_ENFORCEMENT_ENABLED": "true"})
     assert get_tier(settings) == Tier.FREE
 
 
 def test_get_tier_enterprise_from_license_feature():
-    from src.internal.configs import load_app_settings
+    from src.config import load_app_settings
 
     settings = load_app_settings({"AGENTIC_SEARCH_LICENSE_ENFORCEMENT_ENABLED": "true"})
     payload = LicensePayload(
@@ -302,7 +302,7 @@ def test_get_tier_enterprise_from_license_feature():
 
 
 def test_get_tier_business_from_license_without_enterprise_feature():
-    from src.internal.configs import load_app_settings
+    from src.config import load_app_settings
 
     settings = load_app_settings({"AGENTIC_SEARCH_LICENSE_ENFORCEMENT_ENABLED": "true"})
     payload = LicensePayload(

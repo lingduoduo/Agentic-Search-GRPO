@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.internal.observability.prometheus import (
+from src.internal.extension.observability.prometheus import (
     REGISTRY,
     UNMATCHED_ROUTE,
     observe_request,
@@ -12,7 +12,7 @@ from src.internal.observability.prometheus import (
     observe_stale_serve,
     render_latest,
 )
-from src.internal.observability.stage_metrics import RequestStageMetrics
+from src.internal.extension.observability.stage_metrics import RequestStageMetrics
 
 
 def _value(name: str, labels: dict[str, str]) -> float:
@@ -138,13 +138,13 @@ def test_observe_stale_serve_rejects_an_unknown_source():
 
 
 def _breaker_sample(name: str, breaker: str) -> float | None:
-    from src.internal.observability.prometheus import REGISTRY
+    from src.internal.extension.observability.prometheus import REGISTRY
 
     return REGISTRY.get_sample_value(name, {"breaker": breaker})
 
 
 def _open(breaker_name: str) -> None:
-    from src.internal.resilience.circuit_breaker import get_breaker
+    from src.pkg.resilience.circuit_breaker import get_breaker
 
     breaker = get_breaker(breaker_name)
     for _ in range(5):  # [circuit_breaker] failure_threshold
@@ -167,7 +167,7 @@ def test_an_open_breaker_exports_open_and_its_failures():
 
 
 def test_a_closed_breaker_exports_zero():
-    from src.internal.resilience.circuit_breaker import get_breaker
+    from src.pkg.resilience.circuit_breaker import get_breaker
 
     get_breaker("rerank").record_failure()
     assert _breaker_sample("agentic_search_circuit_breaker_open", "rerank") == 0
@@ -178,8 +178,8 @@ def test_a_closed_breaker_exports_zero():
 
 
 def test_remote_llm_breakers_collapse_to_their_family_without_urls():
-    from src.internal.observability.prometheus import REGISTRY
-    from src.internal.resilience.circuit_breaker import get_breaker
+    from src.internal.extension.observability.prometheus import REGISTRY
+    from src.pkg.resilience.circuit_breaker import get_breaker
 
     _open("remote_llm:http://gpu-a:8080")
     get_breaker("remote_llm:http://gpu-b:8080").record_success()
@@ -195,7 +195,7 @@ def test_remote_llm_breakers_collapse_to_their_family_without_urls():
 
 
 def test_a_half_open_breaker_counts_as_open():
-    from src.internal.resilience import circuit_breaker as cb
+    from src.pkg.resilience import circuit_breaker as cb
 
     breaker = cb.CircuitBreaker(
         "browser_search", failure_threshold=1, open_seconds=0.0, clock=lambda: 0.0

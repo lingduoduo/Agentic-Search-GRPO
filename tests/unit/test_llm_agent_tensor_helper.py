@@ -4,7 +4,7 @@ import pytest
 
 torch = pytest.importorskip("torch", reason="torch not installed", exc_type=ImportError)
 
-from src.model.post_training.grpo.generation import TensorConfig, TensorHelper  # noqa: E402
+from src.training.post_training.grpo.generation import TensorConfig, TensorHelper  # noqa: E402
 
 
 def _helper() -> TensorHelper:

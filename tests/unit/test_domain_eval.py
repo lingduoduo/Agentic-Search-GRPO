@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from src.internal.retrieval.domain_eval import (
+from src.internal.core.retrievers.domain_eval import (
     DEFAULT_LABELS_PATH,
     HISTORICAL_TOPIC_HINTS,
     ArmResult,
@@ -258,7 +258,7 @@ def test_the_measurement_core_stays_torch_free():
     import sys
 
     probe = (
-        "import sys; import src.internal.retrieval.domain_eval; "
+        "import sys; import src.internal.core.retrievers.domain_eval; "
         "sys.exit(1 if 'torch' in sys.modules else 0)"
     )
     result = subprocess.run(

@@ -6,7 +6,7 @@ import json
 from unittest.mock import MagicMock, patch
 
 
-from src.internal.retrieval.query_optimizer import QueryOptimizer
+from src.internal.core.retrievers.query_optimizer import QueryOptimizer
 
 
 def _write_acronyms(path: str, data: dict) -> None:
@@ -58,7 +58,7 @@ def test_spell_correction_fixes_typo(tmp_path):
     sym = MagicMock()
     sym.lookup_compound.return_value = [MagicMock(term="retrieval")]
     with patch(
-        "src.internal.retrieval.query_optimizer._build_symspell", return_value=sym
+        "src.internal.core.retrievers.query_optimizer._build_symspell", return_value=sym
     ):
         opt = QueryOptimizer(str(acr), spell_enabled=True)
         result = opt.expand("retreival")

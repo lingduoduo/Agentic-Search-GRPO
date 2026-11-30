@@ -8,7 +8,7 @@ import requests
 # get_session_with_current_tenant removed — no direct DB access
 # DiscordChannelView removed
 # generate_discord_registration_key removed — use HTTP endpoint
-from shared_configs.contextvars import get_current_tenant_id
+from src.config.contextvars import get_current_tenant_id
 from tests.integration.common_utils.constants import API_SERVER_URL
 from tests.integration.common_utils.test_models import DATestDiscordChannelConfig
 from tests.integration.common_utils.test_models import DATestDiscordGuildConfig

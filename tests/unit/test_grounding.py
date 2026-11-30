@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from src.context.grounding import GroundingVerifier
-from src.context.models import (
+from src.internal.core.rag.grounding import GroundingVerifier
+from src.internal.core.rag.models import (
     ContextDocument,
     EvidenceSource,
     GroundingReport,
@@ -175,8 +175,8 @@ def test_verify_mixed_doc_and_tool_citations():
 
 
 def test_generate_answer_forwards_tool_evidence_to_verifier(monkeypatch):
-    from src.context.pipeline import generate_answer
-    from src.context.models import AnswerGenerationRequest
+    from src.internal.core.rag.retrieval_pipeline import generate_answer
+    from src.internal.core.rag.models import AnswerGenerationRequest
 
     captured: dict = {}
     real_verify = GroundingVerifier.verify
@@ -212,8 +212,8 @@ def test_generate_answer_forwards_tool_evidence_to_verifier(monkeypatch):
 
 
 def test_generate_answer_attaches_grounding_report_when_requested():
-    from src.context.pipeline import generate_answer
-    from src.context.models import AnswerGenerationRequest
+    from src.internal.core.rag.retrieval_pipeline import generate_answer
+    from src.internal.core.rag.models import AnswerGenerationRequest
 
     bundle = _bundle("FAISS is a vector similarity search library.")
     req = AnswerGenerationRequest(
@@ -227,8 +227,8 @@ def test_generate_answer_attaches_grounding_report_when_requested():
 
 
 def test_generate_answer_no_grounding_report_by_default():
-    from src.context.pipeline import generate_answer
-    from src.context.models import AnswerGenerationRequest
+    from src.internal.core.rag.retrieval_pipeline import generate_answer
+    from src.internal.core.rag.models import AnswerGenerationRequest
 
     bundle = _bundle("FAISS content.")
     req = AnswerGenerationRequest(question="What is FAISS?", context=bundle)

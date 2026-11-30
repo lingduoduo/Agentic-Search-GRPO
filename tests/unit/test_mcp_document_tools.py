@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from src.internal.mcp_server.tools import documents
-from src.internal.mcp_server import document_parser_runtime
+from src.internal.handler.mcp_tools import documents
+from src.internal.service.mcp import document_parser_runtime
 from tests.unit import _document_parser_probes as parser_probes
 
 try:
@@ -68,14 +68,19 @@ def test_document_tool_is_registered_by_mcp_startup_modules():
     """Startup wiring imports the decorated tool rather than relying on test imports."""
     server_dir = Path(documents.__file__).resolve().parents[1]
 
-    assert _imports_documents(server_dir / "api.py", "tools")
-    assert _imports_documents(server_dir / "tools" / "__init__.py", None)
+    assert _imports_documents(
+        server_dir.parents[1] / "app" / "http" / "mcp_app.py",
+        "src.internal.handler.mcp_tools",
+    )
+    assert _imports_documents(
+        server_dir / "mcp_tools" / "__init__.py", "src.internal.handler.mcp_tools"
+    )
 
 
 @pytest.mark.asyncio
 async def test_extract_document_is_registered():
     """The running MCP server exposes document extraction to clients."""
-    from src.internal.mcp_server.api import mcp_server
+    from src.app.http.mcp_app import mcp_server
 
     names = {tool.name for tool in await mcp_server.list_tools()}
     assert "extract_document" in names

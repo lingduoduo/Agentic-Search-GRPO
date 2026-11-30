@@ -9,11 +9,14 @@ import pytest
 import requests
 from fastapi.testclient import TestClient
 
-from src.context.models import ContextDocument, ModelUnavailableError
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
-from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+from src.internal.core.rag.models import ContextDocument, ModelUnavailableError
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
+from src.internal.core.routing.intent import RouteDecision, RouteStrategy
+import src.app.http.web_app as web_app
+from src.internal.service import web_search_flow_service
 
-APP = "src.internal.servers.web.app"
+APP = "src.app.http.web_app"
+SVC = "src.internal.service.web_search_flow_service"
 
 
 async def _unavailable(*args, **kwargs):
@@ -56,11 +59,16 @@ MODES = [
 @pytest.mark.parametrize(("mode", "runner", "local_model"), MODES)
 def test_degrades_per_mode(monkeypatch, tmp_path, mode, runner, local_model):
     monkeypatch.setattr(
-        f"{APP}.recognize_intent", lambda *a, **k: RouteDecision(RouteStrategy.CHAT)
+        f"{SVC}.recognize_intent", lambda *a, **k: RouteDecision(RouteStrategy.CHAT)
     )
     monkeypatch.setattr(f"{APP}.{runner}", _unavailable)
+    if hasattr(web_search_flow_service, runner):
+        monkeypatch.setattr(web_search_flow_service, runner, _unavailable)
     calls: list = []
     monkeypatch.setattr(f"{APP}._auto_search_pipeline", _fake_pipeline(calls))
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
     body = {"query": "explain FAISS"}
     if mode:
         body["mode"] = mode
@@ -80,6 +88,9 @@ def test_degrade_passes_request_scope_and_no_llm(monkeypatch, tmp_path):
     monkeypatch.setattr(f"{APP}.answer_with_retrieval", _unavailable)
     calls: list = []
     monkeypatch.setattr(f"{APP}._auto_search_pipeline", _fake_pipeline(calls))
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
 
     response = _post(
         _app(tmp_path), {"query": "explain FAISS", "mode": "chat_once", "top_k": 3}
@@ -111,11 +122,16 @@ def test_degrade_source_provider_by_mode(
     monkeypatch, tmp_path, mode, runner, local_model, requested, expected
 ):
     monkeypatch.setattr(
-        f"{APP}.recognize_intent", lambda *a, **k: RouteDecision(RouteStrategy.CHAT)
+        f"{SVC}.recognize_intent", lambda *a, **k: RouteDecision(RouteStrategy.CHAT)
     )
     monkeypatch.setattr(f"{APP}.{runner}", _unavailable)
+    if hasattr(web_search_flow_service, runner):
+        monkeypatch.setattr(web_search_flow_service, runner, _unavailable)
     calls: list = []
     monkeypatch.setattr(f"{APP}._auto_search_pipeline", _fake_pipeline(calls))
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
     body = {"query": "explain FAISS"}
     if mode:
         body["mode"] = mode
@@ -136,6 +152,9 @@ def test_explicit_mode_with_unknown_source_provider_still_degrades(
     monkeypatch.setattr(f"{APP}.answer_with_retrieval", _unavailable)
     calls: list = []
     monkeypatch.setattr(f"{APP}._auto_search_pipeline", _fake_pipeline(calls))
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
 
     response = _post(
         _app(tmp_path),
@@ -164,6 +183,9 @@ def test_non_availability_errors_still_502(monkeypatch, tmp_path, error):
     monkeypatch.setattr(f"{APP}.answer_with_retrieval", explode)
     calls: list = []
     monkeypatch.setattr(f"{APP}._auto_search_pipeline", _fake_pipeline(calls))
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
 
     response = _post(_app(tmp_path), {"query": "q", "mode": "chat_once"})
 
@@ -179,6 +201,9 @@ def test_fallback_failure_still_returns_502(monkeypatch, tmp_path):
         raise RuntimeError("retrieval server unreachable")
 
     monkeypatch.setattr(f"{APP}._auto_search_pipeline", pipeline_down)
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
 
     response = _post(_app(tmp_path), {"query": "q", "mode": "chat_once"})
 
@@ -189,8 +214,8 @@ def test_fallback_failure_still_returns_502(monkeypatch, tmp_path):
 def _stub_corpus_with_private_doc(monkeypatch):
     """Both degrade paths return a public and a private document; only real
     enforcement code may remove the private one."""
-    from src.context.search import SearchResult
-    from src.internal.tools import SearchPage
+    from src.internal.core.rag.search_state import SearchResult
+    from src.internal.core.tools import SearchPage
 
     rows = [
         ("Public", "ok", "http://r/pub", ["public"]),
@@ -223,9 +248,11 @@ def _stub_corpus_with_private_doc(monkeypatch):
     async def no_browser(*args, **kwargs):
         return []
 
-    monkeypatch.setattr(f"{APP}.search_tool", fake_search_tool)
-    monkeypatch.setattr("src.context.retrieval.search_runner.SearchClient", _Client)
-    monkeypatch.setattr(f"{APP}._run_browser_search", no_browser)
+    monkeypatch.setattr(f"{SVC}.search_tool", fake_search_tool)
+    monkeypatch.setattr(
+        "src.internal.core.rag.retrieval.search_runner.SearchClient", _Client
+    )
+    monkeypatch.setattr(f"{SVC}._run_browser_search", no_browser)
 
 
 @pytest.mark.parametrize(
@@ -235,9 +262,11 @@ def _stub_corpus_with_private_doc(monkeypatch):
 def test_degraded_documents_are_acl_filtered(monkeypatch, tmp_path, mode, runner):
     """Real fallback pipeline: a private document never reaches an anonymous caller."""
     monkeypatch.setattr(
-        f"{APP}.recognize_intent", lambda *a, **k: RouteDecision(RouteStrategy.CHAT)
+        f"{SVC}.recognize_intent", lambda *a, **k: RouteDecision(RouteStrategy.CHAT)
     )
     monkeypatch.setattr(f"{APP}.{runner}", _unavailable)
+    if hasattr(web_search_flow_service, runner):
+        monkeypatch.setattr(web_search_flow_service, runner, _unavailable)
     _stub_corpus_with_private_doc(monkeypatch)
     body = {"query": "q"}
     if mode:
@@ -256,10 +285,16 @@ def test_degraded_documents_are_acl_filtered(monkeypatch, tmp_path, mode, runner
 
 def test_stream_done_event_reports_model_unavailable(monkeypatch, tmp_path):
     monkeypatch.setattr(
-        f"{APP}.recognize_intent", lambda *a, **k: RouteDecision(RouteStrategy.CHAT)
+        f"{SVC}.recognize_intent", lambda *a, **k: RouteDecision(RouteStrategy.CHAT)
     )
     monkeypatch.setattr(f"{APP}._run_agentic_rag", _unavailable)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_agentic_rag", web_app._run_agentic_rag
+    )
     monkeypatch.setattr(f"{APP}._auto_search_pipeline", _fake_pipeline([]))
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
 
     with TestClient(_app(tmp_path)) as client:
         response = client.post("/api/agent/stream", json={"query": "explain FAISS"})

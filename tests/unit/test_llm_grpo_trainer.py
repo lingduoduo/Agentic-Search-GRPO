@@ -14,7 +14,7 @@ pytest.importorskip("torch")
 import torch
 import torch.nn as nn
 
-from src.model.post_training.grpo.training import (
+from src.training.post_training.grpo.training import (
     LLMGRPOConfig,
     LLMGRPOTrainer,
     LLMRolloutResult,
@@ -146,8 +146,8 @@ def test_get_response_log_probs_shape_and_masking():
 
 
 def test_grpo_package_lazy_export_uses_the_shared_log_prob_helper():
-    from src.model.post_training import log_probs
-    from src.model.post_training.grpo import get_response_log_probs as package_helper
+    from src.training.post_training import log_probs
+    from src.training.post_training.grpo import get_response_log_probs as package_helper
 
     assert package_helper is log_probs.get_response_log_probs
 

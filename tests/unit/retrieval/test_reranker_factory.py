@@ -5,7 +5,7 @@ from __future__ import annotations
 from unittest.mock import MagicMock, patch
 
 
-from src.internal.retrieval.reranker_factory import build_reranker_from_env
+from src.internal.core.retrievers.reranker_factory import build_reranker_from_env
 
 
 def _mock_reranker():
@@ -20,7 +20,7 @@ def test_returns_none_when_provider_unset(monkeypatch):
     assert build_reranker_from_env() is None
 
 
-_RERANKER_CLS = "src.internal.retrieval.reranker.Reranker"
+_RERANKER_CLS = "src.internal.core.retrievers.reranker.Reranker"
 
 
 @patch(_RERANKER_CLS)
@@ -42,8 +42,8 @@ def test_wraps_in_async_cache_when_flag_set(mock_cls, monkeypatch):
     base = _mock_reranker()
     mock_cls.from_env.return_value = base
 
-    from src.internal.retrieval.async_reranker import AsyncReranker
-    from src.internal.retrieval.cached_reranker import CachedReranker
+    from src.internal.core.retrievers.async_reranker import AsyncReranker
+    from src.internal.core.retrievers.cached_reranker import CachedReranker
 
     with (
         patch.object(
@@ -68,7 +68,7 @@ def test_two_stage_uses_same_model_when_fast_model_unset(mock_cls, monkeypatch):
     base = _mock_reranker()
     mock_cls.from_env.return_value = base
 
-    from src.internal.retrieval.two_stage_reranker import TwoStageReranker
+    from src.internal.core.retrievers.two_stage_reranker import TwoStageReranker
 
     with patch.object(
         TwoStageReranker, "from_env", return_value=_mock_reranker()
@@ -89,7 +89,7 @@ def test_two_stage_builds_separate_fast_reranker(mock_cls, monkeypatch):
     mock_cls.from_env.return_value = heavy
     mock_cls.return_value = fast
 
-    from src.internal.retrieval.two_stage_reranker import TwoStageReranker
+    from src.internal.core.retrievers.two_stage_reranker import TwoStageReranker
 
     with patch.object(
         TwoStageReranker, "from_env", return_value=_mock_reranker()

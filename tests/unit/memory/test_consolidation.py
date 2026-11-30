@@ -9,16 +9,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.internal.db.models import UserRecord
-from src.internal.db.store import AgenticSearchStore
-from src.internal.hooks.lifecycle import LifecycleHooks, TurnContext
-from src.internal.memory import consolidation, lifecycle
-from src.internal.memory.consolidation import (
+from src.internal.entity.record_entity import UserRecord
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.task.hook_lifecycle_task import LifecycleHooks, TurnContext
+from src.internal.core.memory import consolidation, lifecycle
+from src.internal.core.memory.consolidation import (
     CONSOLIDATED_NODE,
     consolidate_memories,
     rebuild_index_summaries,
 )
-from src.internal.memory.lifecycle import (
+from src.internal.core.memory.lifecycle import (
     consolidation_handler,
     register_memory_hooks,
     user_guard,

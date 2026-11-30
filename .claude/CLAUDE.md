@@ -103,8 +103,8 @@ pip install -r requirements-training.txt          # datasets/pyarrow for example
 pip install -r requirements-unit-test.txt         # the CI unit-test install
 ```
 
-`requirements-retrieval-heavy.txt` is only needed for `servers/retrieval/server.py`
-with `RETRIEVAL_BACKEND` set to a FAISS or BM25 backend; `demo.py` and `hybrid.py`
+`requirements-retrieval-heavy.txt` is only needed for `src/app/http/retrieval_server.py`
+with `RETRIEVAL_BACKEND` set to a FAISS or BM25 backend; `retrieval_demo.py` and `retrieval_hybrid.py`
 do not use it. pyserini additionally needs a JVM. Both imports are deferred, so
 their absence degrades those backends rather than breaking startup.
 
@@ -112,16 +112,16 @@ their absence degrades those backends rather than breaking startup.
 
 ```bash
 # Terminal 1 — retrieval server (demo TF-IDF, port 8001)
-python3 -m src.internal.servers.retrieval.demo --corpus_path data/corpus.jsonl
+python3 -m src.app.http.retrieval_demo --corpus_path data/corpus.jsonl
 
 # Terminal 1 alt — hybrid: RRF-fused dense e5 + sparse TF-IDF, drop-in for demo
-python3 -m src.internal.servers.retrieval.hybrid --corpus_path data/corpus.jsonl
+python3 -m src.app.http.retrieval_hybrid --corpus_path data/corpus.jsonl
 # add --no-dense to force TF-IDF only (skips the e5 model download)
 # dense setup / "Dense leg unavailable" troubleshooting: docs/hybrid-dense-setup.md
 
 # Optional — cross-encoder reranker (Terminal 1b). Then set the env on the web
 # backend and restart it so retrieved docs are reranked before display:
-python3 -m src.internal.servers.retrieval.rerank --port 8002
+python3 -m src.app.http.retrieval_rerank --port 8002
 # web backend env: AGENTIC_SEARCH_RERANK_URL=http://localhost:8002/rerank
 
 # Optional — browser web search (Terminal 1c). `web_search` tries SerpAPI first
@@ -132,16 +132,16 @@ python3 -m src.internal.servers.retrieval.rerank --port 8002
 # (the `playwright` wheel provides `playwright`) and is not in the container
 # image. The server refuses to start when it is absent rather than serving empty
 # results, so the browser provider is unavailable under docker compose.
-python3 -m src.internal.servers.web_search.browser --port 8003
+python3 -m src.app.http.web_search_browser --port 8003
 # web backend env: AGENTIC_SEARCH_BROWSER_SEARCH_URL=http://localhost:8003/retrieve
 # Port 8003, not its 8000 default: 8000/8001 are the retrieval servers and 8002
 # is the reranker above.
 
 # Terminal 2 — web backend (port 7860)
-PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 # Or skip Terminal 1: serve a static corpus in-process (TF-IDF, loopback-only
 # /retrieval/retrieve; same values as --corpus, or a .jsonl path)
-AGENTIC_SEARCH_EMBEDDED_RETRIEVAL=demo PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+AGENTIC_SEARCH_EMBEDDED_RETRIEVAL=demo PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 
 # Terminal 3 — frontend dev server (port 5173), from the separate
 # Agentic-Search-UI repo cloned next to this one
@@ -191,78 +191,122 @@ Modes: `single` (PlainGenerationLoop), `search` (SearchAgentLoop), `tool` (ToolA
 
 ### Architecture
 
+**Folder rule: a folder is a role.** `src/` is laid out by what a module does, not by
+feature. Files in `handler/`, `service/`, `schema/`, `entity/`, `extension/` and `task/`
+are named `<topic>_<role>.py` (`scim_handler.py`, `scim_service.py`, `scim_schema.py`);
+`core/` keeps descriptive module names. `tests/regression/test_layout_contract.py`
+enforces the naming and the entry points.
+
+```
+src/
+  app/http/          process entry points: build the app, mount routers, run uvicorn
+                     (web_app, retrieval_*, web_search_*, mcp_app)
+  config/            all configuration (typed dataclasses, timeouts.toml)
+  internal/
+    handler/         HTTP/MCP endpoints only: parse request, call a service, shape response
+      mcp_tools/ mcp_resources/   MCP tool and resource registrations
+    service/         business logic called by handlers (auth, store, billing, SCIM, ...)
+    schema/          Pydantic request/response models
+    entity/          enums, constants, plain domain dataclasses and records
+    router/          registers every handler on the web app (web_router.py)
+    middleware/      ASGI/FastAPI middleware
+    extension/       external-system wiring: database, redis, cache, observability,
+                     file_store, mcp_extension.py (the FastMCP instance)
+    exception/       exception types + error handlers
+    task/            background tasks and lifecycle jobs
+    core/            the AI engine, no HTTP
+      agent/ rag/ retrievers/ indexing/ tools/ memory/ language_model/
+      prompts/ routing/ chat/
+  pkg/               generic helpers with no project knowledge (resilience, utils)
+  training/          offline pre_training/ and post_training/ (not part of serving)
+```
+
+`core/rag/` holds the two retrieve-prompt-answer pipelines side by side (merging them is
+a follow-up). Layers depend downward: `core`, `entity`, `extension`, `schema`, `service`
+and `task` never import `handler`, `router` or `app`; `handler` never imports `app`; only
+`src/app/http/*` and `src/internal/router/*` compose handlers. Some `core` modules still
+import `service` (known debt, e.g. `core/chat/chat_state.py`, `core/rag/query_transform.py`).
+
+**MCP**: the server app is `src/app/http/mcp_app.py`; tools and resources register from
+`src/internal/handler/mcp_tools/` and `mcp_resources/` onto the FastMCP instance in
+`src/internal/extension/mcp_extension.py`; runtime helpers live in
+`src/internal/service/mcp/`.
+
 The system has three layers that run as separate processes:
 
 **1. Retrieval servers**
 Multiple interchangeable backends behind the same `/retrieve` API.
 
-Retrieval (`src/internal/servers/retrieval/`):
-- `demo.py` — TF-IDF over a local corpus.jsonl, no Java required
-- `hybrid.py` — RRF-fused dense (e5) + sparse TF-IDF; Java-free, FAISS-free
-- `server.py` — full `RetrievalService` (BM25 / dense via FAISS / hybrid, env-configured via `RETRIEVAL_BACKEND`) with per-mode + admin endpoints
-- `rerank.py` — standalone cross-encoder reranker
+Retrieval (entry points `src/app/http/retrieval_*.py`; `retrieval_server.py` mounts the
+routers in `src/internal/handler/retrieval_{eval,optimize}_handler.py`):
+- `retrieval_demo.py` — TF-IDF over a local corpus.jsonl, no Java required
+- `retrieval_hybrid.py` — RRF-fused dense (e5) + sparse TF-IDF; Java-free, FAISS-free
+- `retrieval_server.py` — full `RetrievalService` (BM25 / dense via FAISS / hybrid, env-configured via `RETRIEVAL_BACKEND`) with per-mode + admin endpoints
+- `retrieval_rerank.py` — standalone cross-encoder reranker
 
-The QueryRouter's offline scikit-learn trainer lives beside it at
-`src/internal/retrieval/train_query_router.py` (it is not LLM post-training, so it is
-not under `src/model/post_training/`).
+The QueryRouter's offline scikit-learn trainer lives with the retrievers at
+`src/internal/core/retrievers/train_query_router.py` (it is not LLM post-training, so it is
+not under `src/training/post_training/`).
 
-Web search (`src/internal/servers/web_search/`):
-- `google.py` — Google Custom Search API proxy (requires `GOOGLE_API_KEY` + `GOOGLE_CSE_ID`)
-- `serp.py` — SerpAPI proxy (requires `SERP_API_KEY`)
-- `browser.py` — playwright-cli browser automation; no API key needed, slower (~30–50s/query)
+Web search (entry points `src/app/http/web_search_*.py`; the provider engines live in
+`src/internal/core/retrievers/web_search/`):
+- `web_search_google.py` — Google Custom Search API proxy (requires `GOOGLE_API_KEY` + `GOOGLE_CSE_ID`)
+- `web_search_serp.py` — SerpAPI proxy (requires `SERP_API_KEY`)
+- `web_search_browser.py` — playwright-cli browser automation; no API key needed, slower (~30–50s/query)
 
-**2. Web backend** (`src/internal/servers/web/app.py`)
+**2. Web backend** (`src/app/http/web_app.py`)
 FastAPI app that exposes `POST /api/agent`. On each request it:
-1. Calls `answer_with_retrieval` from `src/context/` which fetches from the retrieval server
-2. Runs the agent loop from `src/agents/`
-3. Persists chat state to `AgenticSearchStore` (SQLite via `src/internal/db/`)
+1. Calls `answer_with_retrieval` from `src/internal/core/rag/` which fetches from the retrieval server
+2. Runs the agent loop from `src/internal/core/agent/`
+3. Persists chat state to `AgenticSearchStore` (SQLite via `src/internal/service/store_service.py`)
 4. Returns streaming JSON with citations and source cards
 
-The backend also mounts a large set of admin/enterprise routers (auth, SCIM, billing, connectors, OAuth, etc.) all registered in `create_web_app()`.
+The backend also mounts a large set of admin/enterprise routers (auth, SCIM, billing, connectors, OAuth, etc.), all registered in `src/internal/router/web_router.py`.
 
 **3. Frontend** (separate repo: [Agentic-Search-UI](https://github.com/lingduoduo/Agentic-Search-UI))
 React 19 + Vite + TypeScript. No component library — custom components only. Proxies `/api/*` to the FastAPI server on port 7860 in dev mode.
 
-**Agent loops** (`src/agents/`, grouped into `core/` `generation/` `search/` `tool/`)
+**Agent loops** (`src/internal/core/agent/`, grouped into `core/` `generation/` `search/` `tool/`)
 - `core/base.py` — `AgentLoopBase` with shared state/tool dispatch
 - `generation/plain.py` — `PlainGenerationLoop` (no retrieval)
 - `search/search.py` — `SearchAgentLoop` (retrieval-grounded, multi-turn)
 - `search/agentic_rag.py` — `AgenticRAGLoop` (iterative hybrid retrieval + sufficiency check)
 - `tool/tool_calling.py` — `ToolAgentLoop` (generic function calling)
-- Agent loops are selected via the registry (`get_registered_agent_loop` + `resolve_agent_name` in `src/agents/core/base.py`).
-- `src/internal/tools/public_data/` — nine keyless public data-source tools
+- Agent loops are selected via the registry (`get_registered_agent_loop` + `resolve_agent_name` in `src/internal/core/agent/core/base.py`).
+- `src/internal/core/tools/public_data/` — nine keyless public data-source tools
   (Wikipedia, ArXiv, Wayback, weather, stocks, crypto, currency, geocoding,
   nearby places), seeded into the registry by `tool_knowledge_base()`
 
-**Context pipeline** (`src/context/`)
+**Context pipeline** (`src/internal/core/rag/`)
 `answer_with_retrieval` wires retrieval → context-building → prompting → LLM call. `preprocessing/` holds access filters applied before retrieval.
 
-**Retrieval internals** (`src/internal/document_index/`, `src/internal/retrieval/`)
+**Retrieval internals** (`src/internal/core/indexing/`, `src/internal/core/retrievers/`)
 Low-level chunking, embedding, FAISS index building, sparse BM25, and hybrid retrieval. Used by the retrieval servers and the offline index-build CLI.
 
-**Indexing** (`src/internal/document_index/index_builder`)
-Index construction is an offline step: the `index_builder` CLI reads a corpus and writes the searchable sparse/dense indexes. (The former async worker fleet and `servers/indexing` pipeline were Onyx heritage and have been removed.) `src/internal/connectors/models.py` holds the shared `Document`/`ConnectorFailure` data models.
+**Indexing** (`src/internal/core/indexing/index_builder`)
+Index construction is an offline step: the `index_builder` CLI reads a corpus and writes the searchable sparse/dense indexes. (The former async worker fleet and indexing server pipeline were Onyx heritage and have been removed.) `src/internal/entity/connector_entity.py` holds the shared `Document`/`ConnectorFailure` data models.
 
-**Configuration** (`src/internal/configs/`)
+**Configuration** (`src/config/`)
 Typed dataclasses loaded from environment variables. Key env vars:
 - `AGENTIC_SEARCH_RETRIEVAL_PORT` (default 8000)
 - `AGENTIC_SEARCH_WEB_PORT` (default 8080 in config; run on 7860 by convention)
 - `AGENTIC_SEARCH_WEB_DB_PATH` (default `:memory:`)
-- `AGENTIC_SEARCH_TIMEOUTS_PATH` — partial TOML overriding `src/internal/configs/timeouts.toml` (timeouts/retries; see docs/configuration/timeouts.md)
+- `AGENTIC_SEARCH_TIMEOUTS_PATH` — partial TOML overriding `src/config/timeouts.toml` (timeouts/retries; see docs/configuration/timeouts.md)
 
-**Models** (`src/model/`)
-Split by when the training happens. `serving.py` is neither half — it is the
-backend that loads and runs a model, whatever produced it.
+**Training** (`src/training/`)
+Split by when the training happens. The serving backend that loads and runs a
+model, whatever produced it, is `src/internal/core/language_model/serving.py`,
+not part of `src/training/`.
 
 - `pre_training/categories/` — the nearest-example search-source category selector behind
-  `domains: ["auto"]`, built offline by `python -m src.model.pre_training.categories.cli build`
+  `domains: ["auto"]`, built offline by `python -m src.training.pre_training.categories.cli build`
   (also `tune`/`evaluate`/`leakage`, `tune-v2`/`evaluate-v2`); served via
-  `src/internal/tools/category_selection.py`
+  `src/internal/core/tools/category_selection.py`
 - `pre_training/intents/` — the nearest-canonical-example intent router, built offline
-  by `python -m src.model.pre_training.intents.cli build` and loaded read-only on the
+  by `python -m src.training.pre_training.intents.cli build` and loaded read-only on the
   request path
 
-**Post-training** (`src/model/post_training/`)
+**Post-training** (`src/training/post_training/`)
 Post-training and fine-tuning. Not part of the serving stack. Grouped by method,
 with the shared building blocks at the top level:
 - `data.py` — prompt/dataset construction, shared by SFT and RL
@@ -285,8 +329,8 @@ with the shared building blocks at the top level:
   that reason — folding it into `algorithms.py` made the judges unimportable
   without torch and silently dropped 17 tests from the torch-free CI job),
   `generation.py` (the rollout/generation manager and
-  trajectory/tensor assembly, moved here from `src/model/` so the serving layer
-  no longer depends on training), and `training.py` (all three trainers — bandit,
+  trajectory/tensor assembly, moved here out of the serving layer so the
+  serving layer no longer depends on training), and `training.py` (all three trainers — bandit,
   HF causal-LM, live SearchAgentLoop — plus the local controller, checkpointing,
   and the durable train loop). The scalar group-relative advantage primitive
   shared by every trainer lives in `post_training/reward.py`, which is torch-free.
@@ -303,5 +347,5 @@ with the shared building blocks at the top level:
   and instruction following, every statistic clustered by user. The four
   modules import no torch themselves, and the harness runs with torch
   unavailable — importing the package still pulls torch in when installed,
-  via unrelated `src/model` package inits. Its cohort is simulated — the
+  via unrelated `src/training` package inits. Its cohort is simulated — the
   report is evidence about the pipeline, not about real users

@@ -2,7 +2,7 @@
 
 [← Back to README](../README.md)
 
-This guide is the source of truth for how the web API turns an agent request into a chat, search, or tool execution. It covers `POST /api/agent`, `POST /api/agent/stream`, and the `WS /api/agent/ws` control channel; all three share the same dispatcher in `src/internal/servers/web/app.py`.
+This guide is the source of truth for how the web API turns an agent request into a chat, search, or tool execution. It covers `POST /api/agent`, `POST /api/agent/stream`, and the `WS /api/agent/ws` control channel; all three share the same dispatcher in `src/app/http/web_app.py`.
 
 The pipeline described here is query-time orchestration over indexes produced offline by the `index_builder`. It reuses the existing `/api/agent`, `/api/agent/stream`, `/retrieve`, `/search`, and `/rerank` contracts; no public endpoint or schema was added.
 
@@ -202,7 +202,7 @@ backend:
 | `SearchClientRetrievalStage` (a `SearchPipeline` stage; no route is wired to it today) | in the stage, on the candidates the server returned |
 
 Filters are also sent to the retrieval server, and all three bundled servers
-(`demo.py`, `hybrid.py`, and `server.py`'s `RetrievalService`) honour them — but
+(`retrieval_demo.py`, `retrieval_hybrid.py`, and `retrieval_server.py`'s `RetrievalService`) honour them — but
 that is defense in depth. A third-party backend may ignore the field, so the web
 layer enforces regardless. Documents that declare no ACL are public. External web
 providers receive no internal ACL object; web results carry no ACL to filter on.
@@ -305,14 +305,16 @@ See [Configuration](configuration.md) for setup details.
 
 | Concern | Code |
 |---|---|
-| API models and shared dispatcher | `src/internal/servers/web/app.py` |
-| Public intent recognition | `src/internal/servers/web/intent/__init__.py` (`recognize_intent`) |
-| Cascade, classifier, and routing metadata | `src/internal/servers/web/intent/recognizer.py` |
-| Shared vocabulary and scoring defaults | `src/shared_configs/intent.py` |
-| Shared decision types and deterministic rules | `src/internal/servers/web/intent/types.py`, `rules.py` |
-| Lazy similarity adapter | `src/internal/servers/web/intent/similarity.py` |
-| Offline index and evaluation | `src/model/pre_training/intents/` |
-| Request capture and inspector metadata | `src/internal/servers/web/request_capture.py` |
-| Search, tool, and RAG loops | `src/agents/` |
-| Web provider services | `src/internal/servers/web_search/` |
-| Internal retrieval backend routing | `src/internal/retrieval/` |
+| API routes | `src/app/http/web_app.py` |
+| API models | `src/internal/schema/web_schema.py` |
+| Shared dispatcher (auto router, search flow) | `src/internal/service/web_search_flow_service.py` |
+| Public intent recognition | `src/internal/core/routing/intent/__init__.py` (`recognize_intent`) |
+| Cascade, classifier, and routing metadata | `src/internal/core/routing/intent/recognizer.py` |
+| Shared vocabulary and scoring defaults | `src/config/intent.py` |
+| Shared decision types and deterministic rules | `src/internal/core/routing/intent/types.py`, `rules.py` |
+| Lazy similarity adapter | `src/internal/core/routing/intent/similarity.py` |
+| Offline index and evaluation | `src/training/pre_training/intents/` |
+| Request capture and inspector metadata | `src/internal/extension/observability/request_capture_extension.py` |
+| Search, tool, and RAG loops | `src/internal/core/agent/` |
+| Web provider services | `src/app/http/web_search_*.py`, `src/internal/core/retrievers/web_search/` |
+| Internal retrieval backend routing | `src/internal/core/retrievers/` |

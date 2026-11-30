@@ -1,6 +1,6 @@
 """The corpus search tool returns only what the caller may read.
 
-demo.py and hybrid.py accept the `filters` field and ignore it, so sending the
+retrieval_demo.py and retrieval_hybrid.py accept the `filters` field and ignore it, so sending the
 payload is not enforcement — the tool drops inaccessible pages itself.
 """
 
@@ -10,9 +10,9 @@ import asyncio
 import json
 from unittest.mock import AsyncMock, patch
 
-from src.context.models import SearchFilters
-from src.internal.tools.routing_tools import build_search_routing_tool
-from src.internal.tools.search import SearchPage
+from src.internal.core.rag.models import SearchFilters
+from src.internal.core.tools.routing_tools import build_search_routing_tool
+from src.internal.core.tools.search import SearchPage
 
 
 def _page(title: str, acl: list[str] | None) -> SearchPage:
@@ -40,7 +40,7 @@ def _run(filters):
         search_url="http://x/retrieve", top_k=5, filters=filters
     )
     with patch(
-        "src.internal.tools.routing_tools.search_tool",
+        "src.internal.core.tools.routing_tools.search_tool",
         new=AsyncMock(return_value=list(PAGES)),
     ) as mock:
         raw, _out, _meta = asyncio.run(tool.execute("id", {"query": "q"}))
@@ -87,7 +87,7 @@ def test_everything_filtered_out_is_an_empty_list_not_an_error():
     )
     declared_pages = [p for p in PAGES if "acl" in p.metadata]
     with patch(
-        "src.internal.tools.routing_tools.search_tool",
+        "src.internal.core.tools.routing_tools.search_tool",
         new=AsyncMock(return_value=declared_pages),
     ):
         raw, _out, _meta = asyncio.run(tool.execute("id", {"query": "q"}))

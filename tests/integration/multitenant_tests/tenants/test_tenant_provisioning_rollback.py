@@ -23,7 +23,7 @@ from sqlalchemy import text  # noqa: E402
 # create_schema_if_not_exists removed
 # drop_schema removed
 # get_session_with_shared_schema removed
-from shared_configs.configs import TENANT_ID_PREFIX  # noqa: E402
+from src.config.configs import TENANT_ID_PREFIX  # noqa: E402
 
 
 def _schema_exists(schema_name: str) -> bool:
@@ -67,17 +67,17 @@ class TestTenantProvisioningRollback:
         mock_lock.acquire.return_value = True
 
         with patch(
-            "src.internal.servers.tenants.provisioning.get_redis_client"
+            "src.internal.service.tenants.provisioning.get_redis_client"
         ) as mock_redis:
             mock_redis.return_value.lock.return_value = mock_lock
 
             with patch(
-                "src.internal.servers.tenants.provisioning.setup_tenant"
+                "src.internal.service.tenants.provisioning.setup_tenant"
             ) as mock_setup:
                 mock_setup.side_effect = Exception("Simulated provisioning failure")
 
                 with patch(
-                    "src.internal.servers.tenants.provisioning.create_schema_if_not_exists",
+                    "src.internal.service.tenants.provisioning.create_schema_if_not_exists",
                     side_effect=track_schema_creation,
                 ):
                     pass  # pre-provisioning — removed

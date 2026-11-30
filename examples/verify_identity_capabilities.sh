@@ -2,7 +2,7 @@
 # Proves identity shapes results against a retrieval server that ignores
 # filters, so enforcement is the web layer's, not the server's.
 #
-# demo.py honours access_acl on its own since #490, which would make a pass
+# retrieval_demo.py honours access_acl on its own since #490, which would make a pass
 # here prove only that *something* in the stack enforces -- the run would stay
 # green with the web layer's enforcement deleted. --ignore-acl turns that
 # second layer off so this script keeps testing the one it names.
@@ -25,7 +25,7 @@ cat > "$WORK/corpus.jsonl" <<'JSON'
 {"id": "sec_1", "title": "Zebra Handbook", "contents": "Zebra confidential notes.", "metadata": {"acl": ["user:someone_else"]}}
 JSON
 
-PYTHONPATH=src:. python3 -m src.internal.servers.retrieval.demo \
+PYTHONPATH=src:. python3 -m src.app.http.retrieval_demo \
   --corpus_path "$WORK/corpus.jsonl" --port 8001 --ignore-acl \
   >"$WORK/retrieval.log" 2>&1 &
 # SEARCH_AGENT_MODEL= (explicit empty), not `env -u SEARCH_AGENT_MODEL`: the
@@ -42,7 +42,7 @@ PYTHONPATH=src:. python3 -m src.internal.servers.retrieval.demo \
 #   SEARCH_AGENT_MODEL=Qwen/Qwen2.5-1.5B-Instruct examples/verify_identity_capabilities.sh
 SEARCH_AGENT_MODEL="${SEARCH_AGENT_MODEL-}" PYTHONPATH=src:. \
   AGENTIC_SEARCH_WEB_DB_PATH="$WORK/web.db" \
-  python3 -m uvicorn src.internal.servers.web.app:app \
+  python3 -m uvicorn src.app.http.web_app:app \
   --host 127.0.0.1 --port 7860 >"$WORK/web.log" 2>&1 &
 
 for _ in $(seq 1 60); do

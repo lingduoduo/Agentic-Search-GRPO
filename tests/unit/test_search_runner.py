@@ -6,8 +6,8 @@ async def test_build_search_contexts_issues_one_request_for_all_queries():
     """
     from unittest.mock import patch
 
-    from src.context.retrieval.search_runner import build_search_contexts
-    from src.context.search import SearchResult
+    from src.internal.core.rag.retrieval.search_runner import build_search_contexts
+    from src.internal.core.rag.search_state import SearchResult
 
     calls: list[list[str]] = []
 
@@ -18,7 +18,9 @@ async def test_build_search_contexts_issues_one_request_for_all_queries():
             for q in queries
         ]
 
-    with patch("src.context.retrieval.client.SearchClient.retrieve", _fake_retrieve):
+    with patch(
+        "src.internal.core.rag.retrieval.client.SearchClient.retrieve", _fake_retrieve
+    ):
         bundles = await build_search_contexts(
             ["alpha", "beta", "gamma"], top_k=5, search_url="http://x/retrieve"
         )
@@ -30,7 +32,7 @@ async def test_build_search_contexts_issues_one_request_for_all_queries():
 
 
 async def test_build_search_contexts_returns_empty_bundles_for_no_queries():
-    from src.context.retrieval.search_runner import build_search_contexts
+    from src.internal.core.rag.retrieval.search_runner import build_search_contexts
 
     assert await build_search_contexts([], search_url="http://x/retrieve") == []
 
@@ -47,8 +49,8 @@ async def test_build_search_contexts_pads_a_short_response_and_logs(caplog):
     import logging
     from unittest.mock import patch
 
-    from src.context.retrieval.search_runner import build_search_contexts
-    from src.context.search import SearchResult
+    from src.internal.core.rag.retrieval.search_runner import build_search_contexts
+    from src.internal.core.rag.search_state import SearchResult
 
     async def _fake_retrieve(self, queries, topk=None, filters=None):
         # Server returns only 2 rows for the 3 requested queries.
@@ -59,7 +61,10 @@ async def test_build_search_contexts_pads_a_short_response_and_logs(caplog):
 
     with (
         caplog.at_level(logging.WARNING),
-        patch("src.context.retrieval.client.SearchClient.retrieve", _fake_retrieve),
+        patch(
+            "src.internal.core.rag.retrieval.client.SearchClient.retrieve",
+            _fake_retrieve,
+        ),
     ):
         bundles = await build_search_contexts(
             ["alpha", "beta", "gamma"], top_k=5, search_url="http://x/retrieve"
@@ -88,9 +93,9 @@ async def test_build_search_contexts_enforces_filters_locally_on_every_query():
     """
     from unittest.mock import patch
 
-    from src.context.models import SearchFilters
-    from src.context.retrieval.search_runner import build_search_contexts
-    from src.context.search import SearchResult
+    from src.internal.core.rag.models import SearchFilters
+    from src.internal.core.rag.retrieval.search_runner import build_search_contexts
+    from src.internal.core.rag.search_state import SearchResult
 
     async def _fake_retrieve(self, queries, topk=None, filters=None):
         return [
@@ -109,7 +114,9 @@ async def test_build_search_contexts_enforces_filters_locally_on_every_query():
             for q in queries
         ]
 
-    with patch("src.context.retrieval.client.SearchClient.retrieve", _fake_retrieve):
+    with patch(
+        "src.internal.core.rag.retrieval.client.SearchClient.retrieve", _fake_retrieve
+    ):
         bundles = await build_search_contexts(
             ["alpha", "beta"],
             top_k=5,

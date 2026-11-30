@@ -10,7 +10,7 @@ from examples.benchmark_hierarchy_backends import (
     summarize,
     trial,
 )
-from src.internal.document_index.hierarchy import HierarchyArtifact
+from src.internal.core.indexing.hierarchy import HierarchyArtifact
 
 
 def write_data(path, per_topic=30, topics=3, dim=8):

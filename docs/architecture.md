@@ -8,87 +8,56 @@ This guide explains the repository layout, agent families, request routing, and 
 
 ```
 src/
-├── agents/                      # Agent loops (SearchAgentLoop, ToolAgentLoop, AgenticRAGLoop, …)
-├── context/                     # Retrieval-grounded context & prompt builders
-├── shared_configs/              # Shared configuration dataclasses
-├── model/                       # Split by *when* the training happens
-│   ├── serving.py               # ServerManager backends — neither half; runs whatever model exists
-│   ├── pre_training/
-│   │   ├── categories/          # Nearest-example search-source category selector for `domains: ["auto"]` (built offline, e5 embeddings, read-only at serve time)
-│   │   └── intents/             # Nearest-canonical-example intent router (built offline, read-only at serve time)
-│   └── post_training/           # Not part of the serving stack
-│       ├── data.py              # Prompt/dataset construction, shared by SFT and RL
-│       ├── reward.py            # Reward functions + the group-relative advantage primitive (torch-free)
-│       ├── log_probs.py         # Response-token log-probs, shared by DPO and GRPO
-│       ├── sft/                 # Supervised fine-tuning
-│       ├── dpo/                 # Direct Preference Optimization (frozen reference, no reward model)
-│       ├── ppo/                 # Clipped-surrogate *base algorithm layer* — no trainer, no critic, no GAE
-│       ├── grpo/                # The GRPO stack built on ppo/ (training → generation → algorithms/core_algos)
-│       ├── qlearning/           # Standalone tabular Q-learning demo (numpy, no torch)
-│       └── eval/                # Benchmarks (Bamboogle, action-policy) + the unseen-user harness
-└── internal/
-    ├── access/                  # Access control & ACL helpers
-    ├── auth/                    # Authentication & authorization
-    ├── cache/                   # Cache backends (chat session state) + the process-local serving TTL cache
-    ├── chat/                    # Chat pipeline (LLM step, citations, emitter)
-    ├── configs/                 # Environment-based configuration (AppSettings) + timeouts.toml retry/timeout policies
-    ├── connectors/              # Connector data models (connector classes removed)
-    ├── db/                      # SQLite store (AgenticSearchStore)
-    ├── document_index/          # Document index (FAISS / BM25)
-    ├── feature_flags/           # Feature-flag providers (env, PostHog, composite)
-    ├── feedback/                # Retrieval feedback capture
-    ├── file_store/              # In-memory chat file handling
-    ├── hooks/                   # Outbound webhook execution
-    ├── llm/                     # LLM provider integrations
-    ├── mcp_server/              # MCP server (tools, resources, auth)
-    ├── memory/                  # Conversation-memory store, curation & working memory (token-budgeted history + summaries)
-    ├── observability/           # Admin surface summary & health score, tracer, stage + agent metrics, Prometheus export
-    ├── prompts/                 # Prompt templates
-    ├── resilience/              # Circuit breakers (SerpAPI, browser search, HTTP reranker, remote LLM servers)
-    ├── retrieval/               # Retrieval core: service, fusion, query transforms, routers
-    ├── routing/                 # Routing layer: per-query router (heuristic default, optional logical/semantic strategies)
-    ├── search/                  # SearchPipeline stages (context, retrieve, rank) + query processing
-    ├── tools/                   # Internal tool registry; search-source categories + auto selection (`search.py`, `category_selection.py`)
-    ├── utils/                   # License, encryption, telemetry utilities
-    └── servers/
-        ├── app.py               # Shared helpers for the standalone search servers
-        ├── _auth.py             # Shared admin-only dependency factory
-        ├── sse.py               # The one SSE framer: anti-buffering headers + idle keepalive
-        ├── admin_surface/       # Admin summary endpoint
-        ├── analytics/           # Usage analytics API
-        ├── billing/             # Stripe billing proxy
-        ├── error_handling/      # Shared exception handlers
-        ├── enterprise_settings/ # Enterprise configuration endpoints
-        ├── evals/               # Evaluation endpoints
-        ├── features/            # Feature-flag endpoints
-        ├── license/             # License validation & seat management
-        ├── limits/              # Usage limit enforcement
-        ├── manage/              # Administrative management endpoints
-        ├── middleware/          # License enforcement, tier gate, tenant tracking
-        ├── oauth/               # OAuth 2.0 connector authorization
-        ├── query_and_chat/      # Search and chat endpoints
-        ├── query_history/       # Query history & export
-        ├── redis/               # Redis connection helpers
-        ├── reporting/           # Usage report ZIP generation
-        ├── retrieval/           # Dense/sparse/rerank server entry points
-        ├── scim/                # SCIM 2.0 user & group provisioning
-        ├── secondary_llm_flows/ # Auxiliary LLM flows (query expansion, …)
-        ├── settings/            # Settings endpoints
-        ├── tenants/             # Multi-tenant provisioning & management
-        ├── token_rate_limits/   # Per-user token rate limiting
-        ├── tools/               # Tool-engine HTTP surface (/tool/*)
-        ├── user_group/          # Group management
-        ├── users/               # User management
-        ├── web/                 # FastAPI app assembly
-        └── web_search/          # Web search servers (Google, SerpAPI, browser)
+├── app/http/                    # Process entry points: build the app, mount routers, run uvicorn — web_app (+ web_static_assets), search_server_common, retrieval_{demo,hybrid,server,rerank,decision}, web_search_{serp,google,browser}, mcp_app (+ mcp_README.md and mcp.json.template)
+├── config/                      # All configuration: typed dataclasses loaded from env, timeouts.toml retry/timeout policies, shared intent/contextvar modules
+├── internal/
+│   ├── handler/                 # HTTP/MCP endpoints only, <topic>_handler.py (admin_surface, analytics, billing, chat, memory, scim, search, users, …): parse request, call a service, shape response
+│   │   ├── mcp_tools/           # MCP tool registrations
+│   │   └── mcp_resources/       # MCP resource registrations
+│   ├── service/                 # Business logic called by handlers: *_service.py modules (store_service.py is the SQLite `AgenticSearchStore`; sse_service.py is the one SSE framer) plus access/, auth/, feature_flags/, hooks/, limits/, mcp/, oauth/, scim/, secondary_llm_flows/, tenants/
+│   ├── schema/                  # Pydantic request/response models (*_schema.py)
+│   ├── entity/                  # Enums, constants, plain domain dataclasses and records (*_entity.py)
+│   ├── router/                  # Registers every handler on the web app (web_router.py) + the startup route-auth check (route_auth_check.py)
+│   ├── middleware/              # License enforcement, tier gate, tenant tracking, rate limiting, latency logging, admin/loopback guards (auth_middleware.py)
+│   ├── extension/               # External-system wiring: cache/, database/, file_store/, observability/, redis/, mcp_extension.py (the shared FastMCP instance)
+│   ├── exception/               # Exception types + error codes
+│   ├── task/                    # Background tasks and lifecycle jobs (*_task.py)
+│   └── core/                    # The AI engine, no HTTP
+│       ├── agent/               # Agent loops (SearchAgentLoop, ToolAgentLoop, AgenticRAGLoop, …): components/, core/, generation/, search/, tool/
+│       ├── rag/                 # Retrieval-grounded answer pipelines, context & prompt builders: preprocessing/, retrieval/, session/
+│       ├── retrievers/          # Retrieval core: service, fusion, query transforms, routers; the standalone servers' engines; backends/ and web_search/ provider engines (SerpAPI, Google, browser)
+│       ├── indexing/            # Document index (chunking, embedding, FAISS / BM25, index_builder) + hierarchy/
+│       ├── tools/               # Internal tool registry; search-source categories + auto selection; public_data/ keyless tools
+│       ├── memory/              # Conversation-memory store, curation & working memory (token-budgeted history + summaries)
+│       ├── language_model/      # LLM provider integrations + the model-serving backend (serving.py)
+│       ├── prompts/             # Prompt templates
+│       ├── routing/             # Per-query router (heuristic default, optional logical/semantic strategies) + intent/
+│       └── chat/                # Chat pipeline (LLM step, citations, emitter, chat state)
+├── pkg/                         # Generic helpers with no project knowledge
+│   ├── resilience/              # Circuit breakers (SerpAPI, browser search, HTTP reranker, remote LLM servers)
+│   └── utils/                   # License, encryption, telemetry, text utilities
+└── training/                    # Offline, split by *when* the training happens (not part of serving)
+    ├── pre_training/
+    │   ├── categories/          # Nearest-example search-source category selector for `domains: ["auto"]` (built offline, e5 embeddings, read-only at serve time)
+    │   └── intents/             # Nearest-canonical-example intent router (built offline, read-only at serve time)
+    └── post_training/           # Not part of the serving stack
+        ├── data.py              # Prompt/dataset construction, shared by SFT and RL
+        ├── reward.py            # Reward functions + the group-relative advantage primitive (torch-free)
+        ├── log_probs.py         # Response-token log-probs, shared by DPO and GRPO
+        ├── sft/                 # Supervised fine-tuning
+        ├── dpo/                 # Direct Preference Optimization (frozen reference, no reward model)
+        ├── ppo/                 # Clipped-surrogate *base algorithm layer* — no trainer, no critic, no GAE
+        ├── grpo/                # The GRPO stack built on ppo/ (training → generation → algorithms/core_algos)
+        ├── qlearning/           # Standalone tabular Q-learning demo (numpy, no torch)
+        └── eval/                # Benchmarks (Bamboogle, action-policy) + the unseen-user harness
 bin/                             # Shell helpers (eval, training data generation)
 deploy/prometheus/               # Prometheus alert rules + promtool tests
 docker/                          # docker-compose stack + build-context contract (the image's Dockerfile is at the root)
-tests/                           # Unit and integration test suites
+tests/                           # Unit, regression and integration test suites
 examples/                        # Runnable CLI examples
 ```
 
-The FastAPI app is assembled in `src/internal/servers/web/app.py`. Every feature area is a self-contained router factory. `AgenticSearchStore` (SQLite) is the single persistence layer — no Postgres, Redis, or Celery required locally.
+The FastAPI app is assembled in `src/app/http/web_app.py`. Every feature area is a self-contained router factory. `AgenticSearchStore` (SQLite) is the single persistence layer — no Postgres, Redis, or Celery required locally.
 
 **Every public method of `AgenticSearchStore` is serialized on a re-entrant lock.**
 A SQLite connection shared across concurrent sessions corrupted state without this;
@@ -117,7 +86,7 @@ it refuses with `SchemaVersionError`.
 
 ## Agent framework and control flow
 
-The agent layer (`src/agents/`) behind every loop the [Web backend API](api-reference.md#web-backend-api) and [runnable agent examples](training-and-evaluation.md#agent-cli) drive.
+The agent layer (`src/internal/core/agent/`) behind every loop the [Web backend API](api-reference.md#web-backend-api) and [runnable agent examples](training-and-evaluation.md#agent-cli) drive.
 
 ### Agent taxonomy — two families
 
@@ -149,7 +118,7 @@ print(list_registered_agent_loops()); print(resolve_agent_name('search'))"
   # → search_agent
 ```
 
-**LoopController — the search loop's two decisions.** `SearchAgentLoop` consults a stateless `LoopController` (`src/agents/components/loop_controller.py`) for *keep searching?* and *how to answer?*. Four **default-on** behaviors (tunable via `SearchAgentLoopConfig`):
+**LoopController — the search loop's two decisions.** `SearchAgentLoop` consults a stateless `LoopController` (`src/internal/core/agent/components/loop_controller.py`) for *keep searching?* and *how to answer?*. Four **default-on** behaviors (tunable via `SearchAgentLoopConfig`):
 
 - **Adaptive search budget** — `effective_search_limit` scales rounds by subquestion count: `max_search_limit + search_budget_per_subquestion·(n−1)`, capped at `max_search_limit_cap` (default `10`); single-subquestion runs are unchanged.
 - **Plateau early-stop** — stops searching when a round's evidence gain `< evidence_plateau_min_gain` (default `0.05`) **and** evidence is already sufficient (`plateau_requires_sufficient`); never forces a thin answer.
@@ -160,7 +129,7 @@ Each surfaces an additive `metrics` key — `effective_search_limit`, `adaptive_
 
 **`run()` control flow** is a linear, append-only turn loop. Each turn: `_generate_turn` (build prompt → generate → decode → parse actions) → action dispatch → `_apply_answer_gate` / `_handle_no_action`, which return a `TurnControl` directive (`CONTINUE` / `BREAK`) the loop acts on → the observation is appended as a `user` message. `_finalize_run_metrics` computes the derived/reward metrics once after the loop.
 
-**Model backend.** Every loop receives an injected `server_manager` satisfying the `ServerManager` protocol (`src/model/serving.py`); `build_server_manager(tokenizer, server_url=…, model=…)` selects the OpenAI-compatible (remote) or in-process HuggingFace (local) backend — shared by the CLI and the web app.
+**Model backend.** Every loop receives an injected `server_manager` satisfying the `ServerManager` protocol (`src/internal/core/language_model/serving.py`); `build_server_manager(tokenizer, server_url=…, model=…)` selects the OpenAI-compatible (remote) or in-process HuggingFace (local) backend — shared by the CLI and the web app.
 
 **Drive it from the CLI** (control-flow knobs in `examples/run_agentic_search.py`):
 ```bash
@@ -194,7 +163,7 @@ The backend auto-classifies every query and dispatches to the right agent withou
 | `chat` | `AgenticRAGLoop` | Descriptive/conversational questions and generative asks — grounded synthesis |
 | `tool` | `ToolAgentLoop` | Explicit tool use (`search`, `web_search`, public-data and custom tools) |
 
-The router is `recognize_intent` (`src/internal/servers/web/intent/recognizer.py`), dispatched by `_run_auto_routed` in `src/internal/servers/web/app.py`. It returns strategy, clarification, and metadata together. Its precedence is explicit source, deterministic regex cues, optional margin-gated canonical similarity, deterministic LLM classifier, then rule-based fallback. `recognize_intent` runs off the event loop (`asyncio.to_thread`), and the LLM classifier gives up after `llm.route_classifier_timeout_seconds` (default `3.0`, see [timeouts](configuration/timeouts.md)) and hands over to the rules. Bare terms route to `search`; input with no signal at all triggers a clarification question instead of guessing (see [API request routing](request-routing.md#auto-router-decision-order)).
+The router is `recognize_intent` (`src/internal/core/routing/intent/recognizer.py`), dispatched by `_run_auto_routed` in `src/internal/service/web_search_flow_service.py`. It returns strategy, clarification, and metadata together. Its precedence is explicit source, deterministic regex cues, optional margin-gated canonical similarity, deterministic LLM classifier, then rule-based fallback. `recognize_intent` runs off the event loop (`asyncio.to_thread`), and the LLM classifier gives up after `llm.route_classifier_timeout_seconds` (default `3.0`, see [timeouts](configuration/timeouts.md)) and hands over to the rules. Bare terms route to `search`; input with no signal at all triggers a clarification question instead of guessing (see [API request routing](request-routing.md#auto-router-decision-order)).
 
 ### End-to-end request flow
 
@@ -244,9 +213,9 @@ There are three independent routing layers: the web request strategy (`chat` / `
 | `done` | Stream complete | `{type, request_id, session_id, citations, documents, intent, clarification, route, route_degraded, tool_calls, control_flow_trace}` |
 | `error` | Unhandled exception | `{type, detail}` |
 
-The `on_turn` callback (`OnTurnCallback` in `src/agents/core/base.py`) is the hook that feeds per-turn events into the run's event queue from inside the agent loop. That queue belongs to `AgentRunDriver` (`src/internal/servers/web/run_driver.py`), which is transport-neutral: `/api/agent/stream` frames its events as SSE, and `/api/agent/ws` carries the same events over a WebSocket (authenticated with a single-use token from `POST /api/agent/ws-token`, one run per socket, every event tagged with `run_id`; the client sends `session.start`, `approval.submit`, `escalation.submit`, `session.cancel` or `ping`).
+The `on_turn` callback (`OnTurnCallback` in `src/internal/core/agent/core/base.py`) is the hook that feeds per-turn events into the run's event queue from inside the agent loop. That queue belongs to `AgentRunDriver` (`src/internal/task/run_driver_task.py`), which is transport-neutral: `/api/agent/stream` frames its events as SSE, and `/api/agent/ws` carries the same events over a WebSocket (authenticated with a single-use token from `POST /api/agent/ws-token`, one run per socket, every event tagged with `run_id`; the client sends `session.start`, `approval.submit`, `escalation.submit`, `session.cancel` or `ping`).
 
-Every SSE endpoint goes through `src/internal/servers/sse.py`, which sets `Cache-Control: no-cache` and `X-Accel-Buffering: no` so a buffering proxy passes events through, and sends a `: keepalive` comment frame when a stream is idle for `sse.heartbeat_seconds` (default `15`, `0` disables; see [timeouts](configuration/timeouts.md)). SSE readers ignore comment frames.
+Every SSE endpoint goes through `src/internal/service/sse_service.py`, which sets `Cache-Control: no-cache` and `X-Accel-Buffering: no` so a buffering proxy passes events through, and sends a `: keepalive` comment frame when a stream is idle for `sse.heartbeat_seconds` (default `15`, `0` disables; see [timeouts](configuration/timeouts.md)). SSE readers ignore comment frames.
 
 **`claim` is what makes the grounded answer feel live.** The Assist path does not
 stream tokens as the model emits them — its answer *is* the join of the claims it

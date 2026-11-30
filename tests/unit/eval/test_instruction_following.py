@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import pytest
 
-from src.model.post_training.eval.cohort import EvalRecord
-from src.model.post_training.eval.instruction_following import (
+from src.training.post_training.eval.cohort import EvalRecord
+from src.training.post_training.eval.instruction_following import (
     CONSTRAINT_NAMES,
     check_constraints,
 )

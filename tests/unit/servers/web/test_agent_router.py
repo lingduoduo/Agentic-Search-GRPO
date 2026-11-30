@@ -8,16 +8,18 @@ import textwrap
 
 import pytest
 
-from src.context.models import ChatMessage
-from src.internal.configs import AppSettings
-from src.internal.servers.web.intent import RouteStrategy, recognize_intent
-from src.internal.servers.web.intent import recognizer as ir
-from src.internal.servers.web.intent import similarity
-from src.internal.servers.web.intent.recognizer import classify_route
-from src.internal.servers.web.intent.rules import (
+from src.internal.core.rag.models import ChatMessage
+from src.config import AppSettings
+from src.internal.core.routing.intent import RouteStrategy, recognize_intent
+from src.internal.core.routing.intent import recognizer as ir
+from src.internal.core.routing.intent import similarity
+from src.internal.core.routing.intent.recognizer import classify_route
+from src.internal.core.routing.intent.rules import (
     _regex_route,
 )
-from src.internal.servers.web.intent.types import IntentModelDecision
+from src.internal.core.routing.intent.types import IntentModelDecision
+import src.app.http.web_app as web_app
+from src.internal.service import web_search_flow_service
 
 
 class _FakeLLM:
@@ -156,7 +158,7 @@ def test_classifier_rejects_conflicting_labels(reply):
 
 
 def test_bare_lookup_excludes_greetings_and_generative():
-    from src.internal.servers.web.intent.rules import _is_bare_lookup
+    from src.internal.core.routing.intent.rules import _is_bare_lookup
 
     assert _is_bare_lookup("hello") is False
     assert _is_bare_lookup("poem") is False
@@ -197,8 +199,8 @@ def test_greeting_words_inside_requests_do_not_force_chat(query, classifier_call
 @pytest.mark.parametrize(
     "first_import",
     [
-        "src.internal.servers.web.intent",
-        "src.internal.servers.web.intent.similarity",
+        "src.internal.core.routing.intent",
+        "src.internal.core.routing.intent.similarity",
     ],
 )
 def test_intent_import_order_does_not_require_encoder_dependencies(first_import):
@@ -215,8 +217,8 @@ def test_intent_import_order_does_not_require_encoder_dependencies(first_import)
 
         sys.meta_path.insert(0, BlockEncoderDependencies())
         importlib.import_module({first_import!r})
-        from src.internal.configs import AppSettings
-        from src.internal.servers.web.intent import recognize_intent
+        from src.config import AppSettings
+        from src.internal.core.routing.intent import recognize_intent
 
         decision = recognize_intent(
             'hi',
@@ -700,9 +702,9 @@ async def test_routing_classifier_does_not_block_the_event_loop(monkeypatch):
     import threading
     import time
 
-    from src.internal.configs import load_app_settings
-    from src.internal.servers.web.app import _run_auto_routed
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+    from src.config import load_app_settings
+    from src.app.http.web_app import _run_auto_routed
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 
     release = threading.Event()
 
@@ -713,8 +715,13 @@ async def test_routing_classifier_does_not_block_the_event_loop(monkeypatch):
     async def fake_rag(*args, **kwargs):
         return "ok", [], [], "chat", {}
 
-    monkeypatch.setattr("src.internal.servers.web.app.recognize_intent", slow_recognize)
-    monkeypatch.setattr("src.internal.servers.web.app._run_agentic_rag", fake_rag)
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service.recognize_intent", slow_recognize
+    )
+    monkeypatch.setattr("src.app.http.web_app._run_agentic_rag", fake_rag)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_agentic_rag", web_app._run_agentic_rag
+    )
 
     task = asyncio.create_task(
         _run_auto_routed(

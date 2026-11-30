@@ -2,8 +2,13 @@ from __future__ import annotations
 
 import time
 
-from src.context.query_transform import QueryTransformConfig, QueryTransformPipeline
-from src.internal.retrieval.async_query_transform import AsyncQueryTransformPipeline
+from src.internal.core.rag.query_transform import (
+    QueryTransformConfig,
+    QueryTransformPipeline,
+)
+from src.internal.core.retrievers.async_query_transform import (
+    AsyncQueryTransformPipeline,
+)
 from unittest.mock import MagicMock
 
 

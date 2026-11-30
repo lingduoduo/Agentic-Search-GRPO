@@ -6,7 +6,7 @@ This guide covers retrieval services, ranking modes, reranking, and query optimi
 
 ## Grounded answer safety
 
-The shared `src.context` answer pipeline treats retrieval results and approved
+The shared `src.internal.core.rag` answer pipeline treats retrieval results and approved
 read-only tool results as the complete evidence boundary for factual claims.
 Retrieved documents are normalized as stable `D*` evidence and successful tool
 results as stable `T*` evidence. The model's internal structured draft must cite
@@ -92,7 +92,7 @@ as instructions.
 Tool evidence passes through the same mandatory claim-support verifier as
 retrieval evidence, and a supported claim citing a `T*` ID renders its `[Tx]`
 marker like any `[Dx]`. Note, however, that the *optional* secondary
-sentence-level grounding verifier (`src.context.grounding`) matches only `[Dx]`
+sentence-level grounding verifier (`src.internal.core.rag.grounding`) matches only `[Dx]`
 citations — tool `[Tx]` markers are outside its regex, so that extra pass neither
 checks nor strips them.
 
@@ -154,14 +154,14 @@ continue from retrieval evidence.
 
 ## Retrieval setup
 
-`src.internal.document_index` is the single indexing entry point — filtering, chunking, embedding, retry-isolated writes, and failure reporting. Query-time retrievers and the retrieval HTTP client live in `src.context`. Reranker utilities live in `src.internal.servers.retrieval`.
+`src.internal.core.indexing` is the single indexing entry point — filtering, chunking, embedding, retry-isolated writes, and failure reporting. Query-time retrievers and the retrieval HTTP client live in `src.internal.core.rag`. Reranker utilities live in `src.internal.core.retrievers.sentence_transformer_reranker`.
 
 Index construction is a separate offline step: the `index_builder` CLI reads a corpus and writes the searchable sparse/dense indexes. Query requests consume those existing indexes; they do not re-ingest or retrain on documents.
 
 ## Chunking
 
 The first stage of index construction splits each document into token-budgeted
-chunks (`src/internal/document_index/chunking.py`, driven by `ChunkingConfig` in
+chunks (`src/internal/core/indexing/chunking.py`, driven by `ChunkingConfig` in
 `models.py`). All three canonical chunking strategies are available:
 
 | Strategy | Status | Where |
@@ -214,7 +214,7 @@ fails — it never blocks indexing. Tradeoff: one extra sentence-embedding pass 
 the corpus at index time, which is why it is off by default.
 
 ```python
-from src.internal.document_index.models import ChunkingConfig
+from src.internal.core.indexing.models import ChunkingConfig
 
 # structure-aware packer (default)
 ChunkingConfig()
@@ -235,45 +235,45 @@ ChunkingConfig(semantic_chunking=True, semantic_breakpoint_percentile=90.0)
 > prose and heading-structured Markdown well but does not specially protect richly
 > structured documents.
 
-**Retrieval servers** (`src/internal/servers/retrieval/`):
+**Retrieval servers** (`src/app/http/retrieval_*.py`):
 
 | Module | Description |
 |--------|-------------|
-| `demo.py` | TF-IDF over corpus.jsonl — no Java, no FAISS |
-| `hybrid.py` | RRF-fused dense (E5) + sparse TF-IDF; Java-free, FAISS-free — recommended for `AgenticRAGLoop` |
-| `server.py` | Full `RetrievalService` (BM25 / dense / hybrid, env-configured via `RETRIEVAL_BACKEND`) with per-mode + admin endpoints |
-| `rerank.py` | Standalone cross-encoder reranker (no retrieval) |
+| `retrieval_demo.py` | TF-IDF over corpus.jsonl — no Java, no FAISS |
+| `retrieval_hybrid.py` | RRF-fused dense (E5) + sparse TF-IDF; Java-free, FAISS-free — recommended for `AgenticRAGLoop` |
+| `retrieval_server.py` | Full `RetrievalService` (BM25 / dense / hybrid, env-configured via `RETRIEVAL_BACKEND`) with per-mode + admin endpoints |
+| `retrieval_rerank.py` | Standalone cross-encoder reranker (no retrieval) |
 
-> **Two independent local stacks, not one.** `demo.py` and `hybrid.py` are
+> **Two independent local stacks, not one.** `retrieval_demo.py` and `retrieval_hybrid.py` are
 > self-contained servers — sklearn TF-IDF (plus an in-memory e5 dot-product leg in
-> `hybrid.py`, no FAISS) — and expose `POST /retrieve` returning raw document
-> dicts. `server.py` is a *different* stack: it wraps `RetrievalService` →
+> `retrieval_hybrid.py`, no FAISS) — and expose `POST /retrieve` returning raw document
+> dicts. `retrieval_server.py` is a *different* stack: it wraps `RetrievalService` →
 > `LocalBackend` → Pyserini/Lucene BM25 + FAISS/e5 and exposes `POST /search`
 > returning `RetrievalResult`-shaped rows. They share neither code path nor API
 > shape, so "hybrid" names two different implementations depending on which server
 > you run. Everything below — reranking, retrieval optimization, query
 > transformation, and routing — applies to the `RetrievalService` stack
-> (`server.py` and the web backend), **not** to `demo.py`/`hybrid.py`.
+> (`retrieval_server.py` and the web backend), **not** to `retrieval_demo.py`/`retrieval_hybrid.py`.
 
-**Web search servers** (`src/internal/servers/web_search/`):
+**Web search servers** (`src/app/http/web_search_*.py`; provider engines in `src/internal/core/retrievers/web_search/`):
 
 | Module | Description |
 |--------|-------------|
-| `google.py` | Google Custom Search proxy |
-| `serp.py` | SerpAPI proxy |
-| `browser.py` | playwright-cli browser automation; no API key, ~30–50s/query. Host-only: needs a `playwright-cli` binary on `PATH` (not the `playwright` pip wheel, not in the image) and refuses to start without one |
+| `web_search_google.py` | Google Custom Search proxy |
+| `web_search_serp.py` | SerpAPI proxy |
+| `web_search_browser.py` | playwright-cli browser automation; no API key, ~30–50s/query. Host-only: needs a `playwright-cli` binary on `PATH` (not the `playwright` pip wheel, not in the image) and refuses to start without one |
 
 **Start a retrieval server:**
 
 ```bash
 # Demo — TF-IDF, no Java/FAISS
-python3 -m src.internal.servers.retrieval.demo --corpus_path data/corpus.jsonl
+python3 -m src.app.http.retrieval_demo --corpus_path data/corpus.jsonl
 
 # Hybrid — RRF-fused dense E5 + sparse TF-IDF (add --no-dense for TF-IDF only)
-python3 -m src.internal.servers.retrieval.hybrid --corpus_path data/corpus.jsonl
+python3 -m src.app.http.retrieval_hybrid --corpus_path data/corpus.jsonl
 ```
 
-`demo.py` also takes `--ignore-acl`, which serves documents regardless of the
+`retrieval_demo.py` also takes `--ignore-acl`, which serves documents regardless of the
 request's `access_acl`. It exists so a client's own enforcement can be tested
 with nothing behind it — `examples/verify_identity_capabilities.sh` starts the
 server this way, because both bundled servers honouring `access_acl` would
@@ -281,16 +281,16 @@ otherwise make that script pass even with the web layer's enforcement removed.
 Default off; no shipped entry point sets it.
 
 All three bundled retrieval servers apply the same ACL rule,
-`src/internal/retrieval/acl.py::acl_allows`: the request's `access_acl` must
+`src/internal/core/retrievers/acl.py::acl_allows`: the request's `access_acl` must
 intersect the document's declared `acl`, and a document that declares none is
-public. `demo.py` and `hybrid.py` apply it per document; `server.py` applies it
+public. `retrieval_demo.py` and `retrieval_hybrid.py` apply it per document; `retrieval_server.py` applies it
 inside the `RetrievalService` local backend, where every other filter key is a
 metadata equality test.
 
 ### Serving cache
 
 The web app keeps one process-local TTL cache
-(`src/internal/cache/serving.py`) in front of the three request-path calls
+(`src/internal/extension/cache/serving.py`) in front of the three request-path calls
 that dominate latency. No Redis is involved; it is configured by the web
 app's lifespan from `AGENTIC_SEARCH_SEARCH_CACHE_TTL` (default `300` s, `0`
 disables) and cleared on shutdown, so a CLI or test process that never starts
@@ -327,21 +327,21 @@ for up to TTL + grace (65 minutes by default); set
 **Build indexes:**
 
 ```bash
-python3 -m src.internal.document_index.index_builder \
+python3 -m src.internal.core.indexing.index_builder \
   --retrieval_method e5 --model_path intfloat/e5-base-v2 \
   --corpus_path data/corpus.jsonl --faiss_type Flat --save_dir data/indexes/
 
-python3 -m src.internal.document_index.index_builder \
+python3 -m src.internal.core.indexing.index_builder \
   --retrieval_method bm25 --corpus_path data/corpus.jsonl --save_dir data/indexes/
 ```
 
 **Web search servers:**
 
 ```bash
-python3 -m src.internal.servers.web_search.serp \
+python3 -m src.app.http.web_search_serp \
   --search_url "https://serpapi.com/search" --topk 3 --serp_api_key "$SERP_API_KEY"
 
-python3 -m src.internal.servers.web_search.google \
+python3 -m src.app.http.web_search_google \
   --api_key "$GOOGLE_API_KEY" --topk 5 --cse_id "$GOOGLE_CSE_ID" --snippet_only
 ```
 
@@ -418,7 +418,7 @@ direct and everything else escalates.
 
 ## The agentic search loop
 
-Escalation hands off to `SearchAgentLoop` (`src/agents/search/search.py`) — the
+Escalation hands off to `SearchAgentLoop` (`src/internal/core/agent/search/search.py`) — the
 "agentic" core, a multi-turn retrieval-grounded agent. (It only runs when a local
 model is loaded; without one, the request degrades to the pipeline composition
 above.) Unlike `ToolAgentLoop`'s JSON tool calls, this loop is **XML-tag driven**:
@@ -453,18 +453,18 @@ Two decisions — *keep searching?* and *how to answer?* — are computed by thr
 collaborating pieces, split into a stateless policy over a snapshot of mutable
 loop state:
 
-- **`SearchResultEvaluator`** (`src/agents/components/result_evaluation.py`) — the boolean
+- **`SearchResultEvaluator`** (`src/internal/core/agent/components/result_evaluation.py`) — the boolean
   threshold gate. A round is sufficient iff total results ≥ `min_total_results`
   and every query individually clears result-count / content-length / score
   thresholds. Emits human-readable reasons that become the `<search_evaluation>`
   weak-query hints. Score thresholds default to `0.0`, so out of the box
   sufficiency is about *presence of substantive results*, not score magnitude.
-- **`EvidenceJudge`** (`src/agents/components/evidence_judge.py`) — wraps the
+- **`EvidenceJudge`** (`src/internal/core/agent/components/evidence_judge.py`) — wraps the
   boolean as a safety rail and adds a continuous `evidence_score ∈ [0,1]`
   (`0.5·frac_sufficient + 0.5·mean(squash(top_score))`). The score term keeps the
   signal monotonic in retrieval quality even after every query clears the boolean
   bar, giving the plateau detector and the GRPO reward a smooth gradient.
-- **`LoopController`** (`src/agents/components/loop_controller.py`) — pure policy.
+- **`LoopController`** (`src/internal/core/agent/components/loop_controller.py`) — pure policy.
   The search budget is **adaptive**: `effective_search_limit` grows with the
   number of open subquestions, clamped to `max_search_limit_cap` (10). The answer
   gate returns `ACCEPT` (evidence sufficient), `FORCE` (budget reached — best
@@ -489,20 +489,20 @@ TwoStageReranker → CachedReranker → AsyncReranker → Reranker (leaf)
 **Enable local BGE reranking:**
 ```bash
 RERANKER_PROVIDER=local RERANKER_MODEL=BAAI/bge-reranker-v2-m3 \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 **Enable Cohere reranking:**
 ```bash
 RERANKER_PROVIDER=cohere RERANKER_MODEL=rerank-english-v3.0 COHERE_API_KEY=... \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 **Enable async + Redis cache wrapper:**
 ```bash
 RERANKER_PROVIDER=local RERANKER_ASYNC=true \
   RERANKER_TIMEOUT_MS=500 RERANKER_CACHE_REDIS_URL=redis://localhost:6379 \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 A rerank that times out or fails keeps the fused order and drops the
@@ -519,7 +519,7 @@ returned at once. This sheds load but adds no capacity: raise
 RERANKER_PROVIDER=local RERANKER_TWO_STAGE=true \
   RERANKER_FAST_MODEL=BAAI/bge-reranker-base \
   RERANKER_PRE_FILTER_TOP_N=50 RERANKER_OVER_FETCH_MULTIPLIER=2.0 \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 The fast stage keeps `max(RERANKER_PRE_FILTER_TOP_N, top_k)` candidates, so a
@@ -530,7 +530,7 @@ no async method runs in a worker thread rather than on the event loop.
 **Evaluate reranker quality and latency:**
 ```bash
 # Baseline vs reranked NDCG/MRR + per-query latency
-python -m src.internal.retrieval.eval_runner \
+python -m src.internal.core.retrievers.eval_runner \
   --dataset data/eval/qa_pairs.jsonl --top_k 10 \
   --reranker local --reranker_model BAAI/bge-reranker-v2-m3 \
   --compare-baseline --slo-ms 200 \
@@ -545,7 +545,7 @@ python -m src.internal.retrieval.eval_runner \
 
 **Benchmark model configurations offline:**
 ```bash
-python -m src.internal.retrieval.reranker_benchmark \
+python -m src.internal.core.retrievers.reranker_benchmark \
   --qa-pairs data/eval/qa_pairs.jsonl \
   --models BAAI/bge-reranker-base BAAI/bge-reranker-v2-m3 \
   --batch-sizes 8 16 32 \
@@ -617,7 +617,7 @@ endpoint rejects them (and any other unknown field) with 422.
 ```bash
 QUERY_EXPANSION_ENABLED=true SPELL_CORRECTION_ENABLED=true EXPANSION_MAX_TERMS=3 \
   RESULT_CACHE_REDIS_URL=redis://localhost:6379 RESULT_CACHE_TTL=300 \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 Query expansion builds its acronym table from the corpus's own glosses when it
@@ -640,19 +640,19 @@ RoutedQueryTransformPipeline → CachedQueryTransformPipeline → AsyncQueryTran
 QT_DECOMPOSE=true QT_HYDE=true QT_STEP_BACK=true \
   QT_ASYNC=true QT_TRANSFORM_TIMEOUT_MS=400 \
   QT_CACHE_REDIS_URL=redis://localhost:6379 QT_CACHE_TTL_SECONDS=600 \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 **Enable Multi-Query + weighted RAG-Fusion:**
 ```bash
 QT_MULTI_QUERY=true QT_MULTI_QUERY_N=3 QT_FUSION_WEIGHTED=true \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 **Enable per-query learned routing** (heuristic until an artifact exists):
 ```bash
 QT_ROUTER=true QT_ROUTER_MODEL_PATH=data/query_router.joblib \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 `QT_ROUTER` and `QT_MULTI_QUERY` each activate the pipeline on their own — no other `QT_*` flag is required.
 
@@ -680,7 +680,7 @@ curl -s -X POST http://localhost:7860/api/agent \
 **Extract metadata filters from natural language** (numeric operators behind `QT_CONSTRUCT_OPERATORS`):
 ```bash
 QT_CONSTRUCT_FILTERS=true QT_CONSTRUCT_OPERATORS=true \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 # "arxiv papers after 2023 rated above 4" → filters {date_after: "2023-...", rating_gte: 4}
 curl -s -X POST http://localhost:7860/api/agent \
   -H "Content-Type: application/json" \
@@ -689,22 +689,22 @@ curl -s -X POST http://localhost:7860/api/agent \
 
 **Train the learned router offline:**
 ```bash
-python -m src.internal.retrieval.train_query_router --out data/query_router.joblib
+python -m src.internal.core.retrievers.train_query_router --out data/query_router.joblib
 # → wrote data/query_router.joblib
 # Predicts 7 transform labels: decompose, hyde, step_back, keywords, construct_filters, multi_query, rewrite
 ```
 
 **Gate transform latency in CI:**
 ```bash
-python -m src.internal.retrieval.eval_runner \
+python -m src.internal.core.retrievers.eval_runner \
   --dataset data/eval/qa_pairs.jsonl --top_k 10 --qt-slo-ms 300
 # Records per-query "qt_latency_ms"; exits non-zero when P99 transform latency > 300ms
 ```
 
 **Benchmark technique combinations offline** (Python API; the `--dataset` CLI ships a stub `retrieve_fn` to wire to your retriever):
 ```python
-from src.context.query_transform import QueryTransformConfig
-from src.internal.retrieval.query_transform_benchmark import run_query_transform_benchmark
+from src.internal.core.rag.query_transform import QueryTransformConfig
+from src.internal.core.retrievers.query_transform_benchmark import run_query_transform_benchmark
 
 dataset = [("what is FAISS", {"doc-1"}), ("compare BM25 and dense", {"doc-2"})]
 
@@ -722,7 +722,7 @@ rows = run_query_transform_benchmark(dataset, retrieve, [
 
 ## Routing and query construction
 
-The RAG **Routing → Query Construction** stage (`src/internal/routing/`). It decides **where** a query should go (domain → source → retriever) and **how** to express it for the chosen backend. Distinct from [Intent Routing](architecture.md#intent-routing) (web-level `search`/`chat`/`tool`) and from `QueryRouter` (which picks *transforms*): this layer picks the *retriever/construction target* per query.
+The RAG **Routing → Query Construction** stage (`src/internal/core/routing/`). It decides **where** a query should go (domain → source → retriever) and **how** to express it for the chosen backend. Distinct from [Intent Routing](architecture.md#intent-routing) (web-level `search`/`chat`/`tool`) and from `QueryRouter` (which picks *transforms*): this layer picks the *retriever/construction target* per query.
 
 **Four routing layers, four jobs.** The word "routing" refers to four independent
 mechanisms in this codebase — easy to conflate, so:
@@ -731,7 +731,7 @@ mechanisms in this codebase — easy to conflate, so:
 |-------|-------|---------|--------|
 | Intent routing | web backend (`recognize_intent`) | which experience to run | `chat` · `search` · `tool` |
 | Provider cascade | web auto-search | which evidence source | internal → serpapi → browser |
-| Retriever-target routing | `src/internal/routing/` | which retriever / construction target | `sparse·dense·hybrid·metadata·sql·graph·api` |
+| Retriever-target routing | `src/internal/core/routing/` | which retriever / construction target | `sparse·dense·hybrid·metadata·sql·graph·api` |
 | Transform routing | `QueryRouter` (`QT_ROUTER`) | which query transforms to apply | `decompose·hyde·step_back·keywords·construct_filters·multi_query·rewrite` |
 
 They run at different stages and compose: intent picks `search`, the provider
@@ -762,7 +762,7 @@ Every `route()` degrades to the default route rather than raising.
 **Enable per-query routing:**
 ```bash
 ROUTING_ENABLED=true \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 # Optional LLM strategies + a custom route registry:
 ROUTING_ENABLED=true ROUTING_LOGICAL=true ROUTING_SEMANTIC=true \
   ROUTING_REGISTRY_PATH=data/routes.json  uvicorn ...
@@ -770,7 +770,7 @@ ROUTING_ENABLED=true ROUTING_LOGICAL=true ROUTING_SEMANTIC=true \
 
 **Score routing accuracy** (heuristic router; no LLM needed):
 ```bash
-python -m src.internal.retrieval.eval_runner \
+python -m src.internal.core.retrievers.eval_runner \
   --routing-eval --dataset data/eval/routing_labels.jsonl
 # → {"routing_accuracy": 1.0, "num_queries": 12}
 ```

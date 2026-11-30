@@ -6,8 +6,10 @@ from __future__ import annotations
 
 import pytest
 
-from src.internal.db import AgenticSearchStore, UserRecord
-from src.internal.db.store import _synchronized
+from src.internal.service.store_service import AgenticSearchStore
+
+from src.internal.entity.record_entity import UserRecord
+from src.internal.service.store_service import _synchronized
 
 
 class _ExplodingEntry(dict):

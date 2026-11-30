@@ -5,11 +5,11 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.testclient import TestClient
 
-from src.internal.configs import load_app_settings
-from src.internal.db import AgenticSearchStore
-from src.internal.servers._auth import make_require_admin
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
-from src.internal.servers.web.auth_check import check_router_auth
+from src.config import load_app_settings
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.middleware.auth_middleware import make_require_admin
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
+from src.internal.router.route_auth_check import check_router_auth
 
 
 def test_unguarded_route_fails_with_method_and_path():
@@ -128,7 +128,7 @@ def test_lifespan_refuses_unclassified_route(monkeypatch):
 
 
 def test_optional_identity_resolution_is_not_a_guard():
-    from src.internal.servers.users.api import resolve_request_user
+    from src.internal.service.auth.user_resolution import resolve_request_user
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -142,7 +142,7 @@ def test_optional_identity_resolution_is_not_a_guard():
 
 
 def test_unused_nested_guard_is_not_authentication():
-    from src.internal.servers.users.api import _require_auth
+    from src.internal.handler.users_handler import _require_auth
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -171,7 +171,7 @@ def test_unguarded_websocket_route_still_fails():
 
 def test_websocket_route_guarded_inline_passes():
     """A socket authenticates inline; it cannot carry an auth dependency."""
-    from src.internal.servers.web.ws_channel import authenticate_ws
+    from src.internal.handler.ws_handler import authenticate_ws
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 

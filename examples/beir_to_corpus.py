@@ -1,6 +1,6 @@
 """Convert a BEIR benchmark dataset into the demo corpus.jsonl format.
 
-The demo retrieval server (`src.internal.servers.retrieval.demo`) loads a
+The demo retrieval server (`src.app.http.retrieval_demo`) loads a
 JSONL corpus where each line is:
 
     {"id": ..., "title": ..., "contents": ..., "metadata": {"acl": ["public"]}}
@@ -15,7 +15,7 @@ Usage (run as a module, like the other examples -- this imports `src`):
 
 The converted corpus is registered in data/corpora.json, so the servers can
 load it by name:
-    python3 -m src.internal.servers.retrieval.demo --corpus nfcorpus
+    python3 -m src.app.http.retrieval_demo --corpus nfcorpus
 
 --corpus_path still works, and is the fallback if registration fails.
 
@@ -28,7 +28,7 @@ import argparse
 import json
 import os
 
-from src.internal.servers.retrieval.corpus_registry import (
+from src.internal.service.corpus_registry_service import (
     DEFAULT_MANIFEST_PATH,
     register_corpus,
 )
@@ -174,14 +174,14 @@ def main() -> None:
         print(f"Could not register the corpus: {exc}")
         print(
             "Run the demo server with:\n"
-            f"  python3 -m src.internal.servers.retrieval.demo --corpus_path {out_path}"
+            f"  python3 -m src.app.http.retrieval_demo --corpus_path {out_path}"
         )
         return
 
     print(f"Registered corpus {args.dataset!r} in {DEFAULT_MANIFEST_PATH}")
     print(
         "Run the demo server with:\n"
-        f"  python3 -m src.internal.servers.retrieval.demo --corpus {args.dataset}"
+        f"  python3 -m src.app.http.retrieval_demo --corpus {args.dataset}"
     )
 
 

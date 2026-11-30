@@ -15,7 +15,7 @@ REPO = Path(__file__).resolve().parents[2]
 RULES_DIR = REPO / "deploy" / "prometheus"
 RULES = RULES_DIR / "agentic-search-alerts.yml"
 RULE_TESTS = RULES_DIR / "agentic-search-alerts.test.yml"
-EXPORTER = REPO / "src" / "internal" / "observability" / "prometheus.py"
+EXPORTER = REPO / "src" / "internal" / "extension" / "observability" / "prometheus.py"
 _HISTOGRAM_SUFFIXES = ("_sum", "_count", "_bucket")
 
 promtool = shutil.which("promtool")

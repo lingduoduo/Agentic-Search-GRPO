@@ -7,16 +7,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.internal.db.models import UserRecord
-from src.internal.db.store import AgenticSearchStore
-from src.internal.hooks.lifecycle import LifecycleHooks, TurnContext
-from src.internal.memory.capture import (
+from src.internal.entity.record_entity import UserRecord
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.task.hook_lifecycle_task import LifecycleHooks, TurnContext
+from src.internal.core.memory.capture import (
     capture_turn,
     extract_memories,
     has_durable_signal,
     is_near_duplicate,
 )
-from src.internal.memory.lifecycle import (
+from src.internal.core.memory.lifecycle import (
     capture_handler,
     register_memory_hooks,
     user_guard,
@@ -260,7 +260,7 @@ async def test_cosine_veto_keeps_two_rows_for_non_constraint():
 async def test_trajectory_records_redacted_text_not_raw_secret():
     store, sid = _store()
     secret = "hunter2hunter2"
-    from src.internal.feedback.runtime import deterministic_capture
+    from src.internal.service.feedback_service import deterministic_capture
 
     assert secret not in deterministic_capture(f"password={secret}")[0]
     await _add_via_capture(

@@ -6,7 +6,7 @@ import sqlite3
 
 import pytest
 
-from src.internal.db.store import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 
 
 @pytest.fixture

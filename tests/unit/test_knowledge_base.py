@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from src.internal.tools.base import Tool
-from src.internal.tools.knowledge_base import seed_tools, tool_knowledge_base
-from src.internal.tools.registry import ToolRegistry
-from src.internal.tools.semantic_router import catalog_from_registry
+from src.internal.core.tools.base import Tool
+from src.internal.core.tools.knowledge_base import seed_tools, tool_knowledge_base
+from src.internal.core.tools.registry import ToolRegistry
+from src.internal.core.tools.semantic_router import catalog_from_registry
 
 # One corpus search (`search`), not two over the same corpus, plus the nine
 # keyless public data tools that are seeded unconditionally alongside it.
@@ -68,8 +68,8 @@ def test_the_seeded_corpus_search_is_not_agent_callable():
     # It is built at process start with no request identity, so it cannot carry
     # an ACL. Keeping it out of every agent's tool list makes that structural
     # rather than something each call site has to remember.
-    from src.internal.tools.knowledge_base import seed_tools, tool_knowledge_base
-    from src.internal.tools.registry import ToolRegistry
+    from src.internal.core.tools.knowledge_base import seed_tools, tool_knowledge_base
+    from src.internal.core.tools.registry import ToolRegistry
 
     reg = ToolRegistry()
     seed_tools(reg, tools=tool_knowledge_base())

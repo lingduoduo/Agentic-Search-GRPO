@@ -16,7 +16,8 @@ from __future__ import annotations
 
 import asyncio
 
-import src.internal.servers.web.app as web_app
+import src.app.http.web_app as web_app
+from src.internal.service import web_search_flow_service
 
 FILTERS = {"access_acl": ["public", "user:userA"]}
 
@@ -47,11 +48,20 @@ def _harness(*, direct_documents=None):
 def _call(monkeypatch, *, filters, manager=object(), tokenizer=object(), **overrides):
     seen, fake_direct, fake_agent, fake_pipeline = _harness(**overrides)
     monkeypatch.setattr(web_app, "_run_direct_search", fake_direct)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_direct_search", web_app._run_direct_search
+    )
     monkeypatch.setattr(web_app, "_run_search_agent", fake_agent)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_search_agent", web_app._run_search_agent
+    )
     monkeypatch.setattr(web_app, "_auto_search_pipeline", fake_pipeline)
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
 
     result = asyncio.run(
-        web_app._run_search_direct_or_escalate(
+        web_search_flow_service._run_search_direct_or_escalate(
             "FAISS",
             manager=manager,
             tokenizer=tokenizer,
@@ -108,14 +118,14 @@ def test_no_filters_preserves_direct_first_behavior(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# Enforcement, not just plumbing. demo.py and hybrid.py ignore the `filters`
+# Enforcement, not just plumbing. retrieval_demo.py and retrieval_hybrid.py ignore the `filters`
 # they are sent — only the full RetrievalService honours them — so the route
 # must drop inaccessible documents itself rather than trusting the server.
 # ---------------------------------------------------------------------------
 
 
 def _doc(doc_id: str, acl: list[str] | None):
-    from src.context.models import ContextDocument
+    from src.internal.core.rag.models import ContextDocument
 
     # Title matches the query so the direct gate fires and the path returns
     # documents rather than escalating to the (faked, empty) agent.
@@ -130,7 +140,7 @@ def _doc(doc_id: str, acl: list[str] | None):
 
 
 def test_documents_outside_the_acl_never_reach_the_caller(monkeypatch):
-    from src.context.models import SearchFilters
+    from src.internal.core.rag.models import SearchFilters
 
     mine, theirs, public = (
         _doc("mine", ["user:userA"]),
@@ -159,7 +169,7 @@ def test_unfiltered_requests_keep_every_document(monkeypatch):
 def test_escalated_documents_are_enforced_too(monkeypatch):
     # The SearchAgentLoop retrieves through the same client, so a server that
     # ignores filters would leak here as well.
-    from src.context.models import SearchFilters
+    from src.internal.core.rag.models import SearchFilters
 
     async def _fake_direct(query, **kwargs):
         return []  # weak gate -> escalate
@@ -174,10 +184,16 @@ def test_escalated_documents_are_enforced_too(monkeypatch):
         )
 
     monkeypatch.setattr(web_app, "_run_direct_search", _fake_direct)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_direct_search", web_app._run_direct_search
+    )
     monkeypatch.setattr(web_app, "_run_search_agent", _fake_agent)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_search_agent", web_app._run_search_agent
+    )
 
     _a, _c, documents, _i, _e = asyncio.run(
-        web_app._run_search_direct_or_escalate(
+        web_search_flow_service._run_search_direct_or_escalate(
             "FAISS",
             manager=object(),
             tokenizer=object(),
@@ -198,7 +214,7 @@ def test_escalated_documents_are_enforced_too(monkeypatch):
 def test_anonymous_callers_are_public_only():
     # Anonymous used to carry no ACL at all, so a document restricted to
     # another user was readable by anyone logged out.
-    from src.internal.access.capabilities import resolve_capabilities
+    from src.internal.service.access.capabilities import resolve_capabilities
 
     class _Store:
         def get_user_memories(self, user_id):
@@ -209,7 +225,7 @@ def test_anonymous_callers_are_public_only():
 
 
 def test_a_restricted_document_is_hidden_from_anonymous(monkeypatch):
-    from src.context.models import SearchFilters
+    from src.internal.core.rag.models import SearchFilters
 
     restricted = _doc("theirs", ["user:someone_else"])
     public = _doc("public", ["public"])

@@ -5,9 +5,10 @@ from dataclasses import replace
 import pytest
 from fastapi.testclient import TestClient
 
-from src.internal.auth import generate_user_jwt_token
-from src.internal.db import AgenticSearchStore, UserRecord
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.internal.service.auth import generate_user_jwt_token
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import UserRecord
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 
 
 @pytest.fixture
@@ -66,7 +67,7 @@ def test_session_creation_uses_caller_not_body_identity(context, caller):
 
 
 def test_agent_session_attribution_cannot_be_forged(context):
-    from src.internal.servers.web.app import AgentExperienceRequest, _ensure_session
+    from src.app.http.web_app import AgentExperienceRequest, _ensure_session
 
     _, store = context
     session_id = _ensure_session(
@@ -154,7 +155,7 @@ def test_strict_memory_rejects_a_deactivated_web_account(context):
 
 @pytest.mark.parametrize("path", ["/me", "/me/permissions", "/scim/v2/tokens"])
 def test_scim_deprovisioning_revokes_existing_tokens(context, path):
-    from src.internal.servers.scim.dal import ScimDAL
+    from src.internal.service.scim.dal import ScimDAL
 
     client, store = context
     dal = ScimDAL(store)
@@ -163,7 +164,7 @@ def test_scim_deprovisioning_revokes_existing_tokens(context, path):
 
 
 def test_scim_deactivation_prevents_login_until_admin_reactivates(context):
-    from src.internal.servers.scim.dal import ScimDAL
+    from src.internal.service.scim.dal import ScimDAL
 
     client, store = context
     credentials = {"email": "carol@example.test", "password": "test-only-password"}
@@ -222,10 +223,10 @@ def test_authorized_callers_can_continue_sessions(context, monkeypatch, path, ow
         return "continued answer", [], [], None, {}
 
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.chat_backend._run_plain_chat", chat_answer
+        "src.internal.handler.chat_handler._run_plain_chat", chat_answer
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.tool_agent_runner._run_tool_agent", tool_answer
+        "src.internal.service.tool_agent_service._run_tool_agent", tool_answer
     )
     response = client.post(
         path,

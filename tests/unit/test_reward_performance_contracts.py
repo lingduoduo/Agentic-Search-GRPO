@@ -19,14 +19,14 @@ import pytest
 
 pytest.importorskip("torch")
 
-from src.agents.core.base import AgentLoopOutput  # noqa: E402
-from src.context.search import AgentContext, SearchResult  # noqa: E402
-from src.model.post_training.grpo.algorithms import (  # noqa: E402
+from src.internal.core.agent.core.base import AgentLoopOutput  # noqa: E402
+from src.internal.core.rag.search_state import AgentContext, SearchResult  # noqa: E402
+from src.training.post_training.grpo.algorithms import (  # noqa: E402
     compute_grpo_outcome_advantage,
 )
 from dataclasses import replace  # noqa: E402
 
-from src.model.post_training.reward import (  # noqa: E402
+from src.training.post_training.reward import (  # noqa: E402
     SearchRewardConfig,
     SearchRewardFunction,
     grouped_relative_advantages,
@@ -62,7 +62,7 @@ def reward_baseline():
 
     To re-derive it from scratch rather than trusting it::
 
-        git show 7265517:src/model/post_training/reward.py > /tmp/old_reward.py
+        git show 7265517:src/training/post_training/reward.py > /tmp/old_reward.py
         # ...and diff its reward_components output against the current one.
 
     Regenerating it is never the fix for a red test — a diff here means a

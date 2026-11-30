@@ -5,7 +5,7 @@ import importlib
 
 import pytest
 
-from src.internal.observability import prometheus as prom
+from src.internal.extension.observability import prometheus as prom
 
 
 def snapshot(agent, outcome):
@@ -59,7 +59,9 @@ def test_invalid_observation_does_not_create_series(agent, outcome, rounds):
     "outcome,rounds", [("completed", 3), ("error", 0), ("error", 1), ("cancelled", 1)]
 )
 async def test_lifecycle_records_once_and_propagates(outcome, rounds):
-    metrics = importlib.import_module("src.internal.observability.agent_metrics")
+    metrics = importlib.import_module(
+        "src.internal.extension.observability.agent_metrics"
+    )
     before = snapshot("search", outcome)
 
     @metrics.track_agent_run("search")
@@ -83,7 +85,9 @@ async def test_lifecycle_records_once_and_propagates(outcome, rounds):
 
 
 async def test_concurrent_nested_and_child_tasks_do_not_mix_rounds():
-    metrics = importlib.import_module("src.internal.observability.agent_metrics")
+    metrics = importlib.import_module(
+        "src.internal.extension.observability.agent_metrics"
+    )
     before = snapshot("search", "completed")
     child_before = snapshot("tool", "completed")
     metrics.record_decision_round()  # outside any run

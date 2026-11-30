@@ -8,11 +8,11 @@ import asyncio
 
 import aiohttp
 import pytest
-from src.internal.observability.prometheus import REGISTRY
+from src.internal.extension.observability.prometheus import REGISTRY
 
-from src.context.retrieval.client import SearchClient, SearchClientConfig
-from src.internal.cache import serving
-from src.internal.cache.ttl_cache import TTLCache
+from src.internal.core.rag.retrieval.client import SearchClient, SearchClientConfig
+from src.internal.extension.cache import serving
+from src.internal.extension.cache.ttl_cache import TTLCache
 
 
 class _FakeResponse:
@@ -67,7 +67,7 @@ class _FakeSession:
 def posts(monkeypatch) -> list:
     posts: list = []
     monkeypatch.setattr(
-        "src.context.retrieval.client.aiohttp.ClientSession",
+        "src.internal.core.rag.retrieval.client.aiohttp.ClientSession",
         lambda *, timeout: _FakeSession(posts),
     )
     return posts
@@ -116,10 +116,10 @@ def test_short_server_response_is_padded_and_logged(monkeypatch, cache, caplog):
 
     posts: list = []
     monkeypatch.setattr(
-        "src.context.retrieval.client.aiohttp.ClientSession",
+        "src.internal.core.rag.retrieval.client.aiohttp.ClientSession",
         lambda *, timeout: _ShortSession(posts),
     )
-    with caplog.at_level("WARNING", logger="src.context.retrieval.client"):
+    with caplog.at_level("WARNING", logger="src.internal.core.rag.retrieval.client"):
         rows = _run(_client().retrieve(["a", "b"]))
     assert [len(row) for row in rows] == [1, 0]
     assert "returned 1 rows for 2 queries" in caplog.text
@@ -158,7 +158,7 @@ def test_fully_cached_batch_makes_no_post(posts, cache):
 def test_empty_rows_are_not_cached(monkeypatch, cache):
     posts: list = []
     monkeypatch.setattr(
-        "src.context.retrieval.client.aiohttp.ClientSession",
+        "src.internal.core.rag.retrieval.client.aiohttp.ClientSession",
         lambda *, timeout: _FakeSession(posts, empty_for={"nothing"}),
     )
     client = _client()
@@ -201,11 +201,11 @@ def stale_cache(monkeypatch):
 
 def _fail_with(monkeypatch, exc):
     monkeypatch.setattr(
-        "src.context.retrieval.client.aiohttp.ClientSession",
+        "src.internal.core.rag.retrieval.client.aiohttp.ClientSession",
         lambda *, timeout: _FailingSession([], exc),
     )
     monkeypatch.setattr(
-        "src.context.retrieval.client._client_policy", lambda: _NoBackoff()
+        "src.internal.core.rag.retrieval.client._client_policy", lambda: _NoBackoff()
     )
 
 
@@ -284,7 +284,7 @@ def test_rate_limit_and_server_errors_serve_stale(
 
 
 def test_is_client_error_reads_the_cause():
-    from src.context.retrieval.client import _is_client_error
+    from src.internal.core.rag.retrieval.client import _is_client_error
 
     wrapped = RuntimeError("retries exhausted")
     wrapped.__cause__ = _http_error(404)

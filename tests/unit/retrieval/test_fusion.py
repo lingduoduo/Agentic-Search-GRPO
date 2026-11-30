@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from src.internal.retrieval.backends.base import RetrievalResult
-from src.internal.retrieval.fusion import (
+from src.internal.core.retrievers.backends.base import RetrievalResult
+from src.internal.core.retrievers.fusion import (
     dedup_variants,
     mmr_rerank,
     rrf_fuse,

@@ -9,7 +9,7 @@ import json
 
 import pytest
 
-from src.internal.retrieval.acronym_extraction import (
+from src.internal.core.retrievers.acronym_extraction import (
     extract_acronyms,
     extract_acronyms_from_corpus,
 )

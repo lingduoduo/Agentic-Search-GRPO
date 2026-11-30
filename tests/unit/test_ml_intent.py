@@ -5,11 +5,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from src.internal.configs import AppSettings
-from src.internal.servers.web.intent import RouteStrategy
-from src.internal.servers.web.intent import similarity
-from src.model.pre_training.intents.model import DEFAULT_ENCODER
-from src.model.pre_training.intents.model import (
+from src.config import AppSettings
+from src.internal.core.routing.intent import RouteStrategy
+from src.internal.core.routing.intent import similarity
+from src.training.pre_training.intents.model import DEFAULT_ENCODER
+from src.training.pre_training.intents.model import (
     INDEX_FILENAME,
     CanonicalExample,
     IntentIndex,
@@ -260,7 +260,7 @@ def test_an_index_built_with_the_previous_encoder_is_rejected(tmp_path, monkeypa
     """
     import numpy as np
 
-    from src.model.pre_training.intents.model import (
+    from src.training.pre_training.intents.model import (
         INDEX_FILENAME,
         CanonicalExample,
         IntentIndex,
@@ -322,7 +322,7 @@ def test_predict_route_records_no_capture_stage_on_any_path(tmp_path, monkeypatc
     )
     recorded = []
     monkeypatch.setattr(
-        "src.internal.servers.web.request_capture.record_stage",
+        "src.internal.extension.observability.request_capture_extension.record_stage",
         lambda *a, **k: recorded.append(a),
     )
 

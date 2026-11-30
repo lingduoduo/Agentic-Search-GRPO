@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from src.internal.db.memory import (
+from src.internal.service.memory_store_service import (
     add_memory,
     get_memories,
     set_memory_store,
     update_memory_at_index,
 )
-from src.internal.db.store import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 
 
 def test_memory_store_adds_and_lists_sanitized_memories():

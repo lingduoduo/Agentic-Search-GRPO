@@ -1,6 +1,6 @@
-from src.internal.routing.registry import DEFAULT_ROUTES, RouteRegistry
-from src.internal.routing.route import RetrieverTarget
-from src.internal.routing.router import Router
+from src.internal.core.routing.registry import DEFAULT_ROUTES, RouteRegistry
+from src.internal.core.routing.route import RetrieverTarget
+from src.internal.core.routing.router import Router
 
 
 def _router():

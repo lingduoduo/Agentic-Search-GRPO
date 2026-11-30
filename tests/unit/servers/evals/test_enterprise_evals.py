@@ -1,4 +1,4 @@
-"""Tests for src/servers/enterprise_settings and src/servers/evals."""
+"""Tests for src/internal/handler/enterprise_settings_handler.py and src/internal/handler/evals_handler.py."""
 
 from __future__ import annotations
 
@@ -6,19 +6,19 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from src.internal.auth import generate_user_jwt_token
-from src.internal.configs import AppSettings
-from src.internal.configs import AuthSettings
-from src.internal.db import AgenticSearchStore
-from src.internal.db.models import UserRecord
-from src.internal.servers.enterprise_settings.models import AnalyticsScriptUpload
-from src.internal.servers.enterprise_settings.models import EnterpriseSettings
-from src.internal.servers.enterprise_settings.models import NavigationItem
-from src.internal.servers.enterprise_settings.store import load_runtime_settings
-from src.internal.servers.enterprise_settings.store import load_settings
-from src.internal.servers.enterprise_settings.store import store_settings
-from src.internal.servers.web.app import SearchExperienceSettings
-from src.internal.servers.web.app import create_web_app
+from src.internal.service.auth import generate_user_jwt_token
+from src.config import AppSettings
+from src.config import AuthSettings
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import UserRecord
+from src.internal.schema.enterprise_settings_schema import AnalyticsScriptUpload
+from src.internal.schema.enterprise_settings_schema import EnterpriseSettings
+from src.internal.schema.enterprise_settings_schema import NavigationItem
+from src.internal.service.enterprise_settings_service import load_runtime_settings
+from src.internal.service.enterprise_settings_service import load_settings
+from src.internal.service.enterprise_settings_service import store_settings
+from src.app.http.web_app import SearchExperienceSettings
+from src.app.http.web_app import create_web_app
 
 _ADMIN = "admin-user"
 _USER = "regular-user"
@@ -44,7 +44,7 @@ def _make_client(tmp_path, *, monkeypatch=None, data_dir=None):
 
 
 # ---------------------------------------------------------------------------
-# enterprise_settings/models.py
+# schema/enterprise_settings_schema.py
 # ---------------------------------------------------------------------------
 
 
@@ -78,7 +78,7 @@ def test_analytics_script_upload_model():
 
 
 # ---------------------------------------------------------------------------
-# enterprise_settings/store.py
+# service/enterprise_settings_service.py
 # ---------------------------------------------------------------------------
 
 
@@ -112,7 +112,7 @@ def test_load_runtime_settings_keeps_custom_name(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# enterprise_settings/api.py — via web app
+# handler/enterprise_settings_handler.py — via web app
 # ---------------------------------------------------------------------------
 
 
@@ -208,7 +208,7 @@ def test_scim_and_refresh_endpoints_return_501(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# evals/api.py
+# evals_handler.py
 # ---------------------------------------------------------------------------
 
 
@@ -245,8 +245,8 @@ def test_eval_run_with_fake_search(tmp_path, monkeypatch):
     monkeypatch.setenv("AGENTIC_SEARCH_DATA_DIR", str(tmp_path))
 
     async def fake_run_expanded_search(query, **_):
-        from src.context.search import SearchResult
-        from src.internal.search.process_search_query import SearchQueryResult
+        from src.internal.core.rag.search_state import SearchResult
+        from src.internal.core.rag.session.process_search_query import SearchQueryResult
 
         return SearchQueryResult(
             original_query=query,
@@ -257,7 +257,8 @@ def test_eval_run_with_fake_search(tmp_path, monkeypatch):
         )
 
     monkeypatch.setattr(
-        "src.internal.servers.evals.api.run_expanded_search", fake_run_expanded_search
+        "src.internal.handler.evals_handler.run_expanded_search",
+        fake_run_expanded_search,
     )
     client, store = _make_client(tmp_path)
     resp = client.post(

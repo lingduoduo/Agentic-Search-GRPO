@@ -149,7 +149,7 @@ def test_build_smoke_records_accepts_a_registered_corpus_name(
     servers; the dataset builders should read the same manifest rather than
     making the caller re-derive the file path.
     """
-    import src.internal.servers.retrieval.corpus_registry as registry
+    import src.internal.service.corpus_registry_service as registry
 
     monkeypatch.setattr(
         registry,
@@ -164,7 +164,7 @@ def test_build_smoke_records_accepts_a_registered_corpus_name(
 
 
 def test_build_smoke_records_reports_unknown_corpus_names(monkeypatch):
-    import src.internal.servers.retrieval.corpus_registry as registry
+    import src.internal.service.corpus_registry_service as registry
 
     monkeypatch.setattr(registry, "load_manifest", lambda *a, **k: {"demo": {}})
 

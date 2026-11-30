@@ -7,9 +7,9 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.internal.configs import AppSettings
-from src.internal.db import AgenticSearchStore
-from src.internal.servers.users import api
+from src.config import AppSettings
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.handler import users_handler as api
 
 
 @pytest.mark.parametrize("separate_connections", [False, True])
@@ -69,7 +69,7 @@ def test_concurrent_registration(
 
 
 def test_registration_rejects_existing_unicode_email_without_replacing_account():
-    from src.internal.db import UserRecord
+    from src.internal.entity.record_entity import UserRecord
 
     with AgenticSearchStore(":memory:") as store:
         existing = store.upsert_user(

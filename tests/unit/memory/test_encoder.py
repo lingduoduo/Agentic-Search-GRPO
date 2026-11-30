@@ -1,4 +1,4 @@
-from src.internal.memory import service
+from src.internal.core.memory import service
 
 
 def test_maybe_build_encoder_off_by_default(monkeypatch):

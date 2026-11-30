@@ -13,8 +13,8 @@ import os
 
 import pytest
 
-from src.internal.tools.base import FunctionTool
-from src.internal.tools.knowledge_base import tool_knowledge_base
+from src.internal.core.tools.base import FunctionTool
+from src.internal.core.tools.knowledge_base import tool_knowledge_base
 
 # `search` is the one registered tool not wrapped by `guarded`: it is assembled
 # in routing_tools.py and relies on ToolRegistry.invoke validating arguments

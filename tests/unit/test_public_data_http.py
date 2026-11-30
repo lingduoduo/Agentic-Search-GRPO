@@ -7,10 +7,10 @@ import json
 
 import pytest
 
-from src.internal.configs.timeouts import get_timeout_policies
-from src.internal.tools import FailureCategory
-from src.internal.tools.public_data import _http
-from src.internal.tools.public_data._http import (
+from src.config.timeouts import get_timeout_policies
+from src.internal.core.tools import FailureCategory
+from src.internal.core.tools.public_data import _http
+from src.internal.core.tools.public_data._http import (
     PublicDataError,
     get_json,
     guarded,
@@ -363,7 +363,7 @@ def test_a_tool_authored_error_is_invalid_input_with_its_own_text():
 
 def test_a_malformed_arxiv_feed_stays_permanent(monkeypatch):
     """A tool-raised error about the provider's reply is not the model's input."""
-    from src.internal.tools.public_data import knowledge
+    from src.internal.core.tools.public_data import knowledge
 
     async def garbage(*args, **kwargs):
         return "<feed"

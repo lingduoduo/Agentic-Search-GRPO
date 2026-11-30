@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from src.internal.retrieval.query_transform_factory import (
+from src.internal.core.retrievers.query_transform_factory import (
     build_query_transform_pipeline_from_env,
 )
 

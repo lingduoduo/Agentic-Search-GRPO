@@ -17,7 +17,7 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi.testclient import TestClient
 
-from src.internal.servers.app import create_base_app, create_search_app
+from src.app.http.search_server_common import create_base_app, create_search_app
 
 pytestmark = pytest.mark.load
 

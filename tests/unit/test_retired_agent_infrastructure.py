@@ -1,6 +1,6 @@
 """The second agent framework and the connector-checkpoint surface stay retired.
 
-``BaseAgent`` (``src/agents/core/graph_base.py``) was a complete Pydantic +
+``BaseAgent`` (``src/internal/core/agent/core/graph_base.py``) was a complete Pydantic +
 threading + Redis-queue streaming framework with **no subclass anywhere in
 src/**. Its only consumers were its own unit test and two docstrings. The live
 framework is ``AgentLoopBase`` + the loop registry, which streams through
@@ -24,8 +24,8 @@ import pytest
 @pytest.mark.parametrize(
     "module",
     [
-        "src.agents.core.graph_base",
-        "src.internal.chat.queue_manager",
+        "src.internal.core.agent.core.graph_base",
+        "src.internal.core.chat.queue_manager",
     ],
 )
 def test_the_second_agent_framework_is_gone(module: str) -> None:
@@ -35,12 +35,10 @@ def test_the_second_agent_framework_is_gone(module: str) -> None:
 
 def test_connector_checkpoint_is_not_exported() -> None:
     import src
-    from src.internal import connectors
 
     assert not hasattr(src, "ConnectorCheckpoint")
-    assert not hasattr(connectors, "ConnectorCheckpoint")
 
-    models = importlib.import_module("src.internal.connectors.models")
+    models = importlib.import_module("src.internal.entity.connector_entity")
     assert not hasattr(models, "ConnectorCheckpoint")
 
 
@@ -59,6 +57,6 @@ def test_the_live_agent_framework_still_works() -> None:
 
 
 def test_connector_models_that_are_live_survive() -> None:
-    from src.internal.connectors import Document, SlimDocument
+    from src.internal.entity.connector_entity import Document, SlimDocument
 
     assert Document is not None and SlimDocument is not None

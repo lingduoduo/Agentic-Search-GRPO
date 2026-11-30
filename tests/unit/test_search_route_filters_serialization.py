@@ -13,7 +13,7 @@ boundary — and assert two things that must always hold together:
 2. the documents that come back are enforced.
 
 Serializing without enforcing is the more dangerous half: the retrieval servers
-this project ships (`demo.py`, `hybrid.py`) accept a `filters` field and ignore
+this project ships (`retrieval_demo.py`, `retrieval_hybrid.py`) accept a `filters` field and ignore
 it, so an unpaired payload turns a fail-closed crash into a silent leak.
 """
 
@@ -23,8 +23,10 @@ import json
 
 from fastapi.testclient import TestClient
 
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
-from src.internal.tools.search import SearchPage
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
+from src.internal.core.tools.search import SearchPage
+import src.app.http.web_app as web_app
+from src.internal.service import web_search_flow_service
 
 RESTRICTED = SearchPage(
     title="Zebra Handbook",
@@ -64,12 +66,16 @@ def _patch_retrieval(monkeypatch, seen: list, pages: list[SearchPage]):
     async def _fake_fetch_pages(pgs, **kwargs):
         return pgs
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", _fake_search_tool)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", _fake_fetch_pages
+        "src.internal.service.web_search_flow_service.search_tool", _fake_search_tool
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.expand_keywords", lambda query, llm: []
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        _fake_fetch_pages,
+    )
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service.expand_keywords",
+        lambda query, llm: [],
     )
     return seen
 
@@ -168,7 +174,7 @@ def test_search_agent_mode_sends_serializable_filters_and_enforces(
     guarantee — that what reaches the client is JSON-serialisable — is asserted
     at that boundary in ``tests/unit/test_search_agent_inline_acl.py``.
     """
-    from src.context.models import ContextDocument
+    from src.internal.core.rag.models import ContextDocument
 
     seen: list[str] = []
 
@@ -187,7 +193,10 @@ def test_search_agent_mode_sends_serializable_filters_and_enforces(
         docs = [_doc("theirs", ["user:someone_else"]), _doc("mine", ["public"])]
         return ("agent answer", [d.citation for d in docs], docs, "search", {})
 
-    monkeypatch.setattr("src.internal.servers.web.app._run_search_agent", _fake_agent)
+    monkeypatch.setattr("src.app.http.web_app._run_search_agent", _fake_agent)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_search_agent", web_app._run_search_agent
+    )
 
     client = _client(tmp_path, "search_agent")
     client.app.state.search_agent_manager = object()

@@ -12,9 +12,9 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.internal.tools.search import SearchPage
-from src.internal.mcp_server.retrieval_client import AuthenticatedDocument
-from src.internal.mcp_server.retrieval_client import AuthenticatedRetrievalError
+from src.internal.core.tools.search import SearchPage
+from src.internal.service.mcp.retrieval_client import AuthenticatedDocument
+from src.internal.service.mcp.retrieval_client import AuthenticatedRetrievalError
 
 
 @pytest.mark.parametrize("module_name", ["search", "research", "chat"])
@@ -24,17 +24,17 @@ def test_indexed_document_tools_do_not_import_raw_retrieval(module_name: str) ->
         Path(__file__).parents[2]
         / "src"
         / "internal"
-        / "mcp_server"
-        / "tools"
+        / "handler"
+        / "mcp_tools"
         / f"{module_name}.py"
     )
     tree = ast.parse(module_path.read_text())
     required_symbol = "authenticated_retrieve"
     forbidden_module_prefixes = (
-        "src.context.retrieval",
-        "src.internal.document_index.retrieval",
-        "src.internal.retrieval",
-        "src.internal.servers.retrieval",
+        "src.internal.core.rag.retrieval",
+        "src.internal.core.indexing.retrieval",
+        "src.internal.core.retrievers",
+        "src.app.http.retrieval_",
     )
     forbidden_symbols = {
         "answer_with_retrieval",
@@ -67,7 +67,7 @@ def test_indexed_document_tools_do_not_import_raw_retrieval(module_name: str) ->
 
 
 def test_build_web_base_url_defaults():
-    from src.internal.mcp_server.utils import build_web_base_url
+    from src.internal.service.mcp.utils import build_web_base_url
 
     with patch.dict(os.environ, {}, clear=False):
         for var in (
@@ -82,7 +82,7 @@ def test_build_web_base_url_defaults():
 
 
 def test_build_web_base_url_override():
-    from src.internal.mcp_server.utils import build_web_base_url
+    from src.internal.service.mcp.utils import build_web_base_url
 
     with patch.dict(
         os.environ,
@@ -93,7 +93,7 @@ def test_build_web_base_url_override():
 
 
 def test_build_web_base_url_custom_port():
-    from src.internal.mcp_server.utils import build_web_base_url
+    from src.internal.service.mcp.utils import build_web_base_url
 
     with patch.dict(os.environ, {"AGENTIC_SEARCH_WEB_PORT": "9999"}, clear=False):
         os.environ.pop("API_SERVER_URL_OVERRIDE_FOR_HTTP_REQUESTS", None)
@@ -107,7 +107,7 @@ def test_build_web_base_url_custom_port():
 
 
 def test_get_cors_origins_empty():
-    from src.internal.mcp_server.api import _get_cors_origins
+    from src.app.http.mcp_app import _get_cors_origins
 
     with patch.dict(os.environ, {}, clear=False):
         os.environ.pop("MCP_SERVER_CORS_ORIGINS", None)
@@ -115,7 +115,7 @@ def test_get_cors_origins_empty():
 
 
 def test_get_cors_origins_multiple():
-    from src.internal.mcp_server.api import _get_cors_origins
+    from src.app.http.mcp_app import _get_cors_origins
 
     with patch.dict(
         os.environ,
@@ -163,11 +163,11 @@ _AUTHENTICATED_DOCUMENTS = [
 
 @pytest.mark.asyncio
 async def test_search_indexed_documents_returns_results():
-    from src.internal.mcp_server.tools.search import search_indexed_documents
+    from src.internal.handler.mcp_tools.search import search_indexed_documents
 
     authenticated_retrieve = AsyncMock(return_value=_AUTHENTICATED_DOCUMENTS)
     with patch(
-        "src.internal.mcp_server.tools.search.authenticated_retrieve",
+        "src.internal.handler.mcp_tools.search.authenticated_retrieve",
         authenticated_retrieve,
         create=True,
     ):
@@ -188,10 +188,10 @@ async def test_search_indexed_documents_returns_results():
 
 @pytest.mark.asyncio
 async def test_search_indexed_documents_empty():
-    from src.internal.mcp_server.tools.search import search_indexed_documents
+    from src.internal.handler.mcp_tools.search import search_indexed_documents
 
     with patch(
-        "src.internal.mcp_server.tools.search.authenticated_retrieve",
+        "src.internal.handler.mcp_tools.search.authenticated_retrieve",
         new=AsyncMock(return_value=[]),
         create=True,
     ):
@@ -202,10 +202,10 @@ async def test_search_indexed_documents_empty():
 
 @pytest.mark.asyncio
 async def test_search_indexed_documents_error():
-    from src.internal.mcp_server.tools.search import search_indexed_documents
+    from src.internal.handler.mcp_tools.search import search_indexed_documents
 
     with patch(
-        "src.internal.mcp_server.tools.search.authenticated_retrieve",
+        "src.internal.handler.mcp_tools.search.authenticated_retrieve",
         new=AsyncMock(side_effect=AuthenticatedRetrievalError("Authentication failed")),
         create=True,
     ):
@@ -217,11 +217,11 @@ async def test_search_indexed_documents_error():
 
 @pytest.mark.asyncio
 async def test_search_indexed_documents_authorization_error_has_no_raw_fallback():
-    from src.internal.mcp_server.tools.search import search_indexed_documents
+    from src.internal.handler.mcp_tools.search import search_indexed_documents
 
     with (
         patch(
-            "src.internal.mcp_server.tools.search.authenticated_retrieve",
+            "src.internal.handler.mcp_tools.search.authenticated_retrieve",
             new=AsyncMock(
                 side_effect=AuthenticatedRetrievalError(
                     "Access to search results was denied"
@@ -230,7 +230,7 @@ async def test_search_indexed_documents_authorization_error_has_no_raw_fallback(
             create=True,
         ),
         patch(
-            "src.internal.tools.search.retrieval_search", new=AsyncMock()
+            "src.internal.core.tools.search.retrieval_search", new=AsyncMock()
         ) as raw_retrieve,
     ):
         result = await search_indexed_documents(query="private")
@@ -249,11 +249,11 @@ async def test_search_indexed_documents_authorization_error_has_no_raw_fallback(
 
 @pytest.mark.asyncio
 async def test_retrieve_documents_forwards_query_and_top_k():
-    from src.internal.mcp_server.tools.research import retrieve_documents
+    from src.internal.handler.mcp_tools.research import retrieve_documents
 
     authenticated_retrieve = AsyncMock(return_value=_AUTHENTICATED_DOCUMENTS[:1])
     with patch(
-        "src.internal.mcp_server.tools.research.authenticated_retrieve",
+        "src.internal.handler.mcp_tools.research.authenticated_retrieve",
         authenticated_retrieve,
         create=True,
     ):
@@ -276,10 +276,10 @@ async def test_retrieve_documents_forwards_query_and_top_k():
 
 @pytest.mark.asyncio
 async def test_retrieve_documents_empty_is_success():
-    from src.internal.mcp_server.tools.research import retrieve_documents
+    from src.internal.handler.mcp_tools.research import retrieve_documents
 
     with patch(
-        "src.internal.mcp_server.tools.research.authenticated_retrieve",
+        "src.internal.handler.mcp_tools.research.authenticated_retrieve",
         new=AsyncMock(return_value=[]),
         create=True,
     ):
@@ -290,17 +290,19 @@ async def test_retrieve_documents_empty_is_success():
 
 @pytest.mark.asyncio
 async def test_retrieve_documents_authentication_error_has_no_raw_fallback():
-    from src.internal.mcp_server.tools.research import retrieve_documents
+    from src.internal.handler.mcp_tools.research import retrieve_documents
 
     with (
         patch(
-            "src.internal.mcp_server.tools.research.authenticated_retrieve",
+            "src.internal.handler.mcp_tools.research.authenticated_retrieve",
             new=AsyncMock(
                 side_effect=AuthenticatedRetrievalError("Authentication failed")
             ),
             create=True,
         ),
-        patch("src.context.pipeline.retrieve_context", new=AsyncMock()) as raw_retrieve,
+        patch(
+            "src.internal.core.rag.retrieval_pipeline.retrieve_context", new=AsyncMock()
+        ) as raw_retrieve,
     ):
         result = await retrieve_documents("private")
 
@@ -326,7 +328,7 @@ async def test_ask_agentic_search_synthesizes_off_the_event_loop_thread():
     stalls every other MCP request behind one question — the defect fixed for
     the web path in #547, which left this call site untouched.
     """
-    from src.internal.mcp_server.tools.chat import ask_agentic_search
+    from src.internal.handler.mcp_tools.chat import ask_agentic_search
 
     calling_thread: dict[str, int] = {}
 
@@ -344,12 +346,12 @@ async def test_ask_agentic_search_synthesizes_off_the_event_loop_thread():
 
     with (
         patch(
-            "src.internal.mcp_server.tools.chat.authenticated_retrieve",
+            "src.internal.handler.mcp_tools.chat.authenticated_retrieve",
             AsyncMock(return_value=_AUTHENTICATED_DOCUMENTS),
             create=True,
         ),
         patch(
-            "src.internal.mcp_server.tools.chat.generate_answer",
+            "src.internal.handler.mcp_tools.chat.generate_answer",
             side_effect=synthesize,
             create=True,
         ),
@@ -361,7 +363,7 @@ async def test_ask_agentic_search_synthesizes_off_the_event_loop_thread():
 
 @pytest.mark.asyncio
 async def test_ask_agentic_search_synthesizes_only_from_authorized_documents():
-    from src.internal.mcp_server.tools.chat import ask_agentic_search
+    from src.internal.handler.mcp_tools.chat import ask_agentic_search
 
     authenticated_retrieve = AsyncMock(return_value=_AUTHENTICATED_DOCUMENTS)
 
@@ -378,17 +380,17 @@ async def test_ask_agentic_search_synthesizes_only_from_authorized_documents():
 
     with (
         patch(
-            "src.internal.mcp_server.tools.chat.authenticated_retrieve",
+            "src.internal.handler.mcp_tools.chat.authenticated_retrieve",
             authenticated_retrieve,
             create=True,
         ),
         patch(
-            "src.internal.mcp_server.tools.chat.generate_answer",
+            "src.internal.handler.mcp_tools.chat.generate_answer",
             side_effect=synthesize,
             create=True,
         ) as generate,
         patch(
-            "src.internal.mcp_server.tools.chat.answer_with_retrieval",
+            "src.internal.handler.mcp_tools.chat.answer_with_retrieval",
             new=AsyncMock(),
             create=True,
         ) as raw_answer,
@@ -436,18 +438,18 @@ async def test_ask_agentic_search_synthesizes_only_from_authorized_documents():
 
 @pytest.mark.asyncio
 async def test_ask_agentic_search_empty_evidence_skips_llm():
-    from src.internal.mcp_server.tools.chat import ask_agentic_search
+    from src.internal.handler.mcp_tools.chat import ask_agentic_search
 
     llm = Mock()
     with (
         patch(
-            "src.internal.mcp_server.tools.chat.authenticated_retrieve",
+            "src.internal.handler.mcp_tools.chat.authenticated_retrieve",
             new=AsyncMock(return_value=[]),
             create=True,
         ),
-        patch("src.internal.mcp_server.tools.chat._build_llm", return_value=llm),
+        patch("src.internal.handler.mcp_tools.chat._build_llm", return_value=llm),
         patch(
-            "src.internal.mcp_server.tools.chat.answer_with_retrieval",
+            "src.internal.handler.mcp_tools.chat.answer_with_retrieval",
             new=AsyncMock(),
             create=True,
         ) as raw_answer,
@@ -474,7 +476,7 @@ async def test_ask_agentic_search_empty_evidence_skips_llm():
 
 @pytest.mark.asyncio
 async def test_ask_agentic_search_whitespace_evidence_skips_llm_construction():
-    from src.internal.mcp_server.tools.chat import ask_agentic_search
+    from src.internal.handler.mcp_tools.chat import ask_agentic_search
 
     whitespace_document = AuthenticatedDocument(
         title="Empty authorized document",
@@ -485,10 +487,10 @@ async def test_ask_agentic_search_whitespace_evidence_skips_llm_construction():
     )
     with (
         patch(
-            "src.internal.mcp_server.tools.chat.authenticated_retrieve",
+            "src.internal.handler.mcp_tools.chat.authenticated_retrieve",
             new=AsyncMock(return_value=[whitespace_document]),
         ),
-        patch("src.internal.mcp_server.tools.chat._build_llm") as build_llm,
+        patch("src.internal.handler.mcp_tools.chat._build_llm") as build_llm,
     ):
         result = await ask_agentic_search("unknown")
 
@@ -514,18 +516,18 @@ async def test_ask_agentic_search_whitespace_evidence_skips_llm_construction():
     "message", ["Authentication failed", "Access to search results was denied"]
 )
 async def test_ask_agentic_search_auth_errors_have_no_raw_fallback(message: str):
-    from src.internal.mcp_server.tools.chat import ask_agentic_search
+    from src.internal.handler.mcp_tools.chat import ask_agentic_search
 
     llm = Mock()
     with (
         patch(
-            "src.internal.mcp_server.tools.chat.authenticated_retrieve",
+            "src.internal.handler.mcp_tools.chat.authenticated_retrieve",
             new=AsyncMock(side_effect=AuthenticatedRetrievalError(message)),
             create=True,
         ),
-        patch("src.internal.mcp_server.tools.chat._build_llm", return_value=llm),
+        patch("src.internal.handler.mcp_tools.chat._build_llm", return_value=llm),
         patch(
-            "src.internal.mcp_server.tools.chat.answer_with_retrieval",
+            "src.internal.handler.mcp_tools.chat.answer_with_retrieval",
             new=AsyncMock(),
             create=True,
         ) as raw_answer,
@@ -554,8 +556,8 @@ async def test_ask_agentic_search_auth_errors_have_no_raw_fallback(message: str)
 
 @pytest.mark.asyncio
 async def test_ask_agentic_search_uses_llm_only_after_authenticated_evidence():
-    from src.context import LLMResponse
-    from src.internal.mcp_server.tools.chat import ask_agentic_search
+    from src.internal.core.rag import LLMResponse
+    from src.internal.handler.mcp_tools.chat import ask_agentic_search
 
     llm = Mock()
     llm.complete.return_value = LLMResponse(
@@ -564,13 +566,13 @@ async def test_ask_agentic_search_uses_llm_only_after_authenticated_evidence():
     )
     with (
         patch(
-            "src.internal.mcp_server.tools.chat.authenticated_retrieve",
+            "src.internal.handler.mcp_tools.chat.authenticated_retrieve",
             new=AsyncMock(return_value=_AUTHENTICATED_DOCUMENTS[:1]),
             create=True,
         ),
-        patch("src.internal.mcp_server.tools.chat._build_llm", return_value=llm),
+        patch("src.internal.handler.mcp_tools.chat._build_llm", return_value=llm),
         patch(
-            "src.internal.mcp_server.tools.chat.answer_with_retrieval",
+            "src.internal.handler.mcp_tools.chat.answer_with_retrieval",
             new=AsyncMock(),
             create=True,
         ) as raw_answer,
@@ -590,8 +592,8 @@ async def test_ask_agentic_search_uses_llm_only_after_authenticated_evidence():
 
 @pytest.mark.asyncio
 async def test_ask_agentic_search_verifies_adversarial_llm_citations():
-    from src.context import LLMResponse
-    from src.internal.mcp_server.tools.chat import ask_agentic_search
+    from src.internal.core.rag import LLMResponse
+    from src.internal.handler.mcp_tools.chat import ask_agentic_search
 
     llm = Mock()
     llm.complete.return_value = LLMResponse(
@@ -601,10 +603,10 @@ async def test_ask_agentic_search_verifies_adversarial_llm_citations():
     )
     with (
         patch(
-            "src.internal.mcp_server.tools.chat.authenticated_retrieve",
+            "src.internal.handler.mcp_tools.chat.authenticated_retrieve",
             new=AsyncMock(return_value=_AUTHENTICATED_DOCUMENTS[:1]),
         ),
-        patch("src.internal.mcp_server.tools.chat._build_llm", return_value=llm),
+        patch("src.internal.handler.mcp_tools.chat._build_llm", return_value=llm),
     ):
         result = await ask_agentic_search("What provides dense retrieval?")
 
@@ -621,17 +623,17 @@ async def test_ask_agentic_search_verifies_adversarial_llm_citations():
 
 @pytest.mark.asyncio
 async def test_ask_agentic_search_uses_extractive_authenticated_evidence():
-    from src.internal.mcp_server.tools.chat import ask_agentic_search
+    from src.internal.handler.mcp_tools.chat import ask_agentic_search
 
     with (
         patch(
-            "src.internal.mcp_server.tools.chat.authenticated_retrieve",
+            "src.internal.handler.mcp_tools.chat.authenticated_retrieve",
             new=AsyncMock(return_value=_AUTHENTICATED_DOCUMENTS[:1]),
             create=True,
         ),
-        patch("src.internal.mcp_server.tools.chat._build_llm", return_value=None),
+        patch("src.internal.handler.mcp_tools.chat._build_llm", return_value=None),
         patch(
-            "src.internal.mcp_server.tools.chat.answer_with_retrieval",
+            "src.internal.handler.mcp_tools.chat.answer_with_retrieval",
             new=AsyncMock(),
             create=True,
         ) as raw_answer,
@@ -652,8 +654,8 @@ async def test_ask_agentic_search_uses_extractive_authenticated_evidence():
 
 @pytest.mark.asyncio
 async def test_ask_agentic_search_adds_guard_metadata_without_removing_existing_keys():
-    from src.context import VerificationStatus
-    from src.internal.mcp_server.tools.chat import ask_agentic_search
+    from src.internal.core.rag import VerificationStatus
+    from src.internal.handler.mcp_tools.chat import ask_agentic_search
 
     generated = Mock(
         answer="FAISS-based dense retrieval. [D1]",
@@ -670,11 +672,12 @@ async def test_ask_agentic_search_adds_guard_metadata_without_removing_existing_
     )
     with (
         patch(
-            "src.internal.mcp_server.tools.chat.authenticated_retrieve",
+            "src.internal.handler.mcp_tools.chat.authenticated_retrieve",
             new=AsyncMock(return_value=_AUTHENTICATED_DOCUMENTS[:1]),
         ),
         patch(
-            "src.internal.mcp_server.tools.chat.generate_answer", return_value=generated
+            "src.internal.handler.mcp_tools.chat.generate_answer",
+            return_value=generated,
         ),
     ):
         result = await ask_agentic_search("What provides dense retrieval?")
@@ -698,11 +701,11 @@ async def test_ask_agentic_search_adds_guard_metadata_without_removing_existing_
 
 @pytest.mark.asyncio
 async def test_search_web_google_provider():
-    from src.internal.mcp_server.tools.search import search_web
+    from src.internal.handler.mcp_tools.search import search_web
 
     with patch.dict(os.environ, {"MCP_WEB_SEARCH_PROVIDER": "google"}):
         with patch(
-            "src.internal.mcp_server.tools.search.google_custom_search",
+            "src.internal.handler.mcp_tools.search.google_custom_search",
             new=AsyncMock(return_value=_FAKE_PAGES),
         ):
             result = await search_web(query="FAISS", limit=2)
@@ -714,11 +717,11 @@ async def test_search_web_google_provider():
 
 @pytest.mark.asyncio
 async def test_search_web_serpapi_provider():
-    from src.internal.mcp_server.tools.search import search_web
+    from src.internal.handler.mcp_tools.search import search_web
 
     with patch.dict(os.environ, {"MCP_WEB_SEARCH_PROVIDER": "serpapi"}):
         with patch(
-            "src.internal.mcp_server.tools.search.serpapi_search",
+            "src.internal.handler.mcp_tools.search.serpapi_search",
             new=AsyncMock(return_value=_FAKE_PAGES),
         ):
             result = await search_web(query="BM25")
@@ -728,7 +731,7 @@ async def test_search_web_serpapi_provider():
 
 @pytest.mark.asyncio
 async def test_search_web_filters_error_pages():
-    from src.internal.mcp_server.tools.search import search_web
+    from src.internal.handler.mcp_tools.search import search_web
 
     pages_with_error = [
         SearchPage(title="OK", summary="good result", url="http://ex.com/ok"),
@@ -736,7 +739,7 @@ async def test_search_web_filters_error_pages():
     ]
     with patch.dict(os.environ, {"MCP_WEB_SEARCH_PROVIDER": "google"}):
         with patch(
-            "src.internal.mcp_server.tools.search.google_custom_search",
+            "src.internal.handler.mcp_tools.search.google_custom_search",
             new=AsyncMock(return_value=pages_with_error),
         ):
             result = await search_web(query="test")
@@ -748,11 +751,11 @@ async def test_search_web_filters_error_pages():
 
 @pytest.mark.asyncio
 async def test_search_web_provider_exception():
-    from src.internal.mcp_server.tools.search import search_web
+    from src.internal.handler.mcp_tools.search import search_web
 
     with patch.dict(os.environ, {"MCP_WEB_SEARCH_PROVIDER": "google"}):
         with patch(
-            "src.internal.mcp_server.tools.search.google_custom_search",
+            "src.internal.handler.mcp_tools.search.google_custom_search",
             new=AsyncMock(side_effect=RuntimeError("network error")),
         ):
             result = await search_web(query="test")
@@ -768,13 +771,13 @@ async def test_search_web_provider_exception():
 
 @pytest.mark.asyncio
 async def test_open_urls_fetches_each():
-    from src.internal.mcp_server.tools.search import open_urls
+    from src.internal.handler.mcp_tools.search import open_urls
 
     async def _fake_fetch(url: str, **kwargs: object) -> str:
         return f"content of {url}"
 
     with patch(
-        "src.internal.mcp_server.tools.search.fetch_url", side_effect=_fake_fetch
+        "src.internal.handler.mcp_tools.search.fetch_url", side_effect=_fake_fetch
     ):
         result = await open_urls(urls=["http://a.com", "http://b.com"])
 
@@ -787,10 +790,10 @@ async def test_open_urls_fetches_each():
 
 @pytest.mark.asyncio
 async def test_open_urls_error():
-    from src.internal.mcp_server.tools.search import open_urls
+    from src.internal.handler.mcp_tools.search import open_urls
 
     with patch(
-        "src.internal.mcp_server.tools.search.fetch_url",
+        "src.internal.handler.mcp_tools.search.fetch_url",
         side_effect=RuntimeError("timeout"),
     ):
         result = await open_urls(urls=["http://ex.com"])
@@ -805,7 +808,7 @@ async def test_open_urls_error():
 
 @pytest.mark.asyncio
 async def test_indexed_sources_retrieval_only():
-    from src.internal.mcp_server.resources.indexed_sources import (
+    from src.internal.handler.mcp_resources.indexed_sources import (
         indexed_sources_resource,
     )
 
@@ -826,7 +829,7 @@ async def test_indexed_sources_retrieval_only():
 
 @pytest.mark.asyncio
 async def test_indexed_sources_with_google():
-    from src.internal.mcp_server.resources.indexed_sources import (
+    from src.internal.handler.mcp_resources.indexed_sources import (
         indexed_sources_resource,
     )
 
@@ -847,7 +850,7 @@ async def test_indexed_sources_with_google():
 
 @pytest.mark.asyncio
 async def test_document_sets_returns_empty():
-    from src.internal.mcp_server.resources.document_sets import document_sets_resource
+    from src.internal.handler.mcp_resources.document_sets import document_sets_resource
 
     result = json.loads(await document_sets_resource())
     assert result == []
@@ -865,8 +868,8 @@ async def test_document_sets_returns_empty():
 @pytest.mark.parametrize("broken", [False, True])
 async def test_search_web_domain(monkeypatch, provider, helper, broken):
     monkeypatch.setenv("AGENTIC_SEARCH_CATEGORY_SITES", "1")
-    from src.internal.mcp_server.tools import search as module
-    from src.internal.tools.search import restricted_query
+    from src.internal.handler.mcp_tools import search as module
+    from src.internal.core.tools.search import restricted_query
 
     seen = []
 
@@ -890,7 +893,7 @@ async def test_search_web_domain(monkeypatch, provider, helper, broken):
 
 @pytest.mark.asyncio
 async def test_search_web_rejects_domain_before_dispatch(monkeypatch):
-    from src.internal.mcp_server.tools import search as module
+    from src.internal.handler.mcp_tools import search as module
 
     async def fake(*args, **kwargs):
         pytest.fail("invalid domain reached provider")
@@ -903,8 +906,8 @@ async def test_search_web_rejects_domain_before_dispatch(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_search_web_general_contract(monkeypatch):
-    from src.internal.mcp_server.tools import search as module
-    from src.internal.tools.search import AVAILABLE_DOMAINS
+    from src.internal.handler.mcp_tools import search as module
+    from src.internal.core.tools.search import AVAILABLE_DOMAINS
 
     async def fake(query, **kwargs):
         assert query == "battery"

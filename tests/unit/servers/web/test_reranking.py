@@ -5,14 +5,14 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from src.context.models import (
+from src.internal.core.rag.models import (
     AnswerGenerationResult,
     ContextDocument,
     PromptBundle,
     SearchContextBundle,
 )
-from src.internal.tools.search import SearchPage
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.internal.core.tools.search import SearchPage
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 
 
 def _make_page(title: str, url: str, provider: str) -> SearchPage:
@@ -42,10 +42,10 @@ def test_browser_search_url_causes_browser_provider_call(tmp_path, monkeypatch):
     async def fake_answer(question, *, context, llm_client=None):
         return _fake_answer(question)
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", fake_search)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", fake_answer
+        "src.internal.service.web_search_flow_service.search_tool", fake_search
     )
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", fake_answer)
 
     app = create_web_app(
         SearchExperienceSettings(
@@ -71,8 +71,8 @@ def test_browser_search_url_causes_browser_provider_call(tmp_path, monkeypatch):
 async def test_rerank_documents_returns_original_on_http_error(monkeypatch):
     """_rerank_documents falls back to original order when httpx raises."""
     import httpx
-    from src.internal.servers.web.app import _rerank_documents
-    from src.context.models import ContextDocument
+    from src.internal.service.web_search_flow_service import _rerank_documents
+    from src.internal.core.rag.models import ContextDocument
 
     async def bad_post(self, url, *, json=None, timeout=None):
         raise httpx.ConnectError("connection refused")
@@ -92,8 +92,8 @@ async def test_rerank_documents_returns_original_on_http_error(monkeypatch):
 async def test_rerank_documents_updates_scores_and_reorders(monkeypatch):
     """_rerank_documents reorders docs by cross-encoder score."""
     import httpx
-    from src.internal.servers.web.app import _rerank_documents
-    from src.context.models import ContextDocument
+    from src.internal.service.web_search_flow_service import _rerank_documents
+    from src.internal.core.rag.models import ContextDocument
 
     captured = {}
 
@@ -138,8 +138,8 @@ async def test_rerank_documents_updates_scores_and_reorders(monkeypatch):
 async def test_rank_documents_preserves_external_rerank_metadata(monkeypatch):
     import httpx
 
-    from src.context.models import ContextDocument
-    from src.internal.servers.web.app import _rank_documents
+    from src.internal.core.rag.models import ContextDocument
+    from src.internal.service.web_search_flow_service import _rank_documents
 
     async def fake_post(self, url, *, json=None, timeout=None):
         body = {
@@ -176,8 +176,8 @@ async def test_rank_documents_preserves_external_rerank_metadata(monkeypatch):
 async def test_rank_documents_preserves_rerank_timeout_and_input_order(monkeypatch):
     import httpx
 
-    from src.context.models import ContextDocument
-    from src.internal.servers.web.app import _rank_documents
+    from src.internal.core.rag.models import ContextDocument
+    from src.internal.service.web_search_flow_service import _rank_documents
 
     async def timeout_post(self, url, *, json=None, timeout=None):
         raise httpx.ReadTimeout("slow")
@@ -203,8 +203,8 @@ async def test_rank_documents_preserves_rerank_timeout_and_input_order(monkeypat
 async def test_rerank_documents_drops_items_with_missing_idx(monkeypatch):
     """_rerank_documents silently drops items where _idx is absent or invalid."""
     import httpx
-    from src.internal.servers.web.app import _rerank_documents
-    from src.context.models import ContextDocument
+    from src.internal.service.web_search_flow_service import _rerank_documents
+    from src.internal.core.rag.models import ContextDocument
 
     async def fake_post(self, url, *, json=None, timeout=None):
         body = {
@@ -244,11 +244,13 @@ def test_rerank_url_is_forwarded_to_shared_ranking_stage(tmp_path, monkeypatch):
         rerank_calls.append(rerank_url)
         return docs
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", fake_search)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", fake_answer
+        "src.internal.service.web_search_flow_service.search_tool", fake_search
     )
-    monkeypatch.setattr("src.internal.servers.web.app._rank_documents", fake_rank)
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", fake_answer)
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service._rank_documents", fake_rank
+    )
 
     app = create_web_app(
         SearchExperienceSettings(

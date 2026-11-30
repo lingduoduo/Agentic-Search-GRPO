@@ -3,7 +3,7 @@ import math
 
 import pytest
 
-from src.internal.configs.timeouts import (
+from src.config.timeouts import (
     TIMEOUTS_PATH_ENV,
     get_timeout_policies,
     load_timeout_policies,
@@ -81,7 +81,7 @@ def test_bundled_defaults_are_todays_values():
 def test_bundled_file_loads_through_package_resources():
     from importlib import resources
 
-    assert resources.files("src.internal.configs").joinpath("timeouts.toml").is_file()
+    assert resources.files("src.config").joinpath("timeouts.toml").is_file()
 
 
 def test_partial_override_file_deep_merges(tmp_path):
@@ -240,7 +240,7 @@ def test_tomli_fallback_loads_on_python_310_path():
         "    def find_spec(self, name, path, target=None):\n"
         "        if name == 'tomllib': raise ImportError('blocked')\n"
         "sys.meta_path.insert(0, B())\n"
-        "from src.internal.configs.timeouts import load_timeout_policies, tomllib\n"
+        "from src.config.timeouts import load_timeout_policies, tomllib\n"
         "assert tomllib.__name__ == 'tomli', tomllib.__name__\n"
         "print(load_timeout_policies({}).rerank.timeout_seconds)\n"
     )
@@ -251,7 +251,7 @@ def test_tomli_fallback_loads_on_python_310_path():
 
 
 def test_app_settings_carry_the_same_policies():
-    from src.internal.configs import load_app_settings
+    from src.config import load_app_settings
 
     s = load_app_settings({"TOOL_APPROVAL_TIMEOUT_SECONDS": "12.5"})
     assert s.timeouts.tool_loop.approval_timeout_seconds == 12.5

@@ -1,21 +1,21 @@
-"""Tests for src/servers/tenants and src/servers/user_group."""
+"""Tests for src/internal/handler/tenants_handler.py and user_group_handler.py."""
 
 from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-from src.internal.auth import generate_user_jwt_token
-from src.internal.configs import AppSettings
-from src.internal.configs import AuthSettings
-from src.internal.db import AgenticSearchStore
-from src.internal.db.models import UserRecord
-from src.internal.servers.tenants.access import generate_data_plane_token
-from src.internal.servers.tenants.access import verify_data_plane_token
-from src.internal.servers.tenants.models import AnonymousUserPath
-from src.internal.servers.tenants.models import RequestInviteRequest
-from src.internal.servers.tenants.models import TierUpdateRequest
-from src.internal.servers.web.app import SearchExperienceSettings
-from src.internal.servers.web.app import create_web_app
+from src.internal.service.auth import generate_user_jwt_token
+from src.config import AppSettings
+from src.config import AuthSettings
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import UserRecord
+from src.internal.service.tenants.access import generate_data_plane_token
+from src.internal.service.tenants.access import verify_data_plane_token
+from src.internal.schema.tenants_schema import AnonymousUserPath
+from src.internal.schema.tenants_schema import RequestInviteRequest
+from src.internal.schema.tenants_schema import TierUpdateRequest
+from src.app.http.web_app import SearchExperienceSettings
+from src.app.http.web_app import create_web_app
 
 _ADMIN = "admin-user"
 _USER = "regular-user"
@@ -39,7 +39,7 @@ def _make_client(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# tenants/access.py
+# service/tenants/access.py
 # ---------------------------------------------------------------------------
 
 
@@ -69,12 +69,12 @@ def test_data_plane_token_expires(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# tenants/models.py
+# schema/tenants_schema.py
 # ---------------------------------------------------------------------------
 
 
 def test_tenant_models_instantiate():
-    from src.internal.configs import Tier
+    from src.config import Tier
 
     req = TierUpdateRequest(tenant_id="t1", customer_tier=Tier.BUSINESS)
     assert req.trial_end is None
@@ -87,7 +87,7 @@ def test_tenant_models_instantiate():
 
 
 # ---------------------------------------------------------------------------
-# tenants/api.py — 501 stubs
+# handler/tenants_handler.py — 501 stubs
 # ---------------------------------------------------------------------------
 
 
@@ -124,7 +124,7 @@ def test_delete_group_returns_false_when_not_found(tmp_path):
 
 
 def test_remove_user_from_group_is_idempotent(tmp_path):
-    from src.internal.db.models import GroupRecord
+    from src.internal.entity.record_entity import GroupRecord
 
     store = AgenticSearchStore(tmp_path / "db.sqlite3")
     store.upsert_user(UserRecord(id="u1"))

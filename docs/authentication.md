@@ -73,7 +73,7 @@ guards; auth tests set it to `false`, since unsetting it lets `.env` restore it.
 SCIM directory operations require SCIM tokens, SCIM token administration
 requires admin, and SCIM discovery remains public.
 
-The standalone retrieval server (`servers/retrieval/server.py`) is guarded the
+The standalone retrieval server (`app/http/retrieval_server.py`) is guarded the
 same way: its stats, config, `/internal/search/*` and `/internal/optimize/*`
 routes require an admin, while `/health` and `/search` stay open.
 

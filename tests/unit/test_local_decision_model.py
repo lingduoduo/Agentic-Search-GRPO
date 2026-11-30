@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.internal.document_index.decision_model import LocalDecisionModel
-from src.internal.document_index.decision_retriever import DecisionCandidate
+from src.internal.core.indexing.decision_model import LocalDecisionModel
+from src.internal.core.indexing.decision_retriever import DecisionCandidate
 
 
 class Tokenizer:
@@ -243,7 +243,7 @@ def test_legacy_last_logits_argument_is_supported():
 
 def test_navigation_fits_one_final_choice_without_truncating_passages():
     pytest.importorskip("torch")
-    from src.internal.document_index.decision_retriever import DecisionRetriever
+    from src.internal.core.indexing.decision_retriever import DecisionRetriever
 
     adapter = LocalDecisionModel(
         LogitsModel(), ContextTokenizer(), max_context_tokens=24

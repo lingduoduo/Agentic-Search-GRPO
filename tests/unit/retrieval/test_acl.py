@@ -4,7 +4,7 @@ declares nothing is public. Mirrors ``SearchFilters.matches``."""
 
 from __future__ import annotations
 
-from src.internal.retrieval.acl import acl_allows
+from src.internal.core.retrievers.acl import acl_allows
 
 
 def test_no_filters_allows():
@@ -39,7 +39,7 @@ def test_tags_acl_counts_like_search_filters_matches():
 
 
 def test_demo_server_wrapper_reads_document_metadata():
-    from src.internal.servers.retrieval.demo import _allowed_by_acl
+    from src.app.http.retrieval_demo import _allowed_by_acl
 
     doc = {"id": "d1", "metadata": {"acl": ["user:b"]}}
     assert not _allowed_by_acl(doc, {"access_acl": ["user:a"]})

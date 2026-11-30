@@ -1,13 +1,13 @@
-"""Unit tests for src/servers/retrieval/app.py."""
+"""Unit tests for src/app/http/search_server_common.py."""
 
 from unittest.mock import MagicMock
 from fastapi.testclient import TestClient
 
-from src.internal.servers.app import (
+from src.app.http.search_server_common import (
     create_base_app,
     create_search_app,
-    format_document,
 )
+from src.internal.core.retrievers.web_search.document_format import format_document
 
 
 # ---------------------------------------------------------------------------
@@ -137,6 +137,6 @@ class TestCreateSearchApp:
 
 
 def test_google_search_server_import_does_not_require_google_client():
-    from src.internal.servers.web_search import google as google_search_server
+    from src.internal.core.retrievers.web_search import google as google_search_server
 
     assert google_search_server.DEFAULT_TOPK >= 1

@@ -15,16 +15,17 @@ import pytest
 from fastapi.testclient import TestClient
 from unittest.mock import AsyncMock, MagicMock
 
-import src.internal.servers.web.app as web_app
-from src.context.models import (
+import src.app.http.web_app as web_app
+from src.internal.service import web_search_flow_service
+from src.internal.core.rag.models import (
     AnswerGenerationResult,
     SearchContextBundle,
     PromptBundle,
     ContextDocument,
 )
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
-from src.internal.servers.web.intent import RouteDecision, RouteStrategy
-from src.agents.core.base import AgentLoopOutput
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
+from src.internal.core.routing.intent import RouteDecision, RouteStrategy
+from src.internal.core.agent.core.base import AgentLoopOutput
 
 
 def _make_answer_result(answer: str = "ok") -> AnswerGenerationResult:
@@ -38,7 +39,7 @@ def _make_answer_result(answer: str = "ok") -> AnswerGenerationResult:
 
 def _force_route(monkeypatch, strategy: RouteStrategy) -> None:
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(strategy),
     )
 
@@ -48,14 +49,17 @@ def _force_route(monkeypatch, strategy: RouteStrategy) -> None:
 
 def test_search_agent_without_model_runs_hybrid_pipeline(monkeypatch, tmp_path):
     """SEARCH + no local model → hybrid pipeline, intent='search'."""
-    from src.internal.servers.web.app import _HybridSearchResult
+    from src.internal.service.web_search_flow_service import _HybridSearchResult
 
     async def fake_hybrid(query, **kwargs):
         doc = ContextDocument(id="D1", title="t", content="c", url=None, score=0.0)
         return _HybridSearchResult(executed_queries=[query], documents=[doc])
 
     _force_route(monkeypatch, RouteStrategy.SEARCH)
-    monkeypatch.setattr("src.internal.servers.web.app._run_hybrid_search", fake_hybrid)
+    monkeypatch.setattr("src.app.http.web_app._run_hybrid_search", fake_hybrid)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_hybrid_search", web_app._run_hybrid_search
+    )
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
     with TestClient(app) as client:
         response = client.post("/api/agent", json={"query": "find onboarding doc"})
@@ -70,11 +74,14 @@ def test_auto_search_does_not_fall_back_to_rag_without_evidence(monkeypatch, tmp
     """Empty providers terminate as SEARCH without calling the LLM/RAG path."""
     _force_route(monkeypatch, RouteStrategy.SEARCH)
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_hybrid_search",
+        "src.app.http.web_app._run_hybrid_search",
         AsyncMock(side_effect=ConnectionError("retrieval down")),
     )
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_hybrid_search", web_app._run_hybrid_search
+    )
     rag = AsyncMock(return_value=_make_answer_result("rag fallback"))
-    monkeypatch.setattr("src.internal.servers.web.app.answer_with_retrieval", rag)
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", rag)
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
     with TestClient(app) as client:
         response = client.post("/api/agent", json={"query": "find onboarding doc"})
@@ -88,16 +95,22 @@ def test_all_search_providers_unreachable_returns_grounded_200(monkeypatch, tmp_
     """Provider failures return an unreachable SEARCH response without LLM fallback."""
     _force_route(monkeypatch, RouteStrategy.SEARCH)
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_hybrid_search",
+        "src.app.http.web_app._run_hybrid_search",
         AsyncMock(side_effect=ConnectionError("down")),
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval",
+        web_search_flow_service, "_run_hybrid_search", web_app._run_hybrid_search
+    )
+    monkeypatch.setattr(
+        "src.app.http.web_app.answer_with_retrieval",
         AsyncMock(side_effect=RuntimeError("llm down")),
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_direct_search",
+        "src.app.http.web_app._run_direct_search",
         AsyncMock(side_effect=ConnectionError("still down")),
+    )
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_direct_search", web_app._run_direct_search
     )
     app = create_web_app(
         SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"), llm=MagicMock()
@@ -112,19 +125,25 @@ def test_rag_fails_falls_back_to_raw_docs(monkeypatch, tmp_path):
     """hybrid raises, RAG raises, raw search returns docs → 200 with search intent."""
     _force_route(monkeypatch, RouteStrategy.SEARCH)
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_hybrid_search",
+        "src.app.http.web_app._run_hybrid_search",
         AsyncMock(side_effect=ConnectionError("down")),
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval",
+        web_search_flow_service, "_run_hybrid_search", web_app._run_hybrid_search
+    )
+    monkeypatch.setattr(
+        "src.app.http.web_app.answer_with_retrieval",
         AsyncMock(side_effect=RuntimeError("llm down")),
     )
     raw_doc = ContextDocument(
         id="D1", title="Doc", content="content", url=None, score=0.0, metadata={}
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_direct_search",
+        "src.app.http.web_app._run_direct_search",
         AsyncMock(return_value=[raw_doc, raw_doc, raw_doc]),
+    )
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_direct_search", web_app._run_direct_search
     )
     app = create_web_app(
         SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"), llm=MagicMock()
@@ -138,7 +157,7 @@ def test_rag_fails_falls_back_to_raw_docs(monkeypatch, tmp_path):
 
 
 def test_search_unreachable_returns_clear_message(monkeypatch, tmp_path):
-    from src.internal.servers.web.app import _HybridSearchResult
+    from src.internal.service.web_search_flow_service import _HybridSearchResult
 
     async def fake_hybrid(query, **kwargs):
         return _HybridSearchResult(
@@ -146,10 +165,16 @@ def test_search_unreachable_returns_clear_message(monkeypatch, tmp_path):
         )
 
     _force_route(monkeypatch, RouteStrategy.SEARCH)
-    monkeypatch.setattr("src.internal.servers.web.app._run_hybrid_search", fake_hybrid)
+    monkeypatch.setattr("src.app.http.web_app._run_hybrid_search", fake_hybrid)
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_direct_search",
+        web_search_flow_service, "_run_hybrid_search", web_app._run_hybrid_search
+    )
+    monkeypatch.setattr(
+        "src.app.http.web_app._run_direct_search",
         AsyncMock(side_effect=ConnectionError("provider down")),
+    )
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_direct_search", web_app._run_direct_search
     )
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
     with TestClient(app) as client:
@@ -161,7 +186,7 @@ def test_search_unreachable_returns_clear_message(monkeypatch, tmp_path):
 
 
 def test_search_empty_uses_no_results_message(monkeypatch, tmp_path):
-    from src.internal.servers.web.app import _HybridSearchResult
+    from src.internal.service.web_search_flow_service import _HybridSearchResult
 
     async def fake_hybrid(query, **kwargs):
         return _HybridSearchResult(
@@ -169,10 +194,16 @@ def test_search_empty_uses_no_results_message(monkeypatch, tmp_path):
         )
 
     _force_route(monkeypatch, RouteStrategy.SEARCH)
-    monkeypatch.setattr("src.internal.servers.web.app._run_hybrid_search", fake_hybrid)
+    monkeypatch.setattr("src.app.http.web_app._run_hybrid_search", fake_hybrid)
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_direct_search",
+        web_search_flow_service, "_run_hybrid_search", web_app._run_hybrid_search
+    )
+    monkeypatch.setattr(
+        "src.app.http.web_app._run_direct_search",
         AsyncMock(return_value=[]),
+    )
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_direct_search", web_app._run_direct_search
     )
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
     with TestClient(app) as client:
@@ -188,15 +219,15 @@ def test_search_empty_uses_no_results_message(monkeypatch, tmp_path):
 
 def test_tool_loop_failure_degrades_to_agentic_rag(monkeypatch, tmp_path):
     """TOOL with a model but the loop raises → degrade to CHAT."""
-    from src.agents.search import AgenticRAGResult
+    from src.internal.core.agent.search import AgenticRAGResult
 
     _force_route(monkeypatch, RouteStrategy.TOOL)
     monkeypatch.setattr(
-        "src.agents.tool.tool_calling.ToolAgentLoop.run",
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run",
         AsyncMock(side_effect=RuntimeError("OOM")),
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.AgenticRAGLoop.run",
+        "src.internal.service.web_search_flow_service.AgenticRAGLoop.run",
         AsyncMock(
             return_value=AgenticRAGResult(
                 answer="degraded rag answer",
@@ -221,11 +252,11 @@ def test_tool_loop_failure_degrades_to_agentic_rag(monkeypatch, tmp_path):
 
 def test_tool_loop_empty_output_degrades(monkeypatch, tmp_path):
     """TOOL loop returns an empty answer → degrade to CHAT."""
-    from src.agents.search import AgenticRAGResult
+    from src.internal.core.agent.search import AgenticRAGResult
 
     _force_route(monkeypatch, RouteStrategy.TOOL)
     monkeypatch.setattr(
-        "src.agents.tool.tool_calling.ToolAgentLoop.run",
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run",
         AsyncMock(
             return_value=AgentLoopOutput(
                 prompt_ids=[],
@@ -237,7 +268,7 @@ def test_tool_loop_empty_output_degrades(monkeypatch, tmp_path):
         ),
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.AgenticRAGLoop.run",
+        "src.internal.service.web_search_flow_service.AgenticRAGLoop.run",
         AsyncMock(
             return_value=AgenticRAGResult(
                 answer="fallback rag",
@@ -265,7 +296,7 @@ def test_explicit_source_forces_search_against_that_provider(monkeypatch, tmp_pa
     """source_provider='serpapi' → recognition returns SEARCH; the chosen
     provider flows through to hybrid search.
     """
-    from src.internal.servers.web.app import _HybridSearchResult
+    from src.internal.service.web_search_flow_service import _HybridSearchResult
 
     captured: dict = {}
 
@@ -275,7 +306,10 @@ def test_explicit_source_forces_search_against_that_provider(monkeypatch, tmp_pa
         return _HybridSearchResult(executed_queries=[query], documents=[doc])
 
     # No recognition override: explicit_source must drive SEARCH on its own.
-    monkeypatch.setattr("src.internal.servers.web.app._run_hybrid_search", fake_hybrid)
+    monkeypatch.setattr("src.app.http.web_app._run_hybrid_search", fake_hybrid)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_hybrid_search", web_app._run_hybrid_search
+    )
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
     with TestClient(app) as client:
         response = client.post(
@@ -288,7 +322,7 @@ def test_explicit_source_forces_search_against_that_provider(monkeypatch, tmp_pa
 
 
 def test_auto_provider_expands_to_internal_and_serpapi():
-    from src.internal.servers.web.app import _source_providers_for
+    from src.internal.service.web_search_flow_service import _source_providers_for
 
     assert _source_providers_for("auto") == ["retrieval", "serpapi"]
 
@@ -339,9 +373,15 @@ def _call_direct_or_escalate(
         return ("agent answer", ["[D1]"], [_doc(0.9)], "search", {})
 
     monkeypatch.setattr(web_app, "_run_direct_search", _fake_direct)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_direct_search", web_app._run_direct_search
+    )
     monkeypatch.setattr(web_app, "_run_search_agent", _fake_agent)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_search_agent", web_app._run_search_agent
+    )
     result = asyncio.run(
-        web_app._run_search_direct_or_escalate(
+        web_search_flow_service._run_search_direct_or_escalate(
             query,
             manager=object(),
             tokenizer=object(),
@@ -463,7 +503,9 @@ def test_auto_routed_empty_serpapi_uses_browser_before_agent(monkeypatch):
 def test_external_fallback_retains_actual_ranking_metadata(
     monkeypatch, ranking, expected_operations, expected_status
 ):
-    ranked_docs = web_app._RankedDocumentList([_doc(0.8), _doc(0.7, 2)], ranking)
+    ranked_docs = web_search_flow_service._RankedDocumentList(
+        [_doc(0.8), _doc(0.7, 2)], ranking
+    )
     (_answer, _c, _documents, _i, extra), _called = _call_direct_or_escalate(
         monkeypatch,
         [],

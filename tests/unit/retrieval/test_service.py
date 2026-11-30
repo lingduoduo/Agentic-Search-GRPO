@@ -8,12 +8,12 @@ import threading
 import pytest
 from unittest.mock import MagicMock, patch
 
-from src.internal.retrieval.backends.base import RetrievalResult
-from src.internal.retrieval.service import RetrievalService
+from src.internal.core.retrievers.backends.base import RetrievalResult
+from src.internal.core.retrievers.service import RetrievalService
 
 
 def test_explicit_fusion_weights_change_hybrid_ranking():
-    from src.internal.retrieval.fusion import FusionWeights
+    from src.internal.core.retrievers.fusion import FusionWeights
 
     backend = MagicMock()
     backend.search_sparse.return_value = [_make_result("sparse")]
@@ -34,7 +34,7 @@ def test_explicit_bm25_overrides_reach_local_config_without_env_mutation(monkeyp
     monkeypatch.setenv("BM25_B", "0.5")
     monkeypatch.setenv("RETRIEVAL_BACKEND", "local")
     monkeypatch.delenv("DENSE_MODEL_PATH", raising=False)
-    with patch("src.internal.retrieval.backends.local.LocalBackend") as backend:
+    with patch("src.internal.core.retrievers.backends.local.LocalBackend") as backend:
         RetrievalService.from_env(bm25_k1=2.0, bm25_b=0.8)
     config = backend.call_args.args[0]
     assert config.k1 == 2.0 and config.b == 0.8
@@ -46,7 +46,8 @@ def test_disabled_result_cache_skips_redis_construction(monkeypatch):
     monkeypatch.setenv("RESULT_CACHE_REDIS_URL", "redis://example.invalid")
     with (
         patch(
-            "src.internal.retrieval.service._build_backend", return_value=MagicMock()
+            "src.internal.core.retrievers.service._build_backend",
+            return_value=MagicMock(),
         ),
         patch("redis.from_url") as redis,
     ):
@@ -235,7 +236,7 @@ def test_search_runs_legs_concurrently():
 
 
 def test_sparse_retriever_config_bm25_defaults():
-    from src.internal.document_index.retrieval import SparseRetrieverConfig
+    from src.internal.core.indexing.retrieval import SparseRetrieverConfig
 
     config = SparseRetrieverConfig(index_path="/idx", corpus_path="/c.jsonl")
     assert config.k1 == pytest.approx(1.2)
@@ -247,12 +248,12 @@ def test_build_local_backend_passes_bm25_k1_b(monkeypatch):
     monkeypatch.setenv("BM25_K1", "0.9")
     monkeypatch.setenv("BM25_B", "0.5")
 
-    import src.internal.retrieval.service as svc_mod
+    import src.internal.core.retrievers.service as svc_mod
 
     captured: dict = {}
 
     def fake_local_backend():
-        from src.internal.document_index.retrieval import SparseRetrieverConfig
+        from src.internal.core.indexing.retrieval import SparseRetrieverConfig
         import os
 
         config = SparseRetrieverConfig(
@@ -439,15 +440,16 @@ def test_from_env_builds_async_reranker_chain(monkeypatch):
     monkeypatch.setenv("RERANKER_PROVIDER", "local")
     monkeypatch.setenv("RERANKER_MODEL", "BAAI/bge-reranker-v2-m3")
 
-    from src.internal.retrieval.async_reranker import AsyncReranker
-    from src.internal.retrieval.cached_reranker import CachedReranker
+    from src.internal.core.retrievers.async_reranker import AsyncReranker
+    from src.internal.core.retrievers.cached_reranker import CachedReranker
 
     with (
         patch(
-            "src.internal.retrieval.service._build_backend", return_value=MagicMock()
+            "src.internal.core.retrievers.service._build_backend",
+            return_value=MagicMock(),
         ),
         patch(
-            "src.internal.retrieval.reranker.SentenceTransformerReranker.load",
+            "src.internal.core.retrievers.reranker.SentenceTransformerReranker.load",
             return_value=MagicMock(),
         ),
     ):
@@ -462,7 +464,7 @@ def test_from_env_no_async_flag_leaves_base_reranker(monkeypatch):
     monkeypatch.delenv("RERANKER_PROVIDER", raising=False)
 
     with patch(
-        "src.internal.retrieval.service._build_backend", return_value=MagicMock()
+        "src.internal.core.retrievers.service._build_backend", return_value=MagicMock()
     ):
         svc = RetrievalService.from_env()
 
@@ -471,7 +473,7 @@ def test_from_env_no_async_flag_leaves_base_reranker(monkeypatch):
 
 def test_search_passes_over_fetch_candidates_to_reranker():
     """When reranker active, fused results are NOT pre-trimmed to top_k before reranking."""
-    from src.internal.retrieval.backends.base import RetrievalResult
+    from src.internal.core.retrievers.backends.base import RetrievalResult
 
     results_6 = [
         RetrievalResult(doc_id=f"d{i}", title="", text="", url=None, score=float(i))
@@ -506,14 +508,15 @@ def test_from_env_builds_two_stage_reranker(monkeypatch):
     monkeypatch.setenv("RERANKER_MODEL", "BAAI/bge-reranker-v2-m3")
     monkeypatch.setenv("RERANKER_FAST_MODEL", "BAAI/bge-reranker-base")
 
-    from src.internal.retrieval.two_stage_reranker import TwoStageReranker
+    from src.internal.core.retrievers.two_stage_reranker import TwoStageReranker
 
     with (
         patch(
-            "src.internal.retrieval.service._build_backend", return_value=MagicMock()
+            "src.internal.core.retrievers.service._build_backend",
+            return_value=MagicMock(),
         ),
         patch(
-            "src.internal.retrieval.reranker.SentenceTransformerReranker.load",
+            "src.internal.core.retrievers.reranker.SentenceTransformerReranker.load",
             return_value=MagicMock(),
         ),
     ):
@@ -527,7 +530,7 @@ def test_from_env_builds_two_stage_reranker(monkeypatch):
 
 def test_search_degrades_when_reranker_times_out(caplog):
     """A RerankerTimeoutError must not fail the request; keep pre-rerank order."""
-    from src.internal.retrieval.async_reranker import RerankerTimeoutError
+    from src.internal.core.retrievers.async_reranker import RerankerTimeoutError
 
     pre_rerank = [_make_result("d1"), _make_result("d2")]
     backend = _sparse_only_backend(pre_rerank)
@@ -585,11 +588,14 @@ def test_from_env_qt_rewrite_alone_builds_pipeline(monkeypatch):
 
     with (
         patch(
-            "src.internal.retrieval.service._build_backend", return_value=MagicMock()
+            "src.internal.core.retrievers.service._build_backend",
+            return_value=MagicMock(),
         ),
-        patch("src.internal.retrieval.service._build_llm", return_value=MagicMock()),
         patch(
-            "src.internal.retrieval.query_transform_factory."
+            "src.internal.core.retrievers.service._build_llm", return_value=MagicMock()
+        ),
+        patch(
+            "src.internal.core.retrievers.query_transform_factory."
             "build_query_transform_pipeline_from_env",
             return_value=sentinel_pipeline,
         ),
@@ -622,7 +628,7 @@ def test_weighted_fusion_falls_back_when_original_variant_fails():
 
     with patch.dict(os.environ, {"QT_FUSION_WEIGHTED": "1"}):
         with patch(
-            "src.internal.retrieval.service.variant_weighted_rrf_fuse"
+            "src.internal.core.retrievers.service.variant_weighted_rrf_fuse"
         ) as weighted:
             results, mode = service.search("q", top_k=2)
 
@@ -652,7 +658,7 @@ def test_weighted_fusion_weights_original_by_identity():
 
     with patch.dict(os.environ, {"QT_FUSION_WEIGHTED": "1"}):
         with patch(
-            "src.internal.retrieval.service.variant_weighted_rrf_fuse",
+            "src.internal.core.retrievers.service.variant_weighted_rrf_fuse",
             side_effect=lambda sets, weights: sets[0],
         ) as weighted:
             service.search("q", top_k=2)

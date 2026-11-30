@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from src.internal.servers.web import request_capture as rc
+from src.internal.extension.observability import request_capture_extension as rc
 
 
 def test_record_stage_noops_when_inactive():

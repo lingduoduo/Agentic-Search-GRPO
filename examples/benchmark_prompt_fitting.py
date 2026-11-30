@@ -82,7 +82,7 @@ def _buffer(turns: int) -> list[dict]:
 
 
 def _loop(tokenizer, budget: int):
-    from src.agents.core.base import AgentLoopBase, AgentLoopConfig
+    from src.internal.core.agent.core.base import AgentLoopBase, AgentLoopConfig
 
     return AgentLoopBase(
         tokenizer=tokenizer,
@@ -92,7 +92,7 @@ def _loop(tokenizer, budget: int):
 
 
 def run_fit(tokenizer, turn_counts: list[int], budget: int) -> None:
-    from src.agents.core.base import _crop_prompt_ids
+    from src.internal.core.agent.core.base import _crop_prompt_ids
 
     header = f"{'turns':>6} {'budget':>7} {'fit(ms)':>9} {'slice(ms)':>10} {'renders':>8} {'dropped':>8}"
     print(header)

@@ -4,17 +4,17 @@ from pathlib import Path
 
 import pytest
 
-from src.internal.configs import AppSettings
-from src.internal.configs import Tier
-from src.internal.configs import get_env_bool
-from src.internal.configs import is_license_enforcement_exempt
-from src.internal.configs import is_path_allowed_for_gated_tenant
-from src.internal.configs import is_path_allowed_for_tier
-from src.internal.configs import load_app_settings
-from src.internal.configs import load_permission_sync_settings
-from src.internal.configs import required_tier_for_path
-from src.internal.configs.default_config import DEFAULT_CONFIG
-from src.internal.servers.web.app import SearchExperienceSettings
+from src.config import AppSettings
+from src.config import Tier
+from src.config import get_env_bool
+from src.config import is_license_enforcement_exempt
+from src.config import is_path_allowed_for_gated_tenant
+from src.config import is_path_allowed_for_tier
+from src.config import load_app_settings
+from src.config import load_permission_sync_settings
+from src.config import required_tier_for_path
+from src.config.default_config import DEFAULT_CONFIG
+from src.app.http.web_app import SearchExperienceSettings
 
 
 def test_load_app_settings_reads_typed_environment():
@@ -277,7 +277,7 @@ def test_tool_approval_timeout_must_be_finite(value: str) -> None:
 
 
 def test_category_settings_defaults():
-    from src.shared_configs.intent import (
+    from src.config.intent import (
         DEFAULT_CATEGORY_SELECT_MARGIN,
         DEFAULT_CATEGORY_TOP_K,
     )

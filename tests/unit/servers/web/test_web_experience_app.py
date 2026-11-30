@@ -6,22 +6,24 @@ import pytest
 
 from fastapi.testclient import TestClient
 
-from src.context.models import AnswerGenerationResult
-from src.context.models import ChatMessage
-from src.context.models import ContextDocument
-from src.context.models import PromptBundle
-from src.context.models import SearchContextBundle
-from src.context.models import SearchFilters
-from src.internal.db import AgenticSearchStore
-from src.internal.db import UserRecord
-from src.internal.hooks import HookConfig
-from src.internal.hooks import HookPoint
-from src.internal.hooks import HookRegistry
-from src.internal.servers.web.app import SearchExperienceSettings
-from src.internal.servers.web.app import create_web_app
-from src.internal.servers.web.app import _normalize_agent_mode
-from src.internal.servers.web.app import _normalize_source_provider
-from src.internal.servers.web.app import _source_providers_for
+from src.internal.core.rag.models import AnswerGenerationResult
+from src.internal.core.rag.models import ChatMessage
+from src.internal.core.rag.models import ContextDocument
+from src.internal.core.rag.models import PromptBundle
+from src.internal.core.rag.models import SearchContextBundle
+from src.internal.core.rag.models import SearchFilters
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import UserRecord
+from src.internal.service.hooks import HookConfig
+from src.internal.service.hooks import HookPoint
+from src.internal.service.hooks import HookRegistry
+from src.app.http.web_app import SearchExperienceSettings
+from src.app.http.web_app import create_web_app
+from src.app.http.web_app import _normalize_agent_mode
+from src.app.http.web_app import _normalize_source_provider
+from src.internal.service.web_search_flow_service import _source_providers_for
+import src.app.http.web_app as web_app
+from src.internal.service import web_search_flow_service
 
 
 def _answer_result(question: str) -> AnswerGenerationResult:
@@ -96,7 +98,7 @@ def test_agent_endpoint_runs_pipeline_and_persists_chat(monkeypatch, tmp_path):
         return _answer_result(question)
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval",
+        "src.app.http.web_app.answer_with_retrieval",
         fake_answer_with_retrieval,
     )
     store = AgenticSearchStore(tmp_path / "state.sqlite3")
@@ -138,7 +140,7 @@ def test_agent_endpoint_labels_source_not_unknown(monkeypatch, tmp_path):
         return _answer_result(question)
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval",
+        "src.app.http.web_app.answer_with_retrieval",
         fake_answer_with_retrieval,
     )
     app = create_web_app(SearchExperienceSettings())
@@ -174,9 +176,7 @@ def test_agent_endpoint_persists_pipeline_stage_summary(monkeypatch, tmp_path):
             },
         )
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app._run_auto_routed", fake_run_auto_routed
-    )
+    monkeypatch.setattr("src.app.http.web_app._run_auto_routed", fake_run_auto_routed)
     store = AgenticSearchStore(tmp_path / "stages.sqlite3")
     app = create_web_app(SearchExperienceSettings(), store=store)
     response = TestClient(app).post("/api/agent", json={"query": "How do I deploy?"})
@@ -205,7 +205,7 @@ def test_agent_endpoint_persists_pipeline_stage_summary(monkeypatch, tmp_path):
 def test_agent_endpoint_persists_stage_metrics_apart_from_pipeline_stages(
     monkeypatch, tmp_path
 ):
-    from src.internal.observability import stage_metrics as sm
+    from src.internal.extension.observability import stage_metrics as sm
 
     async def fake_run_auto_routed(query, **kwargs):
         # Stand in for the choke points: one retrieval, one generation.
@@ -217,12 +217,10 @@ def test_agent_endpoint_persists_stage_metrics_apart_from_pipeline_stages(
         result = _answer_result(query)
         return (result.answer, result.citations, result.context.documents, "search", {})
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app._run_auto_routed", fake_run_auto_routed
-    )
+    monkeypatch.setattr("src.app.http.web_app._run_auto_routed", fake_run_auto_routed)
     stats = sm.StageLatencyStats()
-    monkeypatch.setattr("src.internal.servers.web.app.STAGE_LATENCY", stats)
-    from src.internal.observability.prometheus import REGISTRY as PROM
+    monkeypatch.setattr("src.app.http.web_app.STAGE_LATENCY", stats)
+    from src.internal.extension.observability.prometheus import REGISTRY as PROM
 
     def _stage_count(stage):
         return (
@@ -278,9 +276,7 @@ def test_agent_endpoint_persists_inference_fallback_stage(monkeypatch, tmp_path)
             {"inference_fallback": "synthesis_failed"},
         )
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app._run_auto_routed", fake_run_auto_routed
-    )
+    monkeypatch.setattr("src.app.http.web_app._run_auto_routed", fake_run_auto_routed)
     store = AgenticSearchStore(tmp_path / "fallback.sqlite3")
     app = create_web_app(SearchExperienceSettings(), store=store)
     response = TestClient(app).post("/api/agent", json={"query": "fallback"})
@@ -315,7 +311,7 @@ def test_agent_endpoint_reuses_existing_session_history(monkeypatch, tmp_path):
         return _answer_result(question)
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval",
+        "src.app.http.web_app.answer_with_retrieval",
         fake_answer_with_retrieval,
     )
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "state.sqlite3"))
@@ -372,11 +368,11 @@ def test_agent_endpoint_runs_query_processing_hook(monkeypatch, tmp_path):
         return _answer_result(question)
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval",
+        "src.app.http.web_app.answer_with_retrieval",
         fake_answer_with_retrieval,
     )
     monkeypatch.setattr(
-        "src.internal.hooks.executor.urllib.request.urlopen",
+        "src.internal.service.hooks.executor.urllib.request.urlopen",
         lambda request, timeout: FakeHookResponse(),
     )
     registry = HookRegistry(
@@ -404,8 +400,8 @@ def test_agent_endpoint_runs_query_processing_hook(monkeypatch, tmp_path):
 def test_direct_search_enriches_web_provider_content(monkeypatch):
     """Content fetching is called for serpapi/google providers, not for retrieval."""
     from dataclasses import replace
-    from src.internal.tools.search import SearchPage
-    from src.internal.servers.web.app import _run_direct_search
+    from src.internal.core.tools.search import SearchPage
+    from src.app.http.web_app import _run_direct_search
     import asyncio
 
     serpapi_pages = [
@@ -427,9 +423,12 @@ def test_direct_search_enriches_web_provider_content(monkeypatch):
         assert all(p.metadata["category_leg"] == "hint" for p in pages)
         return fetched_pages
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", _fake_search_tool)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", _fake_fetch_pages
+        "src.internal.service.web_search_flow_service.search_tool", _fake_search_tool
+    )
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        _fake_fetch_pages,
     )
 
     docs = asyncio.run(
@@ -445,8 +444,8 @@ def test_direct_search_enriches_web_provider_content(monkeypatch):
 
 def test_direct_search_skips_fetch_for_retrieval_provider(monkeypatch):
     """Content fetching is NOT called for the local retrieval provider."""
-    from src.internal.tools.search import SearchPage
-    from src.internal.servers.web.app import _run_direct_search
+    from src.internal.core.tools.search import SearchPage
+    from src.app.http.web_app import _run_direct_search
     import asyncio
 
     fetch_called = []
@@ -458,9 +457,12 @@ def test_direct_search_skips_fetch_for_retrieval_provider(monkeypatch):
         fetch_called.append(True)
         return pages
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", _fake_search_tool)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", _fake_fetch_pages
+        "src.internal.service.web_search_flow_service.search_tool", _fake_search_tool
+    )
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        _fake_fetch_pages,
     )
 
     asyncio.run(
@@ -476,8 +478,8 @@ def test_direct_search_skips_fetch_for_retrieval_provider(monkeypatch):
 
 def test_hybrid_search_enriches_serpapi_provider_content(monkeypatch):
     """Hybrid search fetches full page content for serpapi results."""
-    from src.internal.tools.search import SearchPage
-    from src.internal.servers.web.app import _run_hybrid_search
+    from src.internal.core.tools.search import SearchPage
+    from src.app.http.web_app import _run_hybrid_search
     import asyncio
 
     pages = [SearchPage(title="T", summary="snippet", url="https://t.test")]
@@ -489,12 +491,15 @@ def test_hybrid_search_enriches_serpapi_provider_content(monkeypatch):
     async def _fake_fetch_pages(pgs, *, max_chars, timeout_seconds=10):
         return fetched
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", _fake_search_tool)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", _fake_fetch_pages
+        "src.internal.service.web_search_flow_service.search_tool", _fake_search_tool
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.expand_keywords",
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        _fake_fetch_pages,
+    )
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service.expand_keywords",
         lambda query, llm: [],
     )
 
@@ -513,8 +518,8 @@ def test_hybrid_search_enriches_serpapi_provider_content(monkeypatch):
 
 def test_hybrid_search_includes_temporal_variant_for_time_sensitive_query(monkeypatch):
     """Temporal variant is added to executed queries for time-sensitive queries."""
-    from src.internal.servers.web.app import _run_hybrid_search
-    from src.internal.tools.search import SearchPage
+    from src.app.http.web_app import _run_hybrid_search
+    from src.internal.core.tools.search import SearchPage
     import asyncio
 
     executed: list[str] = []
@@ -526,12 +531,15 @@ def test_hybrid_search_includes_temporal_variant_for_time_sensitive_query(monkey
     async def _fake_fetch_pages(pages, **kwargs):
         return pages
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", _fake_search_tool)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", _fake_fetch_pages
+        "src.internal.service.web_search_flow_service.search_tool", _fake_search_tool
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.expand_keywords",
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        _fake_fetch_pages,
+    )
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service.expand_keywords",
         lambda query, llm: [],
     )
 
@@ -553,8 +561,8 @@ def test_hybrid_search_includes_temporal_variant_for_time_sensitive_query(monkey
 
 def test_hybrid_search_runs_search_tool_calls_concurrently(monkeypatch):
     """All search tool calls for expanded queries run concurrently (asyncio.gather)."""
-    from src.internal.servers.web.app import _run_hybrid_search
-    from src.internal.tools.search import SearchPage
+    from src.app.http.web_app import _run_hybrid_search
+    from src.internal.core.tools.search import SearchPage
     import asyncio
 
     call_count = []
@@ -566,12 +574,15 @@ def test_hybrid_search_runs_search_tool_calls_concurrently(monkeypatch):
     async def _fake_fetch_pages(pages, **kwargs):
         return pages
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", _fake_search_tool)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", _fake_fetch_pages
+        "src.internal.service.web_search_flow_service.search_tool", _fake_search_tool
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.expand_keywords",
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        _fake_fetch_pages,
+    )
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service.expand_keywords",
         lambda query, llm: ["AI news expanded"],
     )
 
@@ -622,8 +633,8 @@ def test_tool_agent_returns_400_when_not_configured(tmp_path):
 
 def test_web_registry_modes_map_to_classes():
     from src import get_registered_agent_loop, resolve_agent_name
-    from src.agents.search import SearchAgentLoop
-    from src.agents.tool import ToolAgentLoop
+    from src.internal.core.agent.search import SearchAgentLoop
+    from src.internal.core.agent.tool import ToolAgentLoop
 
     assert (
         get_registered_agent_loop(resolve_agent_name("search_agent")) is SearchAgentLoop
@@ -632,7 +643,7 @@ def test_web_registry_modes_map_to_classes():
 
 
 def test_run_agent_search_tool_mode_returns_documents(monkeypatch, tmp_path):
-    from src.context.models import ContextDocument
+    from src.internal.core.rag.models import ContextDocument
 
     docs = [
         ContextDocument(
@@ -664,8 +675,11 @@ def test_run_agent_search_tool_mode_returns_documents(monkeypatch, tmp_path):
         return docs
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_direct_search",
+        "src.app.http.web_app._run_direct_search",
         fake_run_direct_search,
+    )
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_direct_search", web_app._run_direct_search
     )
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "state.sqlite3"))
     client = TestClient(app)
@@ -696,7 +710,7 @@ def test_run_agent_search_tool_mode_returns_documents(monkeypatch, tmp_path):
 
 
 def test_hybrid_mode_persists_truthful_direct_stage_metadata(monkeypatch, tmp_path):
-    from src.internal.servers.web.app import _HybridSearchResult
+    from src.internal.service.web_search_flow_service import _HybridSearchResult
 
     docs = _answer_result("q").context.documents
 
@@ -712,7 +726,10 @@ def test_hybrid_mode_persists_truthful_direct_stage_metadata(monkeypatch, tmp_pa
             },
         )
 
-    monkeypatch.setattr("src.internal.servers.web.app._run_hybrid_search", fake_hybrid)
+    monkeypatch.setattr("src.app.http.web_app._run_hybrid_search", fake_hybrid)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_hybrid_search", web_app._run_hybrid_search
+    )
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "hybrid.sqlite3"))
     data = (
         TestClient(app)
@@ -740,7 +757,7 @@ def test_hybrid_mode_persists_truthful_direct_stage_metadata(monkeypatch, tmp_pa
 
 def test_run_agent_chat_once_mode_returns_answer(monkeypatch, tmp_path):
     monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval",
+        "src.app.http.web_app.answer_with_retrieval",
         lambda *a, **kw: __import__("asyncio").coroutine(lambda: _answer_result("q"))(),
     )
 
@@ -757,9 +774,7 @@ def test_run_agent_chat_once_mode_returns_answer(monkeypatch, tmp_path):
     ):
         return _answer_result(question)
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", fake_answer
-    )
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", fake_answer)
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "state.sqlite3"))
     client = TestClient(app)
 
@@ -779,9 +794,7 @@ def test_run_agent_chat_once_citations_extracted(monkeypatch, tmp_path):
     async def fake_answer(question, *, llm=None, chat_history=None, **kw):
         return _answer_result(question)  # answer contains "[D1]", citations=["D1"]
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", fake_answer
-    )
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", fake_answer)
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "state.sqlite3"))
     client = TestClient(app)
 
@@ -797,7 +810,7 @@ def test_run_agent_chat_once_citations_extracted(monkeypatch, tmp_path):
 
 def test_run_agent_trims_long_history(monkeypatch, tmp_path):
     """When session history exceeds MAX_HISTORY_MESSAGES only the tail reaches the LLM."""
-    from src.internal.servers.web.app import MAX_HISTORY_MESSAGES
+    from src.app.http.web_app import MAX_HISTORY_MESSAGES
 
     captured: list = []
 
@@ -805,9 +818,7 @@ def test_run_agent_trims_long_history(monkeypatch, tmp_path):
         captured.append(list(chat_history or []))
         return _answer_result(question)
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", fake_answer
-    )
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", fake_answer)
 
     store = AgenticSearchStore(tmp_path / "state.sqlite3")
     session = store.create_chat_session(title="long")
@@ -832,9 +843,7 @@ def test_agent_endpoint_returns_intent_field(monkeypatch, tmp_path):
     async def fake_answer(*args, **kwargs):
         return _answer_result("q")
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", fake_answer
-    )
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", fake_answer)
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
     client = TestClient(app)
     response = client.post(
@@ -849,12 +858,12 @@ def test_agent_endpoint_returns_intent_field(monkeypatch, tmp_path):
 def test_auto_route_agentic_rag_for_chat(monkeypatch, tmp_path):
     """CHAT route → AgenticRAGLoop (decompose + HyDE), intent='chat'."""
     from unittest.mock import AsyncMock, MagicMock
-    from src.agents.search import AgenticRAGResult
-    from src.context.models import SearchContextBundle
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+    from src.internal.core.agent.search import AgenticRAGResult
+    from src.internal.core.rag.models import SearchContextBundle
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.CHAT),
     )
     fake_result = AgenticRAGResult(
@@ -864,7 +873,7 @@ def test_auto_route_agentic_rag_for_chat(monkeypatch, tmp_path):
         rounds_used=2,
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.AgenticRAGLoop.run",
+        "src.internal.service.web_search_flow_service.AgenticRAGLoop.run",
         AsyncMock(return_value=fake_result),
     )
     app = create_web_app(
@@ -888,13 +897,16 @@ def test_auto_route_search_uses_direct_provider_order_without_local_model(
         called.append(source_provider)
         return []
 
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.SEARCH),
     )
-    monkeypatch.setattr("src.internal.servers.web.app._run_direct_search", fake_direct)
+    monkeypatch.setattr("src.app.http.web_app._run_direct_search", fake_direct)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_direct_search", web_app._run_direct_search
+    )
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
     client = TestClient(app)
     response = client.post("/api/agent", json={"query": "find the onboarding doc"})
@@ -922,9 +934,7 @@ def test_explicit_mode_still_works(monkeypatch, tmp_path):
         called["answer"] = True
         return _answer_result(q)
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", fake_answer
-    )
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", fake_answer)
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
     client = TestClient(app)
     response = client.post("/api/agent", json={"query": "hello", "mode": "chat_once"})
@@ -938,12 +948,12 @@ def test_auto_route_tool_agent_runs_tool_loop_when_model_available(
 ):
     """TOOL route with a local model → ToolAgentLoop runs with real tools."""
     from unittest.mock import AsyncMock, MagicMock
-    from src.agents.core.base import AgentLoopOutput
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+    from src.internal.core.agent.core.base import AgentLoopOutput
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
     import json
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.TOOL),
     )
     # A trace that says the corpus search tool was called
@@ -960,7 +970,7 @@ def test_auto_route_tool_agent_runs_tool_loop_when_model_available(
     )
     run_mock = AsyncMock(return_value=fake_output)
     monkeypatch.setattr(
-        "src.agents.tool.tool_calling.ToolAgentLoop.run",
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run",
         run_mock,
     )
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
@@ -984,13 +994,13 @@ def test_agent_no_llm_chat_degrades_to_pipeline(monkeypatch, tmp_path):
     override an already-present var, so create_web_app's internal .env reload
     can't repopulate it (delenv alone is insufficient — the reload re-adds it).
     """
-    from src.internal.configs import AppSettings
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+    from src.config import AppSettings
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 
-    monkeypatch.setattr("src.internal.servers.web.app.load_dotenv", lambda: None)
+    monkeypatch.setattr("src.app.http.web_app.load_dotenv", lambda: None)
     monkeypatch.setenv("OPENAI_API_KEY", "")
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.CHAT),
     )
 
@@ -998,8 +1008,9 @@ def test_agent_no_llm_chat_degrades_to_pipeline(monkeypatch, tmp_path):
         extra = kw.get("extra", {})
         return "extractive answer", ["[D1]"], [], "chat", extra
 
+    monkeypatch.setattr("src.app.http.web_app._auto_search_pipeline", fake_pipeline)
     monkeypatch.setattr(
-        "src.internal.servers.web.app._auto_search_pipeline", fake_pipeline
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
     )
     app = create_web_app(
         SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"),
@@ -1014,18 +1025,25 @@ def test_agent_no_llm_chat_degrades_to_pipeline(monkeypatch, tmp_path):
 
 
 def test_uncertain_query_asks_instead_of_running_an_agent(monkeypatch, tmp_path):
-    from src.internal.configs import AppSettings
+    from src.config import AppSettings
 
     def unexpected(*args, **kwargs):
         raise AssertionError("a clarification must not run an agent")
 
-    monkeypatch.setattr("src.internal.servers.web.app._run_agentic_rag", unexpected)
+    monkeypatch.setattr("src.app.http.web_app._run_agentic_rag", unexpected)
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_search_direct_or_escalate", unexpected
+        web_search_flow_service, "_run_agentic_rag", web_app._run_agentic_rag
     )
-    monkeypatch.setattr("src.internal.servers.web.app._run_tool_agent", unexpected)
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service._run_search_direct_or_escalate",
+        unexpected,
+    )
+    monkeypatch.setattr("src.app.http.web_app._run_tool_agent", unexpected)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_tool_agent", web_app._run_tool_agent
+    )
 
-    monkeypatch.setattr("src.internal.servers.web.app.load_dotenv", lambda: None)
+    monkeypatch.setattr("src.app.http.web_app.load_dotenv", lambda: None)
     monkeypatch.setenv("OPENAI_API_KEY", "")
     app = create_web_app(
         SearchExperienceSettings(db_path=tmp_path / "clarify.sqlite3"),
@@ -1056,7 +1074,8 @@ def test_selected_route_dispatches_to_the_matching_runner(monkeypatch, tmp_path)
         return "search answer", [], [], "search", {}
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_search_direct_or_escalate", fake_search
+        "src.internal.service.web_search_flow_service._run_search_direct_or_escalate",
+        fake_search,
     )
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "picked.sqlite3"))
     with TestClient(app) as client:
@@ -1097,9 +1116,7 @@ def test_explicit_mode_never_clarifies(monkeypatch, tmp_path):
         called["answer"] = True
         return _answer_result(q)
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", fake_answer
-    )
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", fake_answer)
     app = create_web_app(
         SearchExperienceSettings(db_path=tmp_path / "explicit.sqlite3")
     )
@@ -1116,9 +1133,9 @@ def test_explicit_mode_never_clarifies(monkeypatch, tmp_path):
 
 
 def test_streaming_done_event_carries_the_clarification(monkeypatch, tmp_path):
-    from src.internal.configs import AppSettings
+    from src.config import AppSettings
 
-    monkeypatch.setattr("src.internal.servers.web.app.load_dotenv", lambda: None)
+    monkeypatch.setattr("src.app.http.web_app.load_dotenv", lambda: None)
     monkeypatch.setenv("OPENAI_API_KEY", "")
     app = create_web_app(
         SearchExperienceSettings(db_path=tmp_path / "stream.sqlite3"),
@@ -1161,7 +1178,7 @@ def test_tool_approval_decision_requires_authentication(tmp_path):
 
 
 def test_tool_approval_decision_returns_not_found_for_unknown_id(tmp_path):
-    from src.internal.auth import generate_user_jwt_token
+    from src.internal.service.auth import generate_user_jwt_token
 
     store = AgenticSearchStore(tmp_path / "db.sqlite3")
     store.upsert_user(UserRecord(id="user-1", email="user-1@example.test"))
@@ -1186,7 +1203,7 @@ def test_agent_other_exception_returns_502_with_message(monkeypatch, tmp_path):
     async def explode(*args, **kwargs):
         raise ValueError("bad input format")
 
-    monkeypatch.setattr("src.internal.servers.web.app.answer_with_retrieval", explode)
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", explode)
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
     client = TestClient(app)
     response = client.post(
@@ -1200,17 +1217,20 @@ def test_agent_other_exception_returns_502_with_message(monkeypatch, tmp_path):
 def test_hybrid_fanout_merges_real_and_drops_errored_provider(monkeypatch, tmp_path):
     """retrieval returns real pages, serpapi errors → only real docs, status ok."""
     import asyncio
-    from src.internal.servers.web.app import _run_hybrid_search
-    from src.internal.tools import SearchPage
+    from src.app.http.web_app import _run_hybrid_search
+    from src.internal.core.tools import SearchPage
 
     async def fake_search_tool(query, *, provider, search_url, page_size, **kw):
         if provider == "retrieval":
             return [SearchPage(title="Real Doc", summary="real", url="http://x/1")]
         return [SearchPage(error="SERPAPI_API_KEY is required.")]
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", fake_search_tool)
     monkeypatch.setattr(
-        "src.internal.servers.web.app._expanded_queries", lambda q, llm: [q]
+        "src.internal.service.web_search_flow_service.search_tool", fake_search_tool
+    )
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service._expanded_queries",
+        lambda q, llm: [q],
     )
     result = asyncio.run(
         _run_hybrid_search(
@@ -1229,15 +1249,18 @@ def test_hybrid_fanout_merges_real_and_drops_errored_provider(monkeypatch, tmp_p
 
 def test_hybrid_fanout_all_errored_is_unreachable(monkeypatch, tmp_path):
     import asyncio
-    from src.internal.servers.web.app import _run_hybrid_search
-    from src.internal.tools import SearchPage
+    from src.app.http.web_app import _run_hybrid_search
+    from src.internal.core.tools import SearchPage
 
     async def fake_search_tool(query, *, provider, search_url, page_size, **kw):
         return [SearchPage(error="down")]
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", fake_search_tool)
     monkeypatch.setattr(
-        "src.internal.servers.web.app._expanded_queries", lambda q, llm: [q]
+        "src.internal.service.web_search_flow_service.search_tool", fake_search_tool
+    )
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service._expanded_queries",
+        lambda q, llm: [q],
     )
     result = asyncio.run(
         _run_hybrid_search(
@@ -1255,14 +1278,17 @@ def test_hybrid_fanout_all_errored_is_unreachable(monkeypatch, tmp_path):
 
 def test_hybrid_fanout_reachable_but_empty_is_empty(monkeypatch, tmp_path):
     import asyncio
-    from src.internal.servers.web.app import _run_hybrid_search
+    from src.app.http.web_app import _run_hybrid_search
 
     async def fake_search_tool(query, *, provider, search_url, page_size, **kw):
         return []  # reachable, no hits, no error
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", fake_search_tool)
     monkeypatch.setattr(
-        "src.internal.servers.web.app._expanded_queries", lambda q, llm: [q]
+        "src.internal.service.web_search_flow_service.search_tool", fake_search_tool
+    )
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service._expanded_queries",
+        lambda q, llm: [q],
     )
     result = asyncio.run(
         _run_hybrid_search(
@@ -1280,17 +1306,20 @@ def test_hybrid_fanout_reachable_but_empty_is_empty(monkeypatch, tmp_path):
 
 def test_hybrid_fanout_one_provider_raises_does_not_kill_other(monkeypatch, tmp_path):
     import asyncio
-    from src.internal.servers.web.app import _run_hybrid_search
-    from src.internal.tools import SearchPage
+    from src.app.http.web_app import _run_hybrid_search
+    from src.internal.core.tools import SearchPage
 
     async def fake_search_tool(query, *, provider, search_url, page_size, **kw):
         if provider == "serpapi":
             raise RuntimeError("boom")
         return [SearchPage(title="Real", summary="r", url="http://x/1")]
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", fake_search_tool)
     monkeypatch.setattr(
-        "src.internal.servers.web.app._expanded_queries", lambda q, llm: [q]
+        "src.internal.service.web_search_flow_service.search_tool", fake_search_tool
+    )
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service._expanded_queries",
+        lambda q, llm: [q],
     )
     result = asyncio.run(
         _run_hybrid_search(
@@ -1309,8 +1338,8 @@ def test_hybrid_fanout_one_provider_raises_does_not_kill_other(monkeypatch, tmp_
 def test_hybrid_auto_applies_filters_only_to_internal_retrieval(monkeypatch):
     import asyncio
 
-    from src.internal.servers.web.app import _run_hybrid_search
-    from src.internal.tools import SearchPage
+    from src.app.http.web_app import _run_hybrid_search
+    from src.internal.core.tools import SearchPage
 
     provider_filters = {}
     browser_calls = []
@@ -1325,12 +1354,15 @@ def test_hybrid_auto_applies_filters_only_to_internal_retrieval(monkeypatch):
         browser_calls.append(query)
         return []
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", fake_search_tool)
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_browser_search", fake_browser
+        "src.internal.service.web_search_flow_service.search_tool", fake_search_tool
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app._expanded_queries", lambda q, llm: [q]
+        "src.internal.service.web_search_flow_service._run_browser_search", fake_browser
+    )
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service._expanded_queries",
+        lambda q, llm: [q],
     )
     filters = {"access": {"user_id": "u1"}}
 
@@ -1354,8 +1386,8 @@ def test_direct_search_auto_excludes_browser_sidecar(monkeypatch):
     """source_provider='auto' must NOT pull the slow browser sidecar, while
     'all'/'retrieval' still do (regression for the browser-out-of-auto invariant)."""
     import asyncio
-    from src.internal.tools.search import SearchPage
-    from src.internal.servers.web.app import _run_direct_search
+    from src.internal.core.tools.search import SearchPage
+    from src.app.http.web_app import _run_direct_search
 
     browser_calls: list[str] = []
 
@@ -1368,9 +1400,12 @@ def test_direct_search_auto_excludes_browser_sidecar(monkeypatch):
         browser_calls.append(query)
         return []
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", _fake_search_tool)
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_browser_search", _fake_browser
+        "src.internal.service.web_search_flow_service.search_tool", _fake_search_tool
+    )
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service._run_browser_search",
+        _fake_browser,
     )
 
     asyncio.run(
@@ -1400,7 +1435,7 @@ async def test_run_agentic_rag_populates_control_flow_trace():
     """chat_loop runs now emit a control-flow trace (F3) → renders in the F6 waterfall."""
     from unittest.mock import MagicMock, patch
 
-    from src.internal.servers.web.app import _run_agentic_rag
+    from src.app.http.web_app import _run_agentic_rag
 
     bundle = SearchContextBundle(
         query="q",
@@ -1423,7 +1458,9 @@ async def test_run_agentic_rag_populates_control_flow_trace():
     async def _fake_retrieve(queries, **kwargs):
         return [bundle for _ in queries]
 
-    with patch("src.agents.search.agentic_rag.retrieve_contexts", _fake_retrieve):
+    with patch(
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts", _fake_retrieve
+    ):
         _, _, _, intent, extra = await _run_agentic_rag(
             "what is faiss",
             llm=llm,
@@ -1441,7 +1478,10 @@ async def test_run_agentic_rag_populates_control_flow_trace():
 
 
 async def test_agentic_rag_retrieval_propagates_access_filters(monkeypatch):
-    from src.agents.search.agentic_rag import AgenticRAGConfig, AgenticRAGLoop
+    from src.internal.core.agent.search.agentic_rag import (
+        AgenticRAGConfig,
+        AgenticRAGLoop,
+    )
 
     filters = SearchFilters(access_acl=["user:alice"])
     observed = []
@@ -1451,7 +1491,7 @@ async def test_agentic_rag_retrieval_propagates_access_filters(monkeypatch):
         return [SearchContextBundle(query=q, documents=[]) for q in queries]
 
     monkeypatch.setattr(
-        "src.agents.search.agentic_rag.retrieve_contexts", fake_retrieve
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts", fake_retrieve
     )
     llm = __import__("unittest.mock").mock.MagicMock()
     llm.complete.side_effect = ["sub-q", "hyde", "broader", "yes", "answer"]
@@ -1475,7 +1515,10 @@ def test_generative_query_routes_to_chat_and_dispatches(monkeypatch, tmp_path):
         dispatched["query"] = query
         return "here is a haiku", [], [], "chat", {}
 
-    monkeypatch.setattr("src.internal.servers.web.app._run_agentic_rag", fake_rag)
+    monkeypatch.setattr("src.app.http.web_app._run_agentic_rag", fake_rag)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_agentic_rag", web_app._run_agentic_rag
+    )
 
     class _LLM:
         def complete(self, messages, **_):
@@ -1496,7 +1539,7 @@ def test_generative_query_routes_to_chat_and_dispatches(monkeypatch, tmp_path):
 def _write_dispatch_index(tmp_path):
     import numpy as np
 
-    from src.model.pre_training.intents.model import (
+    from src.training.pre_training.intents.model import (
         DEFAULT_ENCODER,
         INDEX_FILENAME,
         CanonicalExample,
@@ -1527,7 +1570,7 @@ def _write_dispatch_index(tmp_path):
 def _stub_encode_texts(monkeypatch, vector_by_query):
     import numpy as np
 
-    from src.internal.servers.web.intent import similarity
+    from src.internal.core.routing.intent import similarity
 
     def _fake(texts):
         return np.stack([vector_by_query[text] for text in texts]).astype(np.float32)
@@ -1538,7 +1581,7 @@ def _stub_encode_texts(monkeypatch, vector_by_query):
 def test_real_intent_index_dispatches_to_each_existing_runner(monkeypatch, tmp_path):
     import numpy as np
 
-    from src.internal.configs import AppSettings
+    from src.config import AppSettings
 
     index_path = _write_dispatch_index(tmp_path)
     _stub_encode_texts(
@@ -1563,11 +1606,18 @@ def test_real_intent_index_dispatches_to_each_existing_runner(monkeypatch, tmp_p
         calls.append(("tool", query))
         return "tool answer", [], [], "tool", {}
 
-    monkeypatch.setattr("src.internal.servers.web.app._run_agentic_rag", fake_chat)
+    monkeypatch.setattr("src.app.http.web_app._run_agentic_rag", fake_chat)
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_search_direct_or_escalate", fake_search
+        web_search_flow_service, "_run_agentic_rag", web_app._run_agentic_rag
     )
-    monkeypatch.setattr("src.internal.servers.web.app._run_tool_agent", fake_tool)
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service._run_search_direct_or_escalate",
+        fake_search,
+    )
+    monkeypatch.setattr("src.app.http.web_app._run_tool_agent", fake_tool)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_tool_agent", web_app._run_tool_agent
+    )
 
     class _UnexpectedLLM:
         def complete(self, messages, **kwargs):
@@ -1601,7 +1651,7 @@ def test_real_intent_index_dispatches_to_each_existing_runner(monkeypatch, tmp_p
 def test_real_intent_index_abstention_uses_classifier_fallback(monkeypatch, tmp_path):
     import numpy as np
 
-    from src.internal.configs import AppSettings
+    from src.config import AppSettings
 
     index_path = _write_dispatch_index(tmp_path)
     # Off-axis so confidence lands just under 1.0 while the margin to the
@@ -1621,12 +1671,18 @@ def test_real_intent_index_abstention_uses_classifier_fallback(monkeypatch, tmp_
     async def unexpected_tool(query, **kwargs):
         raise AssertionError("abstained index prediction dispatched tool")
 
-    monkeypatch.setattr("src.internal.servers.web.app._run_agentic_rag", fake_chat)
+    monkeypatch.setattr("src.app.http.web_app._run_agentic_rag", fake_chat)
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_search_direct_or_escalate",
+        web_search_flow_service, "_run_agentic_rag", web_app._run_agentic_rag
+    )
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service._run_search_direct_or_escalate",
         unexpected_search,
     )
-    monkeypatch.setattr("src.internal.servers.web.app._run_tool_agent", unexpected_tool)
+    monkeypatch.setattr("src.app.http.web_app._run_tool_agent", unexpected_tool)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_tool_agent", web_app._run_tool_agent
+    )
 
     class _ClassifierLLM:
         def __init__(self):
@@ -1727,18 +1783,18 @@ def _seed_long_session(store, n=45):
 
 
 def test_run_agent_prepends_stored_summary_when_flag_on(monkeypatch, tmp_path):
-    from src.internal.cache.interface import InMemoryCache
-    from src.internal.memory.working import (
+    from src.internal.extension.cache.interface import InMemoryCache
+    from src.internal.core.memory.working import (
         SUMMARY_PREFIX,
         SessionMemoryState,
         save_state,
     )
 
     cache = InMemoryCache()
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", cache)
+    monkeypatch.setattr("src.internal.extension.cache.interface._default_cache", cache)
     # Never let a developer's OPENAI_API_KEY turn this into a live call.
     monkeypatch.setattr(
-        "src.internal.servers.web.app.schedule_compression", lambda wm, **kw: None
+        "src.app.http.web_app.schedule_compression", lambda wm, **kw: None
     )
     captured: list = []
 
@@ -1746,9 +1802,7 @@ def test_run_agent_prepends_stored_summary_when_flag_on(monkeypatch, tmp_path):
         captured.append(list(chat_history or []))
         return _answer_result(question)
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", fake_answer
-    )
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", fake_answer)
 
     store = AgenticSearchStore(tmp_path / "state.sqlite3")
     session_id, records = _seed_long_session(store)
@@ -1776,20 +1830,18 @@ def test_run_agent_prepends_stored_summary_when_flag_on(monkeypatch, tmp_path):
 
 
 def test_run_agent_flag_off_ignores_stored_summary(monkeypatch, tmp_path):
-    from src.internal.cache.interface import InMemoryCache
-    from src.internal.memory.working import SessionMemoryState, save_state
+    from src.internal.extension.cache.interface import InMemoryCache
+    from src.internal.core.memory.working import SessionMemoryState, save_state
 
     cache = InMemoryCache()
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", cache)
+    monkeypatch.setattr("src.internal.extension.cache.interface._default_cache", cache)
     captured: list = []
 
     async def fake_answer(question, *, llm=None, chat_history=None, **kw):
         captured.append(list(chat_history or []))
         return _answer_result(question)
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", fake_answer
-    )
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", fake_answer)
 
     store = AgenticSearchStore(tmp_path / "state.sqlite3")
     session_id, records = _seed_long_session(store)
@@ -1816,10 +1868,10 @@ def test_run_agent_flag_off_ignores_stored_summary(monkeypatch, tmp_path):
 
 
 def test_run_agent_schedules_compression_after_reply(monkeypatch, tmp_path):
-    from src.internal.cache.interface import InMemoryCache
+    from src.internal.extension.cache.interface import InMemoryCache
 
     cache = InMemoryCache()
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", cache)
+    monkeypatch.setattr("src.internal.extension.cache.interface._default_cache", cache)
     scheduled: list = []
 
     def fake_schedule(wm, **kw):
@@ -1835,16 +1887,12 @@ def test_run_agent_schedules_compression_after_reply(monkeypatch, tmp_path):
         )
         return None
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.schedule_compression", fake_schedule
-    )
+    monkeypatch.setattr("src.app.http.web_app.schedule_compression", fake_schedule)
 
     async def fake_answer(question, **kw):
         return _answer_result(question)
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", fake_answer
-    )
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", fake_answer)
 
     store = AgenticSearchStore(tmp_path / "state.sqlite3")
     session_id, _ = _seed_long_session(store)
@@ -1911,10 +1959,10 @@ def test_register_routers_passes_direct_memory_settings_to_chat_and_tool(
         return APIRouter()
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app.create_chat_router", fake_chat_router
+        "src.internal.router.web_router.create_chat_router", fake_chat_router
     )
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.tool_backend.create_tool_router",
+        "src.internal.handler.tool_handler.create_tool_router",
         fake_tool_router,
     )
     sentinel = object()
@@ -1946,21 +1994,19 @@ async def _await(task):
 def test_run_agent_default_settings_compress_past_the_token_budget(
     monkeypatch, tmp_path
 ):
-    from src.internal.cache.interface import InMemoryCache
-    from src.internal.memory.working import load_state
-    import src.internal.servers.web.app as app_module
+    from src.internal.extension.cache.interface import InMemoryCache
+    from src.internal.core.memory.working import load_state
+    import src.app.http.web_app as app_module
 
     cache = InMemoryCache()
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", cache)
+    monkeypatch.setattr("src.internal.extension.cache.interface._default_cache", cache)
     captured: list = []
 
     async def fake_answer(question, *, llm=None, chat_history=None, **kw):
         captured.append(list(chat_history or []))
         return _answer_result(question)
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", fake_answer
-    )
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", fake_answer)
     scheduled: list = []
     real_schedule = app_module.schedule_compression
 
@@ -1969,7 +2015,7 @@ def test_run_agent_default_settings_compress_past_the_token_budget(
         scheduled.append((len(wm.pending), task))
         return task
 
-    monkeypatch.setattr("src.internal.servers.web.app.schedule_compression", spy)
+    monkeypatch.setattr("src.app.http.web_app.schedule_compression", spy)
 
     store = AgenticSearchStore(tmp_path / "state.sqlite3")
     session = store.create_chat_session(title="long")

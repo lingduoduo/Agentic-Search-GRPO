@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from src.agents.search.search import (
+from src.internal.core.agent.search.search import (
     SearchAgentLoop,
     SearchAgentLoopConfig,
     _truncate_page_content,
 )
-from src.context.search import SearchResult
+from src.internal.core.rag.search_state import SearchResult
 from tests.unit.test_agent_loop import (
     DummyServerManager,
     DummyTokenizerWithEncode,

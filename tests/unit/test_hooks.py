@@ -7,14 +7,14 @@ import urllib.error
 import pytest
 from pydantic import BaseModel
 
-from src.internal.hooks import HookConfig
-from src.internal.hooks import HookExecutionError
-from src.internal.hooks import HookFailStrategy
-from src.internal.hooks import HookPoint
-from src.internal.hooks import HookRegistry
-from src.internal.hooks import HookSkipped
-from src.internal.hooks import HookSoftFailed
-from src.internal.hooks import execute_hook
+from src.internal.service.hooks import HookConfig
+from src.internal.service.hooks import HookExecutionError
+from src.internal.service.hooks import HookFailStrategy
+from src.internal.service.hooks import HookPoint
+from src.internal.service.hooks import HookRegistry
+from src.internal.service.hooks import HookSkipped
+from src.internal.service.hooks import HookSoftFailed
+from src.internal.service.hooks import execute_hook
 
 
 class QueryHookResponse(BaseModel):
@@ -57,7 +57,7 @@ def test_execute_hook_posts_payload_and_validates_response(monkeypatch):
         return FakeResponse({"query": "rewritten"})
 
     monkeypatch.setattr(
-        "src.internal.hooks.executor.urllib.request.urlopen", fake_urlopen
+        "src.internal.service.hooks.executor.urllib.request.urlopen", fake_urlopen
     )
     registry = HookRegistry(
         [
@@ -101,7 +101,7 @@ def test_execute_hook_soft_failure_returns_marker(monkeypatch):
         )
 
     monkeypatch.setattr(
-        "src.internal.hooks.executor.urllib.request.urlopen", fake_urlopen
+        "src.internal.service.hooks.executor.urllib.request.urlopen", fake_urlopen
     )
 
     result = execute_hook(
@@ -125,7 +125,7 @@ def test_execute_hook_hard_failure_raises(monkeypatch):
         raise urllib.error.URLError("dns failed")
 
     monkeypatch.setattr(
-        "src.internal.hooks.executor.urllib.request.urlopen", fake_urlopen
+        "src.internal.service.hooks.executor.urllib.request.urlopen", fake_urlopen
     )
 
     with pytest.raises(HookExecutionError, match="unreachable"):

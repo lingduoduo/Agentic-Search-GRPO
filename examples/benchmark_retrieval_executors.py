@@ -30,12 +30,12 @@ import argparse
 import threading
 import time
 
-from src.internal.retrieval.async_reranker import AsyncReranker
-from src.internal.retrieval.async_reranker import RerankerOverloaded
-from src.internal.retrieval.async_reranker import RerankerTimeoutError
-from src.internal.retrieval.backends.base import RetrievalBackend
-from src.internal.retrieval.backends.base import RetrievalResult
-from src.internal.retrieval.service import RetrievalService
+from src.internal.core.retrievers.async_reranker import AsyncReranker
+from src.internal.core.retrievers.async_reranker import RerankerOverloaded
+from src.internal.core.retrievers.async_reranker import RerankerTimeoutError
+from src.internal.core.retrievers.backends.base import RetrievalBackend
+from src.internal.core.retrievers.backends.base import RetrievalResult
+from src.internal.core.retrievers.service import RetrievalService
 
 
 def _spend(seconds: float, mode: str) -> None:

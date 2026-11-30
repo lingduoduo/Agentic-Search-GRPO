@@ -11,8 +11,9 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from src.internal.servers.retrieval import hybrid
-from src.internal.servers.retrieval.demo import TfidfRetriever, create_app, parse_args
+from src.app.http import retrieval_hybrid as hybrid
+from src.app.http.retrieval_demo import create_app, parse_args
+from src.internal.core.retrievers.tfidf import TfidfRetriever
 
 DOCS = [
     {

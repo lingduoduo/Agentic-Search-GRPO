@@ -11,10 +11,11 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from src.internal.auth import generate_user_jwt_token
-from src.internal.db import AgenticSearchStore, UserRecord
-from src.internal.servers.redis import redis_pool
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.internal.service.auth import generate_user_jwt_token
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import UserRecord
+from src.internal.extension.redis import redis_pool
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 from tests.unit.servers.web._ws_fakes import FakeRedis
 
 _USER = "user-1"
@@ -53,9 +54,7 @@ def stub_agent(monkeypatch: pytest.MonkeyPatch):
     async def fake_answer(question, *, llm=None, chat_history=None, **kw):
         return _answer_result(question)
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", fake_answer
-    )
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", fake_answer)
 
 
 def _auth() -> dict[str, str]:
@@ -240,8 +239,8 @@ def approving_agent(monkeypatch: pytest.MonkeyPatch):
     """A tool run that parks on one approval and reports the decision."""
     from datetime import datetime, timedelta, timezone
 
-    from src.agents.core.base import AgentLoopOutput
-    from src.agents.tool import ToolAgentLoop, ToolApprovalRequest
+    from src.internal.core.agent.core.base import AgentLoopOutput
+    from src.internal.core.agent.tool import ToolAgentLoop, ToolApprovalRequest
 
     seen: dict[str, object] = {}
 
@@ -366,7 +365,7 @@ def test_every_broker_error_keeps_its_http_code(
     matters here is the mapping. The broker's own timing is covered by
     tests/unit/servers/web/test_tool_approval_broker.py.
     """
-    from src.internal.servers.web import tool_approval
+    from src.internal.service import tool_approval_service as tool_approval
 
     raised = getattr(tool_approval, exception_name)("approval-1")
 

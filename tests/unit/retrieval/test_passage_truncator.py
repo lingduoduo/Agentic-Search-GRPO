@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from src.internal.retrieval.passage_truncator import PassageTruncator
+from src.internal.core.retrievers.passage_truncator import PassageTruncator
 
 
 def test_truncate_below_limit_unchanged():

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.context.streaming_draft import IncrementalDraftReader
+from src.internal.core.rag.streaming_draft import IncrementalDraftReader
 
 IDS = {"D1", "D2"}
 

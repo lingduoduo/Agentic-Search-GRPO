@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from src.internal.servers.web.request_capture_store import RequestCaptureStore
+from src.internal.extension.observability.request_capture_store_extension import (
+    RequestCaptureStore,
+)
 
 
 def _snap(rid: str) -> dict:

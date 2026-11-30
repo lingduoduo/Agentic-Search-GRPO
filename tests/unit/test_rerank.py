@@ -1,10 +1,10 @@
-"""Unit tests for src.internal.servers.retrieval.rerank."""
+"""Unit tests for src.internal.core.retrievers.sentence_transformer_reranker."""
 
 import numpy as np
 import pytest
 from unittest.mock import MagicMock
 
-from src.internal.servers.retrieval.rerank import (
+from src.internal.core.retrievers.sentence_transformer_reranker import (
     RerankerConfig,
     SentenceTransformerReranker,
     passage_to_string,
@@ -40,7 +40,8 @@ def _patch_rerank_torch(monkeypatch):
     """Patch _require_torch inside rerank so tests don't need a real torch install."""
     mock_torch = _make_mock_torch()
     monkeypatch.setattr(
-        "src.internal.servers.retrieval.rerank._require_torch", lambda: mock_torch
+        "src.internal.core.retrievers.sentence_transformer_reranker._require_torch",
+        lambda: mock_torch,
     )
 
 

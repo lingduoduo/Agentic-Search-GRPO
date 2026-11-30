@@ -6,9 +6,9 @@ import json
 from fastapi.testclient import TestClient
 from unittest.mock import AsyncMock, MagicMock
 
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
-from src.internal.servers.web.intent import RouteDecision, RouteStrategy
-from src.agents.core.base import AgentLoopOutput
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
+from src.internal.core.routing.intent import RouteDecision, RouteStrategy
+from src.internal.core.agent.core.base import AgentLoopOutput
 
 
 def _make_output(action_trace: str) -> AgentLoopOutput:
@@ -56,11 +56,11 @@ def test_tool_calls_populated_from_action_trace(monkeypatch, tmp_path):
         ]
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.TOOL),
     )
     monkeypatch.setattr(
-        "src.agents.tool.tool_calling.ToolAgentLoop.run",
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run",
         AsyncMock(return_value=_make_output(trace)),
     )
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
@@ -78,11 +78,11 @@ def test_tool_calls_populated_from_action_trace(monkeypatch, tmp_path):
 def test_latency_computed_from_execution_time(monkeypatch, tmp_path):
     trace = _trace_line("my_tool", "TaskStatus.COMPLETED", "ok", execution_time=0.456)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.TOOL),
     )
     monkeypatch.setattr(
-        "src.agents.tool.tool_calling.ToolAgentLoop.run",
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run",
         AsyncMock(return_value=_make_output(trace)),
     )
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
@@ -101,11 +101,11 @@ def test_list_result_becomes_n_items(monkeypatch, tmp_path):
         json.dumps([{"title": "a"}, {"title": "b"}]),
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.TOOL),
     )
     monkeypatch.setattr(
-        "src.agents.tool.tool_calling.ToolAgentLoop.run",
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run",
         AsyncMock(return_value=_make_output(trace)),
     )
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
@@ -121,11 +121,11 @@ def test_string_result_truncated_to_200(monkeypatch, tmp_path):
     long_result = "x" * 300
     trace = _trace_line("my_tool", "TaskStatus.COMPLETED", long_result)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.TOOL),
     )
     monkeypatch.setattr(
-        "src.agents.tool.tool_calling.ToolAgentLoop.run",
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run",
         AsyncMock(return_value=_make_output(trace)),
     )
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
@@ -140,11 +140,11 @@ def test_string_result_truncated_to_200(monkeypatch, tmp_path):
 def test_failed_tool_call_error_message(monkeypatch, tmp_path):
     trace = _trace_line("bad_tool", "TaskStatus.FAILED", None, error_message="timeout")
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.TOOL),
     )
     monkeypatch.setattr(
-        "src.agents.tool.tool_calling.ToolAgentLoop.run",
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run",
         AsyncMock(return_value=_make_output(trace)),
     )
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
@@ -159,14 +159,14 @@ def test_failed_tool_call_error_message(monkeypatch, tmp_path):
 
 
 def test_no_tool_calls_on_chat_path(monkeypatch, tmp_path):
-    from src.context.models import (
+    from src.internal.core.rag.models import (
         AnswerGenerationResult,
         SearchContextBundle,
         PromptBundle,
     )
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval",
+        "src.app.http.web_app.answer_with_retrieval",
         AsyncMock(
             return_value=AnswerGenerationResult(
                 answer="hi",

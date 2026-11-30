@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from src.internal.observability.tracer import (
+from src.internal.extension.observability.tracer import (
     NoOpTracer,
     OtelTracer,
     get_tracer,
@@ -44,7 +44,7 @@ def test_no_op_tracer_span_nested():
 
 
 def test_get_tracer_default_is_noop():
-    import src.internal.observability.tracer as mod
+    import src.internal.extension.observability.tracer as mod
 
     original = mod._tracer
     try:
@@ -55,7 +55,7 @@ def test_get_tracer_default_is_noop():
 
 
 def test_set_tracer_replaces_instance():
-    import src.internal.observability.tracer as mod
+    import src.internal.extension.observability.tracer as mod
 
     original = mod._tracer
     try:
@@ -157,7 +157,7 @@ def test_otel_tracer_raises_import_error_without_opentelemetry():
 
 
 def test_setup_phoenix_raises_without_opentelemetry():
-    from src.internal.observability.setup import setup_phoenix
+    from src.internal.extension.observability.setup import setup_phoenix
 
     with patch.dict(sys.modules, {"opentelemetry": None}):
         with pytest.raises((ImportError, ModuleNotFoundError)):
@@ -165,7 +165,7 @@ def test_setup_phoenix_raises_without_opentelemetry():
 
 
 def test_setup_langfuse_raises_without_opentelemetry():
-    from src.internal.observability.setup import setup_langfuse
+    from src.internal.extension.observability.setup import setup_langfuse
 
     with patch.dict(sys.modules, {"opentelemetry": None}):
         with pytest.raises((ImportError, ModuleNotFoundError)):
@@ -180,7 +180,7 @@ def test_setup_langfuse_raises_without_opentelemetry():
 @pytest.mark.asyncio
 async def test_answer_with_retrieval_calls_tracer_spans():
     """answer_with_retrieval must open rag.query > rag.retrieve > rag.generate spans."""
-    from src.context.pipeline import answer_with_retrieval
+    from src.internal.core.rag.retrieval_pipeline import answer_with_retrieval
 
     span_names: list[str] = []
 
@@ -200,12 +200,15 @@ async def test_answer_with_retrieval_calls_tracer_spans():
 
     with (
         patch(
-            "src.context.pipeline.retrieve_context",
+            "src.internal.core.rag.retrieval_pipeline.retrieve_context",
             AsyncMock(return_value=mock_context),
         ),
-        patch("src.context.pipeline.generate_answer", return_value=mock_result),
         patch(
-            "src.internal.observability.tracer.get_tracer",
+            "src.internal.core.rag.retrieval_pipeline.generate_answer",
+            return_value=mock_result,
+        ),
+        patch(
+            "src.internal.extension.observability.tracer.get_tracer",
             return_value=RecordingTracer(),
         ),
     ):
@@ -220,7 +223,7 @@ async def test_answer_with_retrieval_calls_tracer_spans():
 @pytest.mark.asyncio
 async def test_answer_with_retrieval_omits_query_text_from_span():
     """The rag.query span records bounded metadata, never prompt text."""
-    from src.context.pipeline import answer_with_retrieval
+    from src.internal.core.rag.retrieval_pipeline import answer_with_retrieval
 
     recorded_attrs: dict[str, object] = {}
 
@@ -239,12 +242,15 @@ async def test_answer_with_retrieval_omits_query_text_from_span():
 
     with (
         patch(
-            "src.context.pipeline.retrieve_context",
+            "src.internal.core.rag.retrieval_pipeline.retrieve_context",
             AsyncMock(return_value=mock_context),
         ),
-        patch("src.context.pipeline.generate_answer", return_value=MagicMock()),
         patch(
-            "src.internal.observability.tracer.get_tracer",
+            "src.internal.core.rag.retrieval_pipeline.generate_answer",
+            return_value=MagicMock(),
+        ),
+        patch(
+            "src.internal.extension.observability.tracer.get_tracer",
             return_value=AttrRecordingTracer(),
         ),
     ):
@@ -256,7 +262,7 @@ async def test_answer_with_retrieval_omits_query_text_from_span():
 
 @pytest.mark.asyncio
 async def test_rag_summary_exposes_only_aggregate_structured_output_metadata():
-    from src.context.pipeline import answer_with_retrieval
+    from src.internal.core.rag.retrieval_pipeline import answer_with_retrieval
 
     summaries: list[dict[str, object]] = []
 
@@ -281,10 +287,16 @@ async def test_rag_summary_exposes_only_aggregate_structured_output_metadata():
     )
     context = MagicMock(documents=[])
     with (
-        patch("src.context.pipeline.retrieve_context", AsyncMock(return_value=context)),
-        patch("src.context.pipeline.generate_answer", return_value=result),
         patch(
-            "src.internal.observability.tracer.get_tracer",
+            "src.internal.core.rag.retrieval_pipeline.retrieve_context",
+            AsyncMock(return_value=context),
+        ),
+        patch(
+            "src.internal.core.rag.retrieval_pipeline.generate_answer",
+            return_value=result,
+        ),
+        patch(
+            "src.internal.extension.observability.tracer.get_tracer",
             return_value=RecordingTracer(),
         ),
     ):

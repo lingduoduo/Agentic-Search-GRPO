@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.context.search import (
+from src.internal.core.rag.search_state import (
     AgentContext,
     SearchContext,
     SearchResult,

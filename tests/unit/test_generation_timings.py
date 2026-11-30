@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import time
 
-from src.context.models import (
+from src.internal.core.rag.models import (
     AnswerGenerationRequest,
     ContextDocument,
     SearchContextBundle,
 )
-from src.context.pipeline import generate_answer
+from src.internal.core.rag.retrieval_pipeline import generate_answer
 
 _DRAFT = (
     '{"abstain": false, "missing_information": [], "claims": '

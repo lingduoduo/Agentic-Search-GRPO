@@ -13,7 +13,7 @@ and maintains incremental snapshots; clustering embeddings are offline only.
 With the repository's existing Python dependencies installed:
 
 ```bash
-python -m src.internal.servers.retrieval.decision \
+python -m src.app.http.retrieval_decision \
   --corpus_path data/corpus.jsonl \
   --model /path/to/local/instruct-model \
   --device cpu \
@@ -115,7 +115,7 @@ causal-LM approximation**, not that specialized architecture:
   directly. ACL-filtered queries still prune the tree before any inference.
 
 The model-independent `DecisionModel` protocol in
-[`decision_retriever.py`](../src/internal/document_index/decision_retriever.py)
+[`decision_retriever.py`](../src/internal/core/indexing/decision_retriever.py)
 allows replacing the adapter with a specialized local decision model implementing
 `binary(query, candidates)` and `choice(query, candidates)`. Both return one
 finite probability per ordered candidate; choice probabilities must sum to one.

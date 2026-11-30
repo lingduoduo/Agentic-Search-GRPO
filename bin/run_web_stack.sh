@@ -42,7 +42,7 @@ SEARCH_AGENT_DEVICE="${SEARCH_AGENT_DEVICE:-mps}"
 TOOL_AGENT_PARSER="${TOOL_AGENT_PARSER:-json}"
 
 echo ">> Starting SerpAPI retrieval server on port ${SERP_PORT}..."
-PYTHONPATH="$ROOT/src:$ROOT" python3 -m src.internal.servers.web_search.serp --port "$SERP_PORT" &
+PYTHONPATH="$ROOT/src:$ROOT" python3 -m src.app.http.web_search_serp --port "$SERP_PORT" &
 SERP_PID=$!
 MCP_PID=""
 trap 'echo ">> Stopping processes..."; kill "$SERP_PID" "$WEB_PID" ${MCP_PID:+"$MCP_PID"} 2>/dev/null; wait 2>/dev/null || true' EXIT
@@ -69,7 +69,7 @@ SEARCH_AGENT_MODEL="$SEARCH_AGENT_MODEL" \
 SEARCH_AGENT_DEVICE="$SEARCH_AGENT_DEVICE" \
 TOOL_AGENT_PARSER="$TOOL_AGENT_PARSER" \
 AGENTIC_SEARCH_RETRIEVAL_URL="http://localhost:${SERP_PORT}/retrieve" \
-    uvicorn src.internal.servers.web.app:app \
+    uvicorn src.app.http.web_app:app \
         --host 127.0.0.1 --port "$WEB_PORT" &
 WEB_PID=$!
 
@@ -78,7 +78,7 @@ if [ "$MCP_ENABLED" = "1" ]; then
     echo ">> (MCP clients: Claude Desktop, Cursor — see README §MCP Server)"
     PYTHONPATH="$ROOT/src:$ROOT" \
     AGENTIC_SEARCH_WEB_PORT="$WEB_PORT" \
-        uvicorn src.internal.mcp_server.api:mcp_app \
+        uvicorn src.app.http.mcp_app:mcp_app \
             --host 127.0.0.1 --port "$MCP_PORT" &
     MCP_PID=$!
 else

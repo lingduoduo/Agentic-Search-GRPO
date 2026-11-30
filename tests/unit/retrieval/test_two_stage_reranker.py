@@ -7,8 +7,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from src.internal.retrieval.backends.base import RetrievalResult
-from src.internal.retrieval.two_stage_reranker import TwoStageReranker
+from src.internal.core.retrievers.backends.base import RetrievalResult
+from src.internal.core.retrievers.two_stage_reranker import TwoStageReranker
 
 
 @pytest.mark.asyncio

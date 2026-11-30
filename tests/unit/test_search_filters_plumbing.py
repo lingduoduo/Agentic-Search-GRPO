@@ -11,9 +11,10 @@ import asyncio
 
 import pytest
 
-import src.internal.servers.web.app as web_app
-import src.internal.tools.search as tools_search
-from src.agents.search.search import (
+import src.app.http.web_app as web_app
+from src.internal.service import web_search_flow_service
+import src.internal.core.tools.search as tools_search
+from src.internal.core.agent.search.search import (
     Retriever,
     SearchAgentLoop,
     SearchAgentLoopConfig,
@@ -77,7 +78,7 @@ def test_loop_threads_filters_to_vector_db_not_web():
     # The loop holds a SearchFilters and serialises it at the wire, so the
     # client sees the payload rather than the object. Passing the object to
     # the client is what crashed every internal retrieval call in #487.
-    from src.context.models import SearchFilters
+    from src.internal.core.rag.models import SearchFilters
 
     filters = SearchFilters(access_acl=["public", "user:user-A"])
     loop, captured = _loop_with_fake_clients(filters)
@@ -99,7 +100,7 @@ def test_run_direct_search_forwards_filters(monkeypatch):
         captured.update(kwargs)
         return []
 
-    monkeypatch.setattr(web_app, "search_tool", _fake_search_tool)
+    monkeypatch.setattr(web_search_flow_service, "search_tool", _fake_search_tool)
     asyncio.run(
         web_app._run_direct_search(
             "q",

@@ -16,16 +16,17 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from fastapi.testclient import TestClient
 
-from src.agents import EscalationDecision, ToolEscalationRequest
-from src.internal.auth import generate_user_jwt_token
-from src.internal.db import AgenticSearchStore, UserRecord
-from src.internal.servers.redis import redis_pool
-from src.internal.servers.web.app import (
+from src.internal.core.agent import EscalationDecision, ToolEscalationRequest
+from src.internal.service.auth import generate_user_jwt_token
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import UserRecord
+from src.internal.extension.redis import redis_pool
+from src.app.http.web_app import (
     SearchExperienceSettings,
     _request_tool_escalation,
     create_web_app,
 )
-from src.internal.servers.web.tool_approval import (
+from src.internal.service.tool_approval_service import (
     ApprovalConflict,
     ApprovalForbidden,
     ApprovalNotFound,
@@ -236,8 +237,8 @@ def fake_redis(monkeypatch: pytest.MonkeyPatch) -> FakeRedis:
 @pytest.fixture()
 def escalating_agent(monkeypatch: pytest.MonkeyPatch):
     """A tool run that parks on one escalation and reports the decision."""
-    from src.agents.core.base import AgentLoopOutput
-    from src.agents.tool import ToolAgentLoop
+    from src.internal.core.agent.core.base import AgentLoopOutput
+    from src.internal.core.agent.tool import ToolAgentLoop
 
     seen: dict[str, object] = {}
 
@@ -397,10 +398,10 @@ def test_escalation_over_sse_resumes_the_same_run(tmp_path, escalating_agent):
 def test_tool_stream_emits_escalation_required(monkeypatch):
     from fastapi import FastAPI
 
-    from src.internal.configs import load_app_settings
-    from src.internal.servers.query_and_chat import tool_backend
-    from src.internal.servers.query_and_chat.tool_backend import create_tool_router
-    from src.internal.servers.web import tool_agent_runner
+    from src.config import load_app_settings
+    from src.internal.handler import tool_handler as tool_backend
+    from src.internal.handler.tool_handler import create_tool_router
+    from src.internal.service import tool_agent_service as tool_agent_runner
 
     captured: dict[str, object] = {}
 

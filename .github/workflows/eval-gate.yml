@@ -50,7 +50,7 @@ jobs:
           BM25_CORPUS_PATH: data/corpus.jsonl
           RETRIEVAL_BACKEND: local
         run: |
-          python -m src.internal.retrieval.eval_runner \
+          python -m src.internal.core.retrievers.eval_runner \
             --dataset data/eval/qa_pairs.jsonl \
             --top_k 10 \
             --output /tmp/current_metrics.json
@@ -140,7 +140,7 @@ jobs:
           RETRIEVAL_BACKEND: local
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
-          python -m src.internal.retrieval.ragas_eval \
+          python -m src.internal.core.retrievers.ragas_eval \
             --dataset data/eval/ragas_qa.jsonl \
             --metrics faithfulness answer_relevancy \
             --output /tmp/ragas_current.json \
@@ -182,7 +182,7 @@ jobs:
       # this gate is active from its first run.
       - name: Build the intent index
         run: |
-          python -m src.model.pre_training.intents.cli build \
+          python -m src.training.pre_training.intents.cli build \
             --canonical data/intent_canonical.json \
             --output data/intent_index
 
@@ -206,18 +206,18 @@ jobs:
       - name: Build and evaluate the category index
         run: |
           git show ebd01873:data/category_examples.json > /tmp/category_examples_r1.json
-          python -m src.model.pre_training.categories.cli build \
+          python -m src.training.pre_training.categories.cli build \
             --examples /tmp/category_examples_r1.json \
             --output /tmp/category_index_r1
-          python -m src.model.pre_training.categories.cli evaluate \
+          python -m src.training.pre_training.categories.cli evaluate \
             --index /tmp/category_index_r1 \
             --labels data/eval/source_category_queries.json \
             --top-k 3 --select-margin 0.0 \
             --report /tmp/category_selection.json
-          python -m src.model.pre_training.categories.cli build \
+          python -m src.training.pre_training.categories.cli build \
             --examples data/category_examples.json \
             --output data/category_index
-          python -m src.model.pre_training.categories.cli evaluate-v2 \
+          python -m src.training.pre_training.categories.cli evaluate-v2 \
             --index data/category_index \
             --labels data/eval/category_selection_test_v2.json \
             --report /tmp/category_selection_v2.json
@@ -261,10 +261,10 @@ jobs:
 
       - name: Category example leakage check
         run: |
-          python -m src.model.pre_training.categories.cli leakage \
+          python -m src.training.pre_training.categories.cli leakage \
             --examples data/category_examples.json \
             --labels data/eval/source_category_queries.json
-          python -m src.model.pre_training.categories.cli leakage \
+          python -m src.training.pre_training.categories.cli leakage \
             --examples data/category_examples.json \
             --dev data/eval/category_selection_dev_v2.json \
             --against data/eval/category_selection_test_v2.json

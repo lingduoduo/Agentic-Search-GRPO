@@ -7,7 +7,7 @@ conversations -- facts planted at known positions, then one probe per fact --
 through the repo's own ``load_working_memory`` and ``compress_session``, and
 scores each answer exactly.
 
-Replay follows production's order (``chat_backend.send_chat_message``): load
+Replay follows production's order (``chat_handler.send_chat_message``): load
 working memory, add the user turn, compress the pending span, answer. So a
 summary is always built from earlier turns, and a message that fell out of the
 window since the last compression is in neither the tail nor the summary for
@@ -47,9 +47,9 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from src.internal.cache.interface import InMemoryCache
-from src.internal.db.store import AgenticSearchStore
-from src.internal.memory.working import compress_session, load_working_memory
+from src.internal.extension.cache.interface import InMemoryCache
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.core.memory.working import compress_session, load_working_memory
 
 # Ollama's default context for llama3.2 via the OpenAI endpoint. A prompt at or
 # above it has been silently truncated from the head, so it is flagged.
@@ -403,8 +403,8 @@ def _ollama_answer(base: str, model: str) -> AnswerFn:
 
 
 async def _main(args: argparse.Namespace) -> dict:
-    from src.internal.llm.interfaces import LLMConfig
-    from src.internal.llm.providers import OpenAICompatibleLLM
+    from src.internal.core.language_model.interfaces import LLMConfig
+    from src.internal.core.language_model.providers import OpenAICompatibleLLM
 
     summarizer = OpenAICompatibleLLM(
         LLMConfig(

@@ -1,6 +1,6 @@
 import pytest
 
-from src.model.serving import ServerManager
+from src.internal.core.language_model.serving import ServerManager
 
 
 class _Conformer:
@@ -18,7 +18,10 @@ def test_protocol_is_runtime_checkable():
 
 
 def test_managers_importable_from_serving():
-    from src.model.serving import OpenAIServerManager, LocalServerManager
+    from src.internal.core.language_model.serving import (
+        OpenAIServerManager,
+        LocalServerManager,
+    )
 
     assert OpenAIServerManager is not None and LocalServerManager is not None
 
@@ -26,13 +29,16 @@ def test_managers_importable_from_serving():
 def test_managers_still_importable_from_examples_shim():
     # Back-compat: existing call sites import from the examples module.
     from examples.run_agentic_search import OpenAIServerManager as A
-    from src.model.serving import OpenAIServerManager as B
+    from src.internal.core.language_model.serving import OpenAIServerManager as B
 
     assert A is B  # same class object, not a copy
 
 
 def test_concrete_managers_conform_to_protocol():
-    from src.model.serving import OpenAIServerManager, LocalServerManager
+    from src.internal.core.language_model.serving import (
+        OpenAIServerManager,
+        LocalServerManager,
+    )
 
     # Do not instantiate LocalServerManager (it loads a real HF model).
     # Assert the async generate method exists on each class.
@@ -59,14 +65,17 @@ class _Tok:
 
 
 def test_factory_selects_openai_when_server_url():
-    from src.model.serving import build_server_manager, OpenAIServerManager
+    from src.internal.core.language_model.serving import (
+        build_server_manager,
+        OpenAIServerManager,
+    )
 
     mgr = build_server_manager(_Tok(), server_url="http://localhost:8080", model="m")
     assert isinstance(mgr, OpenAIServerManager)
 
 
 def test_factory_raises_when_nothing_configured():
-    from src.model.serving import build_server_manager
+    from src.internal.core.language_model.serving import build_server_manager
 
     with pytest.raises(ValueError):
         build_server_manager(_Tok())
@@ -86,7 +95,7 @@ def test_local_manager_can_be_closed():
     """
     import asyncio
 
-    from src.model.serving import LocalServerManager
+    from src.internal.core.language_model.serving import LocalServerManager
 
     # __init__ loads nothing (the model is lazy), so this touches no weights.
     manager = LocalServerManager(model_path="unused/model", device="cpu")
@@ -96,9 +105,12 @@ def test_local_manager_can_be_closed():
 def test_factory_built_managers_all_close(monkeypatch):
     import asyncio
 
-    from src.model.serving import build_server_manager
+    from src.internal.core.language_model.serving import build_server_manager
 
-    monkeypatch.setattr("src.model.serving._resolve_local_device", lambda d: "cpu")
+    monkeypatch.setattr(
+        "src.internal.core.language_model.serving._resolve_local_device",
+        lambda d: "cpu",
+    )
     remote = build_server_manager(_Tok(), server_url="http://localhost:8080", model="m")
     local = build_server_manager(_Tok(), model="unused/model", device="cpu")
     for manager in (remote, local):
@@ -123,7 +135,7 @@ def test_openai_manager_generates_from_several_event_loops():
     import socketserver
     import threading
 
-    from src.model.serving import OpenAIServerManager
+    from src.internal.core.language_model.serving import OpenAIServerManager
 
     class _Handler(http.server.BaseHTTPRequestHandler):
         def do_POST(self):
@@ -188,7 +200,7 @@ def test_closing_in_one_loop_leaves_another_loops_session_open():
     import asyncio
     import threading
 
-    from src.model.serving import OpenAIServerManager
+    from src.internal.core.language_model.serving import OpenAIServerManager
 
     manager = OpenAIServerManager(
         tokenizer=_Tok(), base_url="http://127.0.0.1:1", model="m"
@@ -235,7 +247,9 @@ def test_closing_in_one_loop_leaves_another_loops_session_open():
 @pytest.mark.parametrize("model_type", ["qwen3", "qwen3_5", "qwen3_5_text"])
 def test_new_qwen_generation_configs_are_accepted(model_type):
     from types import SimpleNamespace
-    from src.model.serving import _validate_local_generation_config
+    from src.internal.core.language_model.serving import (
+        _validate_local_generation_config,
+    )
 
     _validate_local_generation_config(
         "Qwen/new-model", SimpleNamespace(model_type=model_type)
@@ -251,7 +265,7 @@ def test_local_loader_matches_checkpoint_architecture(
 ):
     import sys
     from types import SimpleNamespace
-    from src.model import serving
+    from src.internal.core.language_model import serving
 
     causal, multimodal = object(), object()
     monkeypatch.setitem(

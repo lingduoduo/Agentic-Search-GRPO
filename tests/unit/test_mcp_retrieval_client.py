@@ -8,9 +8,9 @@ import httpx
 import pytest
 from fastmcp.server.auth.auth import AccessToken
 
-from src.internal.mcp_server.retrieval_client import AuthenticatedDocument
-from src.internal.mcp_server.retrieval_client import AuthenticatedRetrievalError
-from src.internal.mcp_server.retrieval_client import authenticated_retrieve
+from src.internal.service.mcp.retrieval_client import AuthenticatedDocument
+from src.internal.service.mcp.retrieval_client import AuthenticatedRetrievalError
+from src.internal.service.mcp.retrieval_client import authenticated_retrieve
 
 
 def _token() -> AccessToken:
@@ -38,15 +38,15 @@ async def test_forwards_token_and_normalizes_payload() -> None:
 
     with (
         patch(
-            "src.internal.mcp_server.retrieval_client.require_access_token",
+            "src.internal.service.mcp.retrieval_client.require_access_token",
             return_value=_token(),
         ),
         patch(
-            "src.internal.mcp_server.retrieval_client.build_web_base_url",
+            "src.internal.service.mcp.retrieval_client.build_web_base_url",
             return_value="http://web",
         ),
         patch(
-            "src.internal.mcp_server.retrieval_client.get_http_client",
+            "src.internal.service.mcp.retrieval_client.get_http_client",
             return_value=client,
         ),
     ):
@@ -74,15 +74,15 @@ async def test_normalizes_empty_document_sets_to_no_filters() -> None:
     client = Mock(post=AsyncMock(return_value=response))
     with (
         patch(
-            "src.internal.mcp_server.retrieval_client.require_access_token",
+            "src.internal.service.mcp.retrieval_client.require_access_token",
             return_value=_token(),
         ),
         patch(
-            "src.internal.mcp_server.retrieval_client.build_web_base_url",
+            "src.internal.service.mcp.retrieval_client.build_web_base_url",
             return_value="http://web",
         ),
         patch(
-            "src.internal.mcp_server.retrieval_client.get_http_client",
+            "src.internal.service.mcp.retrieval_client.get_http_client",
             return_value=client,
         ),
     ):
@@ -108,11 +108,11 @@ async def test_parses_successful_response() -> None:
     client = Mock(post=AsyncMock(return_value=_response(payload=payload)))
     with (
         patch(
-            "src.internal.mcp_server.retrieval_client.require_access_token",
+            "src.internal.service.mcp.retrieval_client.require_access_token",
             return_value=_token(),
         ),
         patch(
-            "src.internal.mcp_server.retrieval_client.get_http_client",
+            "src.internal.service.mcp.retrieval_client.get_http_client",
             return_value=client,
         ),
     ):
@@ -137,11 +137,11 @@ async def test_translates_backend_error_in_success_response_without_leaking_it()
     client = Mock(post=AsyncMock(return_value=_response(payload=payload)))
     with (
         patch(
-            "src.internal.mcp_server.retrieval_client.require_access_token",
+            "src.internal.service.mcp.retrieval_client.require_access_token",
             return_value=_token(),
         ),
         patch(
-            "src.internal.mcp_server.retrieval_client.get_http_client",
+            "src.internal.service.mcp.retrieval_client.get_http_client",
             return_value=client,
         ),
         pytest.raises(
@@ -170,11 +170,11 @@ async def test_normalizes_null_title_to_empty_string() -> None:
     client = Mock(post=AsyncMock(return_value=_response(payload=payload)))
     with (
         patch(
-            "src.internal.mcp_server.retrieval_client.require_access_token",
+            "src.internal.service.mcp.retrieval_client.require_access_token",
             return_value=_token(),
         ),
         patch(
-            "src.internal.mcp_server.retrieval_client.get_http_client",
+            "src.internal.service.mcp.retrieval_client.get_http_client",
             return_value=client,
         ),
     ):
@@ -192,11 +192,11 @@ async def test_translates_auth_errors(status_code: int, message: str) -> None:
     client = Mock(post=AsyncMock(return_value=_response(status_code)))
     with (
         patch(
-            "src.internal.mcp_server.retrieval_client.require_access_token",
+            "src.internal.service.mcp.retrieval_client.require_access_token",
             return_value=_token(),
         ),
         patch(
-            "src.internal.mcp_server.retrieval_client.get_http_client",
+            "src.internal.service.mcp.retrieval_client.get_http_client",
             return_value=client,
         ),
         pytest.raises(AuthenticatedRetrievalError, match=message),
@@ -209,11 +209,11 @@ async def test_translates_server_errors_without_leaking_response() -> None:
     client = Mock(post=AsyncMock(return_value=_response(503)))
     with (
         patch(
-            "src.internal.mcp_server.retrieval_client.require_access_token",
+            "src.internal.service.mcp.retrieval_client.require_access_token",
             return_value=_token(),
         ),
         patch(
-            "src.internal.mcp_server.retrieval_client.get_http_client",
+            "src.internal.service.mcp.retrieval_client.get_http_client",
             return_value=client,
         ),
         pytest.raises(
@@ -232,11 +232,11 @@ async def test_translates_transport_errors(error: Exception) -> None:
     client = Mock(post=AsyncMock(side_effect=error))
     with (
         patch(
-            "src.internal.mcp_server.retrieval_client.require_access_token",
+            "src.internal.service.mcp.retrieval_client.require_access_token",
             return_value=_token(),
         ),
         patch(
-            "src.internal.mcp_server.retrieval_client.get_http_client",
+            "src.internal.service.mcp.retrieval_client.get_http_client",
             return_value=client,
         ),
         pytest.raises(
@@ -261,11 +261,11 @@ async def test_rejects_malformed_responses(payload: object) -> None:
     client = Mock(post=AsyncMock(return_value=_response(payload=payload)))
     with (
         patch(
-            "src.internal.mcp_server.retrieval_client.require_access_token",
+            "src.internal.service.mcp.retrieval_client.require_access_token",
             return_value=_token(),
         ),
         patch(
-            "src.internal.mcp_server.retrieval_client.get_http_client",
+            "src.internal.service.mcp.retrieval_client.get_http_client",
             return_value=client,
         ),
         pytest.raises(AuthenticatedRetrievalError, match="invalid response"),
@@ -274,6 +274,6 @@ async def test_rejects_malformed_responses(payload: object) -> None:
 
 
 def test_does_not_depend_on_raw_retrieval_helper() -> None:
-    import src.internal.mcp_server.retrieval_client as retrieval_client
+    import src.internal.service.mcp.retrieval_client as retrieval_client
 
     assert not hasattr(retrieval_client, "retrieval_search")

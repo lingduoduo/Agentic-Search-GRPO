@@ -6,8 +6,8 @@ from unittest.mock import patch
 import pytest
 from fastapi.testclient import TestClient
 
-from src.internal.document_index.decision_retriever import DecisionRetriever
-from src.internal.servers.retrieval.decision import create_app, main, parse_args
+from src.internal.core.indexing.decision_retriever import DecisionRetriever
+from src.app.http.retrieval_decision import create_app, main, parse_args
 
 
 class Model:
@@ -119,7 +119,7 @@ def test_cli_exposes_model_and_navigation_configuration():
 async def test_existing_search_client_can_consume_navigation_results(
     client, monkeypatch
 ):
-    from src.context.retrieval.client import SearchClient, SearchClientConfig
+    from src.internal.core.rag.retrieval.client import SearchClient, SearchClientConfig
 
     search = SearchClient(SearchClientConfig(url="http://decision.test/retrieve"))
 
@@ -130,7 +130,9 @@ async def test_existing_search_client_can_consume_navigation_results(
         return response.json()
 
     monkeypatch.setattr(search, "_post_json", post)
-    monkeypatch.setattr("src.context.retrieval.client.serving_cache", lambda: None)
+    monkeypatch.setattr(
+        "src.internal.core.rag.retrieval.client.serving_cache", lambda: None
+    )
     rows = await search.retrieve(["question"], filters={"access_acl": ["public"]})
     assert len(rows) == len(rows[0]) == 1
     assert rows[0][0].contents == "public answer"
@@ -152,16 +154,16 @@ def test_main_wires_corpus_model_configuration_and_http_app():
     ]
     with (
         patch.object(sys, "argv", argv),
-        patch("src.internal.servers.retrieval.decision.load_environment"),
+        patch("src.app.http.retrieval_decision.load_environment"),
         patch(
-            "src.internal.servers.retrieval.corpus_registry.resolve_corpus_docs",
+            "src.internal.service.corpus_registry_service.resolve_corpus_docs",
             return_value=[{"id": "d", "contents": "public answer"}],
         ) as resolve,
         patch(
-            "src.internal.document_index.decision_model.LocalDecisionModel.from_pretrained",
+            "src.internal.core.indexing.decision_model.LocalDecisionModel.from_pretrained",
             return_value=Model(),
         ) as build,
-        patch("src.internal.servers.retrieval.decision.run_uvicorn_app") as serve,
+        patch("src.app.http.retrieval_decision.run_uvicorn_app") as serve,
     ):
         main()
     resolve.assert_called_once_with("demo")

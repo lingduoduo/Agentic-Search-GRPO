@@ -36,7 +36,7 @@ def test_corpus_path_still_loads_and_keys_by_string_id(corpus_file):
 
 def test_registered_corpus_name_resolves_through_the_manifest(corpus_file, monkeypatch):
     """`--corpus scifact` must mean the same corpus here as at the servers."""
-    import src.internal.servers.retrieval.corpus_registry as registry
+    import src.internal.service.corpus_registry_service as registry
 
     monkeypatch.setattr(
         registry, "load_manifest", lambda *a, **k: {"demo": {"path": str(corpus_file)}}
@@ -48,7 +48,7 @@ def test_registered_corpus_name_resolves_through_the_manifest(corpus_file, monke
 
 
 def test_unknown_corpus_name_is_reported(monkeypatch):
-    import src.internal.servers.retrieval.corpus_registry as registry
+    import src.internal.service.corpus_registry_service as registry
 
     monkeypatch.setattr(registry, "load_manifest", lambda *a, **k: {"demo": {}})
 

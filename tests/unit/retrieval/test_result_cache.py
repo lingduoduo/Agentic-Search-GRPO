@@ -6,8 +6,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from src.internal.retrieval.backends.base import RetrievalResult
-from src.internal.retrieval.result_cache import ResultCache
+from src.internal.core.retrievers.backends.base import RetrievalResult
+from src.internal.core.retrievers.result_cache import ResultCache
 
 
 def _result(doc_id: str) -> RetrievalResult:

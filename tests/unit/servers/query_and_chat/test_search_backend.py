@@ -6,12 +6,12 @@ from datetime import datetime, timezone
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.internal.auth import generate_user_jwt_token
-from src.internal.db import AgenticSearchStore
-from src.internal.db.models import GroupRecord
-from src.internal.db.models import UserRecord
-from src.internal.search.process_search_query import SearchQueryResult
-from src.internal.servers.query_and_chat.search_backend import create_search_router
+from src.internal.service.auth import generate_user_jwt_token
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import GroupRecord
+from src.internal.entity.record_entity import UserRecord
+from src.internal.core.rag.session.process_search_query import SearchQueryResult
+from src.internal.handler.search_handler import create_search_router
 
 
 def _client(tmp_path) -> tuple[TestClient, AgenticSearchStore]:
@@ -44,7 +44,7 @@ def test_search_uses_server_acl_and_preserves_safe_caller_filters(
         )
 
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.search_backend.run_expanded_search",
+        "src.internal.handler.search_handler.run_expanded_search",
         fake_run_expanded_search,
     )
     client, store = _client(tmp_path)
@@ -96,7 +96,7 @@ def test_search_discards_caller_supplied_acl(tmp_path, monkeypatch):
         )
 
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.search_backend.run_expanded_search",
+        "src.internal.handler.search_handler.run_expanded_search",
         fake_run_expanded_search,
     )
     client, store = _client(tmp_path)
@@ -123,7 +123,7 @@ def test_search_requires_authentication(tmp_path, monkeypatch):
         raise AssertionError("unauthenticated search must not execute")
 
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.search_backend.run_expanded_search",
+        "src.internal.handler.search_handler.run_expanded_search",
         fake_run_expanded_search,
     )
     client, store = _client(tmp_path)
@@ -152,7 +152,7 @@ def test_search_uses_current_store_groups_instead_of_stale_token_claims(
         )
 
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.search_backend.run_expanded_search",
+        "src.internal.handler.search_handler.run_expanded_search",
         fake_run_expanded_search,
     )
     client, store = _client(tmp_path)
@@ -185,7 +185,7 @@ def _stream_lines(client, monkeypatch, result_or_exc, query="deployment guide"):
         return result_or_exc
 
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.search_backend.run_expanded_search",
+        "src.internal.handler.search_handler.run_expanded_search",
         fake_run_expanded_search,
     )
     with client.stream(

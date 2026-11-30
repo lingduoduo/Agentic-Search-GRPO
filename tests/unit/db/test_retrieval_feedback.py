@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.internal.db.store import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 
 
 def _store() -> AgenticSearchStore:

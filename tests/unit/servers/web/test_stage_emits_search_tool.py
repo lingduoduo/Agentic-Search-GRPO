@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from src.agents.search.agentic_rag import AgenticRAGConfig, AgenticRAGLoop
-from src.agents.search.search import SearchAgentLoop
-from src.agents.tool.tool_calling import ToolAgentLoop
-from src.context.models import ContextDocument
-from src.context.search import SearchResult
-from src.internal.servers.web import request_capture as rc
+from src.internal.core.agent.search.agentic_rag import AgenticRAGConfig, AgenticRAGLoop
+from src.internal.core.agent.search.search import SearchAgentLoop
+from src.internal.core.agent.tool.tool_calling import ToolAgentLoop
+from src.internal.core.rag.models import ContextDocument
+from src.internal.core.rag.search_state import SearchResult
+from src.internal.extension.observability import request_capture_extension as rc
 
 
 def test_agentic_rag_record_search_stage_emits_search_stage():

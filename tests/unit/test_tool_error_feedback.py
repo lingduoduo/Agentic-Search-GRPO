@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import json
 
-from src.agents.core.state import (
+from src.internal.core.agent.core.state import (
     PerformanceMetrics,
     TaskStatus,
     ToolExecutionResult,
 )
-from src.agents.tool.tool_calling import ToolAgentLoop
+from src.internal.core.agent.tool.tool_calling import ToolAgentLoop
 
 
 def _result(status, *, result=None, error_code=None, error_message=None):

@@ -11,20 +11,22 @@ from datetime import datetime, timedelta, timezone
 from fastapi.testclient import TestClient
 import pytest
 
-from src.context.models import (
+from src.internal.core.rag.models import (
     AnswerGenerationResult,
     ContextDocument,
     PromptBundle,
     SearchContextBundle,
 )
-from src.internal.db import AgenticSearchStore
-from src.internal.db import UserRecord
-from src.internal.servers.web.app import (
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import UserRecord
+from src.app.http.web_app import (
     SearchExperienceSettings,
     _request_tool_approval,
     create_web_app,
 )
-from src.internal.servers.web.tool_approval import ToolApprovalBroker
+from src.internal.service.tool_approval_service import ToolApprovalBroker
+import src.app.http.web_app as web_app
+from src.internal.service import web_search_flow_service
 
 
 def _parse_sse(text: str) -> list[dict]:
@@ -55,7 +57,7 @@ def _answer_result(question: str) -> AnswerGenerationResult:
 
 
 def _approval_request(approval_id: str):
-    from src.agents.tool import ToolApprovalRequest
+    from src.internal.core.agent.tool import ToolApprovalRequest
 
     now = datetime.now(timezone.utc)
     return ToolApprovalRequest(
@@ -69,7 +71,7 @@ def _approval_request(approval_id: str):
 
 @pytest.mark.asyncio
 async def test_approval_publication_backpressures_without_evicting_approvals():
-    from src.agents.tool import ApprovalDecision
+    from src.internal.core.agent.tool import ApprovalDecision
 
     queue: asyncio.Queue[dict] = asyncio.Queue(maxsize=2)
     first = {"type": "approval_required", "approval": {"id": "first"}}
@@ -129,9 +131,7 @@ def test_stream_chat_once_emits_answer_and_done(monkeypatch, tmp_path):
     async def fake_answer(question, *, llm=None, chat_history=None, **kw):
         return _answer_result(question)
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", fake_answer
-    )
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", fake_answer)
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "s.sqlite3"))
     client = TestClient(app)
 
@@ -157,17 +157,20 @@ def test_stream_chat_once_emits_answer_and_done(monkeypatch, tmp_path):
 
 def test_stream_done_event_includes_route(monkeypatch, tmp_path):
     """The auto-route done event carries the chosen route + degradation."""
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.CHAT),
     )
 
     async def fake_rag(query, **kw):
         return "grounded answer", ["[D1]"], [], "chat", {}
 
-    monkeypatch.setattr("src.internal.servers.web.app._run_agentic_rag", fake_rag)
+    monkeypatch.setattr("src.app.http.web_app._run_agentic_rag", fake_rag)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_agentic_rag", web_app._run_agentic_rag
+    )
 
     class _LLM:
         def complete(self, messages, **_):
@@ -196,7 +199,10 @@ def test_stream_chat_loop_emits_claim_events_before_answer(monkeypatch, tmp_path
             on_claim("It supports approximate nearest neighbor search. [D2]")
         return "stub answer", ["D1", "D2"], [], "chat", {}
 
-    monkeypatch.setattr("src.internal.servers.web.app._run_agentic_rag", fake_rag)
+    monkeypatch.setattr("src.app.http.web_app._run_agentic_rag", fake_rag)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_agentic_rag", web_app._run_agentic_rag
+    )
 
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "s.sqlite3"))
     client = TestClient(app)
@@ -218,7 +224,7 @@ def test_stream_claim_from_worker_thread_uses_the_threadsafe_hop(monkeypatch, tm
     """Finding 5: the real path calls on_claim from a worker thread.
 
     generate_answer runs inside asyncio.to_thread (AgenticRAGLoop.run, see
-    src/agents/search/agentic_rag.py:328), so on_claim fires off the event
+    src/internal/core/agent/search/agentic_rag.py:328), so on_claim fires off the event
     loop thread and must hop back via loop.call_soon_threadsafe before
     touching the queue — asyncio.Queue.put_nowait is not thread-safe. The
     tests above call on_claim synchronously from inside the fake coroutine,
@@ -254,7 +260,10 @@ def test_stream_claim_from_worker_thread_uses_the_threadsafe_hop(monkeypatch, tm
         await asyncio.to_thread(_emit_from_worker_thread)
         return "stub answer", ["D1"], [], "chat", {}
 
-    monkeypatch.setattr("src.internal.servers.web.app._run_agentic_rag", fake_rag)
+    monkeypatch.setattr("src.app.http.web_app._run_agentic_rag", fake_rag)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_agentic_rag", web_app._run_agentic_rag
+    )
 
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "s.sqlite3"))
     client = TestClient(app)
@@ -280,10 +289,10 @@ def test_stream_auto_routed_chat_emits_claim_events_before_answer(
     the auto-routing path (`_run_auto_routed`), not the explicit `chat_loop`
     mode covered above. This pins on_claim's
     forwarding through that path's CHAT branch specifically."""
-    from src.internal.servers.web.intent import RouteDecision, RouteStrategy
+    from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.CHAT),
     )
 
@@ -293,7 +302,10 @@ def test_stream_auto_routed_chat_emits_claim_events_before_answer(
             on_claim("It supports approximate nearest neighbor search. [D2]")
         return "stub answer", ["D1", "D2"], [], "chat", {}
 
-    monkeypatch.setattr("src.internal.servers.web.app._run_agentic_rag", fake_rag)
+    monkeypatch.setattr("src.app.http.web_app._run_agentic_rag", fake_rag)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_agentic_rag", web_app._run_agentic_rag
+    )
 
     class _LLM:
         def complete(self, messages, **_):
@@ -319,9 +331,7 @@ def test_stream_emits_error_event_on_failure(monkeypatch, tmp_path):
     async def bad_answer(question, **kw):
         raise RuntimeError("simulated backend failure")
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", bad_answer
-    )
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", bad_answer)
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "s.sqlite3"))
     client = TestClient(app)
 
@@ -339,9 +349,7 @@ def test_stream_done_event_contains_documents(monkeypatch, tmp_path):
     async def fake_answer(question, **kw):
         return _answer_result(question)
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", fake_answer
-    )
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", fake_answer)
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "s.sqlite3"))
     client = TestClient(app)
 
@@ -360,9 +368,7 @@ def test_stream_and_json_return_identical_final_answer_data(monkeypatch, tmp_pat
     async def fake_answer(question, **kw):
         return _answer_result(question)
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", fake_answer
-    )
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", fake_answer)
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "s.sqlite3"))
     client = TestClient(app)
     payload = {"query": "same result", "mode": "chat_once"}
@@ -381,9 +387,13 @@ def test_stream_and_json_return_identical_final_answer_data(monkeypatch, tmp_pat
 
 
 def test_stream_tool_approval_can_resume_same_request(monkeypatch, tmp_path):
-    from src.agents.core.base import AgentLoopOutput
-    from src.agents.tool import ApprovalDecision, ToolAgentLoop, ToolApprovalRequest
-    from src.internal.auth import generate_user_jwt_token
+    from src.internal.core.agent.core.base import AgentLoopOutput
+    from src.internal.core.agent.tool import (
+        ApprovalDecision,
+        ToolAgentLoop,
+        ToolApprovalRequest,
+    )
+    from src.internal.service.auth import generate_user_jwt_token
 
     executions: list[str] = []
 
@@ -464,9 +474,9 @@ def test_stream_tool_approval_can_resume_same_request(monkeypatch, tmp_path):
 
 def test_stream_emits_progress_events_before_done(monkeypatch, tmp_path):
     """When SearchAgentLoop.run fires on_turn, progress SSE events appear before done."""
-    from src.agents.search import SearchAgentLoop
-    from src.agents.core.base import AgentLoopOutput
-    from src.agents.core.control_flow_trace import ControlFlowEvent
+    from src.internal.core.agent.search import SearchAgentLoop
+    from src.internal.core.agent.core.base import AgentLoopOutput
+    from src.internal.core.agent.core.control_flow_trace import ControlFlowEvent
 
     event = ControlFlowEvent(
         sequence=1,

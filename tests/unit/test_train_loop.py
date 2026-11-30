@@ -15,7 +15,7 @@ import pytest
 
 pytest.importorskip("torch")
 
-from src.model.post_training.grpo.training import (
+from src.training.post_training.grpo.training import (
     CheckpointNotSupportedError,
     TrainingStepsFailedError,
     TrainLoopConfig,

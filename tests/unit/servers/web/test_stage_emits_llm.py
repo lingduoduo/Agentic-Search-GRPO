@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-from src.internal.llm.interfaces import LLMConfig
-from src.internal.llm.providers import OpenAICompatibleLLM
-from src.internal.servers.web import request_capture as rc
+from src.internal.core.language_model.interfaces import LLMConfig
+from src.internal.core.language_model.providers import OpenAICompatibleLLM
+from src.internal.extension.observability import request_capture_extension as rc
 
 
 def test_complete_emits_llm_stage_when_capturing():

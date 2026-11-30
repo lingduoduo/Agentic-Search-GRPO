@@ -15,13 +15,13 @@ pytest.importorskip("torch")
 import torch  # noqa: E402
 import torch.nn as nn  # noqa: E402
 
-from src.model.post_training.grpo.generation import _left_pad_rows  # noqa: E402
-from src.model.post_training.grpo.training import (  # noqa: E402
+from src.training.post_training.grpo.generation import _left_pad_rows  # noqa: E402
+from src.training.post_training.grpo.training import (  # noqa: E402
     LLMGRPOConfig,
     LLMGRPOTrainer,
     LLMRolloutResult,
 )
-from src.model.post_training.log_probs import get_response_log_probs  # noqa: E402
+from src.training.post_training.log_probs import get_response_log_probs  # noqa: E402
 
 VOCAB = 11
 PROMPT_LEN = 3

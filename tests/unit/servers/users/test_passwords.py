@@ -6,9 +6,10 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.internal.configs import AppSettings
-from src.internal.db import AgenticSearchStore, UserRecord
-from src.internal.servers.users.api import create_users_router
+from src.config import AppSettings
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import UserRecord
+from src.internal.handler.users_handler import create_users_router
 
 
 def test_registration_salts_equal_passwords_independently():

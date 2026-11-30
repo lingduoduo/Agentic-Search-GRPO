@@ -14,11 +14,11 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from src.internal.auth import generate_user_jwt_token
-from src.internal.db import AgenticSearchStore
-from src.internal.db import UserRecord
-from src.internal.servers.users.api import resolve_active_user
-from src.internal.servers.web.app import create_web_app
+from src.internal.service.auth import generate_user_jwt_token
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import UserRecord
+from src.internal.service.auth.user_resolution import resolve_active_user
+from src.app.http.web_app import create_web_app
 
 STALE_ID = "user_from_a_previous_life"
 # The throwaway local dev account seeded by web/dev-login.html. Kept out of the

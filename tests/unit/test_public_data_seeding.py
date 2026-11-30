@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from src.internal.tools.public_data import public_data_tools
-from src.internal.tools.knowledge_base import (
+from src.internal.core.tools.public_data import public_data_tools
+from src.internal.core.tools.knowledge_base import (
     NOT_AGENT_CALLABLE,
     seed_tools,
     tool_knowledge_base,
 )
-from src.internal.tools.registry import ToolRegistry
-from src.internal.tools.validation import validate_arguments
+from src.internal.core.tools.registry import ToolRegistry
+from src.internal.core.tools.validation import validate_arguments
 
 EXPECTED = {
     "search_wikipedia",

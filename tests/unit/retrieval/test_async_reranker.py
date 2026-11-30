@@ -7,12 +7,12 @@ import time
 
 import pytest
 
-from src.internal.retrieval.async_reranker import (
+from src.internal.core.retrievers.async_reranker import (
     AsyncReranker,
     RerankerOverloaded,
     RerankerTimeoutError,
 )
-from src.internal.retrieval.backends.base import RetrievalResult
+from src.internal.core.retrievers.backends.base import RetrievalResult
 
 
 def _result(doc_id: str, score: float = 1.0) -> RetrievalResult:

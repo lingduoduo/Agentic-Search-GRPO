@@ -24,7 +24,7 @@ import threading
 
 import pytest
 
-from src.internal.db import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 
 _THREADS = 8
 _TURNS = 25

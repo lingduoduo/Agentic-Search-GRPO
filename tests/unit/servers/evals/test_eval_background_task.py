@@ -20,8 +20,9 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from src.internal.configs import AppSettings
-from src.internal.servers.evals import api as evals_api
+from src.config import AppSettings
+from src.internal.handler import evals_handler as evals_api
+from src.internal.service import evals_service
 
 
 def ack_endpoint():
@@ -44,7 +45,7 @@ async def drain_background_tasks() -> None:
     Looping until the set empties would hang forever if the done-callback that
     empties it ever regressed, and a hanging suite is worse than a red one.
     """
-    pending = tuple(evals_api._background_tasks)
+    pending = tuple(evals_service._background_tasks)
     if pending:
         await asyncio.gather(*pending, return_exceptions=True)
     await asyncio.sleep(0)  # let the done-callbacks run
@@ -53,9 +54,9 @@ async def drain_background_tasks() -> None:
 @pytest.fixture(autouse=True)
 def isolate_background_tasks():
     """The task set is module state; do not let one test observe another's."""
-    evals_api._background_tasks.clear()
+    evals_service._background_tasks.clear()
     yield
-    evals_api._background_tasks.clear()
+    evals_service._background_tasks.clear()
 
 
 @pytest.mark.asyncio
@@ -88,7 +89,7 @@ async def test_the_task_is_strongly_referenced_while_it_is_still_running() -> No
 
         # The loop only weak-references tasks; something else has to hold this
         # one or it can be collected before `release` is ever set.
-        assert evals_api._background_tasks, "pending eval task is unreferenced"
+        assert evals_service._background_tasks, "pending eval task is unreferenced"
 
         release.set()
         await drain_background_tasks()
@@ -104,7 +105,7 @@ async def test_a_finished_task_is_released_so_the_set_cannot_grow_forever() -> N
             await ack_endpoint()(a_query(), _=None)
         await drain_background_tasks()
 
-    assert evals_api._background_tasks == set()
+    assert evals_service._background_tasks == set()
 
 
 @pytest.mark.asyncio
@@ -120,4 +121,4 @@ async def test_a_failing_eval_is_logged_and_does_not_escape() -> None:
         await drain_background_tasks()
 
     assert logged.called
-    assert evals_api._background_tasks == set()
+    assert evals_service._background_tasks == set()

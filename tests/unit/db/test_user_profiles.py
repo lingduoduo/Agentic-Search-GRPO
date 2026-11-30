@@ -1,5 +1,5 @@
 # tests/unit/db/test_user_profiles.py
-from src.internal.db.store import AgenticSearchStore
+from src.internal.service.store_service import AgenticSearchStore
 
 
 def test_replace_and_get_profile_overwrites():

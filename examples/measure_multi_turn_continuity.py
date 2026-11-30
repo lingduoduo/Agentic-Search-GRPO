@@ -37,13 +37,13 @@ from dataclasses import dataclass, replace
 from functools import lru_cache, partial
 from pathlib import Path
 
-from src.context import ChatMessage
-from src.internal.search.context import (
+from src.internal.core.rag import ChatMessage
+from src.internal.core.rag.session.context import (
     Resolution,
     build_retrieval_context,
     resolve_follow_up,
 )
-from src.model.post_training.eval.stats import cluster_bootstrap_ci
+from src.training.post_training.eval.stats import cluster_bootstrap_ci
 
 DEFAULT_DATA = Path("data/eval/multi_turn_conversations.jsonl")
 DEFAULT_OUT = Path("data/eval/multi_turn_continuity.json")
@@ -441,9 +441,9 @@ def check_criteria(
 
 
 def make_router(name: str, index_dir: Path = INTENT_INDEX_DIR) -> Router:
-    from src.internal.configs import load_app_settings
-    from src.internal.servers.web.intent import similarity
-    from src.internal.servers.web.intent.recognizer import recognize_intent
+    from src.config import load_app_settings
+    from src.internal.core.routing.intent import similarity
+    from src.internal.core.routing.intent.recognizer import recognize_intent
 
     if name not in ("rules", "knn"):
         raise ValueError(f"unknown router {name!r}")
@@ -472,7 +472,7 @@ def make_router(name: str, index_dir: Path = INTENT_INDEX_DIR) -> Router:
 
 
 def load_corpora(names: set[str]) -> dict[str, list[dict]]:
-    from src.internal.servers.retrieval.corpus_registry import (
+    from src.internal.service.corpus_registry_service import (
         load_manifest,
         resolve_corpus_docs,
     )
@@ -509,16 +509,16 @@ def check_relevant_ids(
 
 
 def make_retriever(name: str, corpora: dict[str, list[dict]], device: str) -> Retriever:
-    from src.internal.servers.retrieval.demo import TfidfRetriever
+    from src.internal.core.retrievers.tfidf import TfidfRetriever
 
     if name not in ("tfidf", "hybrid"):
         raise ValueError(f"unknown retriever {name!r}")
     sparse = {c: TfidfRetriever.from_docs(docs) for c, docs in corpora.items()}
     dense = {}
     if name == "hybrid":
-        # Built directly, not via hybrid._build_dense: that one degrades to
+        # Built directly, not via retrieval_hybrid._build_dense: that one degrades to
         # TF-IDF on failure, which would make `hybrid` silently equal `tfidf`.
-        from src.internal.servers.retrieval.hybrid import (
+        from src.internal.core.retrievers.local_hybrid import (
             DenseEmbeddingRetriever,
             build_e5_encoder,
         )
@@ -531,7 +531,7 @@ def make_retriever(name: str, corpora: dict[str, list[dict]], device: str) -> Re
 
     def retrieve(corpus: str, query: str) -> list[str]:
         if name == "hybrid":
-            from src.internal.servers.retrieval.hybrid import _fuse_rows
+            from src.internal.core.retrievers.local_hybrid import _fuse_rows
 
             # Mirrors the hybrid server: each leg fetches 2x, RRF keeps MRR_K.
             fetch_k = MRR_K * 2
@@ -603,7 +603,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         name: make_retriever(name, corpora, args.device) for name in args.retrievers
     }
 
-    from src.internal.utils import embedding_gate
+    from src.pkg.utils import embedding_gate
 
     embedder = embedding_gate.gate_embedder()
     if embedder is None:

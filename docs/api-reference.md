@@ -8,7 +8,7 @@ The retrieve → rank/rerank → grounded-inference composition is an internal i
 
 ## Retrieval server API
 
-The retrieval server (`src/internal/servers/retrieval/server.py`, examples use `:8001`) exposes the retrieval core over HTTP. The demo server (`demo.py`, TF-IDF) only serves `POST /retrieve`; the full server below adds per-mode and admin endpoints.
+The retrieval server (`src/app/http/retrieval_server.py`, examples use `:8001`) exposes the retrieval core over HTTP. The demo server (`retrieval_demo.py`, TF-IDF) only serves `POST /retrieve`; the full server below adds per-mode and admin endpoints.
 
 **Health:**
 ```bash
@@ -55,13 +55,13 @@ curl -s -X POST http://localhost:8001/internal/search/graph \
 # → retrieval_mode: "graph"
 ```
 
-**Demo server** (`demo.py`, TF-IDF, no Java/embeddings — note `topk`):
+**Demo server** (`retrieval_demo.py`, TF-IDF, no Java/embeddings — note `topk`):
 ```bash
 curl -s -X POST http://localhost:8001/retrieve \
   -H "Content-Type: application/json" -d '{"query": "what is FAISS?", "topk": 5}'
 ```
 
-**Standalone reranker** (`rerank.py` — batch interface: `queries` + per-query `documents` lists):
+**Standalone reranker** (`retrieval_rerank.py` — batch interface: `queries` + per-query `documents` lists):
 ```bash
 curl -s -X POST http://localhost:8001/rerank \
   -H "Content-Type: application/json" \
@@ -87,7 +87,7 @@ the service is built; unknown fields are rejected with 422.
 
 ## Web backend API
 
-The FastAPI web backend (`src/internal/servers/web/app.py`, `:7860`) drives the UI and agent loops.
+The FastAPI web backend (`src/app/http/web_app.py`, `:7860`) drives the UI and agent loops.
 
 **Run the intent-routed agent** (`POST /api/agent`) — auto-routes search / chat / tool; `response.intent` reflects the chosen path:
 ```bash
@@ -187,7 +187,7 @@ curl -s http://localhost:7860/api/sessions/{session_id}
 **A session can only be read or continued by the caller who owns it.** Reading
 `/api/sessions/{id}`, continuing an existing session through `/api/agent`, and the
 `/chat/*` session endpoints all gate on `caller_may_use_session`
-(`src/internal/servers/_auth.py`).
+(`src/internal/middleware/auth_middleware.py`).
 
 **A caller who does not own the session gets `404`, not `403`** — deliberately. A
 `403` would confirm the id exists, which is the one bit an id-guessing caller does
@@ -305,7 +305,7 @@ would have picked). See
 
 ## Chat and session API
 
-Chat session management and search-flow routing live on the web backend (`:7860`) under the `/chat`, `/search`, and `/query` routers (`src/internal/servers/query_and_chat/`). The streamed send-message flow itself is `POST /api/agent` / `/api/agent/stream` above; these endpoints manage the sessions and feedback around it.
+Chat session management and search-flow routing live on the web backend (`:7860`) under the `/chat`, `/search`, and `/query` routers (`src/internal/handler/{chat,search,query}_handler.py`). The streamed send-message flow itself is `POST /api/agent` / `/api/agent/stream` above; these endpoints manage the sessions and feedback around it.
 
 **Chat sessions** (`/chat`):
 ```bash
@@ -356,7 +356,7 @@ curl -s http://localhost:7860/search/search-history
 ## Memory API
 
 Per-user long-term memory on the web backend (`:7860`), under `/api/memory`
-(`src/internal/memory/router.py`). The caller's bucket is their signed-in user;
+(`src/internal/handler/memory_handler.py`). The caller's bucket is their signed-in user;
 an anonymous caller shares the `default_user` bucket, or gets `401` when
 `AGENTIC_SEARCH_MEMORY_REQUIRE_AUTH` is on. Every memory belongs to one of six
 categories, in this fixed order: `constraints`, `preferences`, `profile`,

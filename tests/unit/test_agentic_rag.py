@@ -4,8 +4,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from src.context.models import ContextDocument, SearchContextBundle
-from src.agents.search import AgenticRAGConfig, AgenticRAGLoop, AgenticRAGResult
+from src.internal.core.rag.models import ContextDocument, SearchContextBundle
+from src.internal.core.agent.search import (
+    AgenticRAGConfig,
+    AgenticRAGLoop,
+    AgenticRAGResult,
+)
 
 
 def _make_bundle(doc_ids: list[str], query: str = "q") -> SearchContextBundle:
@@ -40,7 +44,7 @@ _GROUNDED_ANSWER = (
 
 
 def test_preview_includes_late_evidence():
-    from src.agents.search.agentic_rag import _evidence_preview
+    from src.internal.core.agent.search.agentic_rag import _evidence_preview
 
     context = SearchContextBundle(
         query="q",
@@ -57,7 +61,7 @@ def test_preview_includes_late_evidence():
 
 @pytest.mark.parametrize("budget", [1, 5, 10, 12, 100])
 def test_preview_respects_tiny_budget(budget):
-    from src.agents.search.agentic_rag import _evidence_preview
+    from src.internal.core.agent.search.agentic_rag import _evidence_preview
 
     assert len(_evidence_preview(_make_bundle(["d1", "d2"]), budget)) <= budget
     assert _evidence_preview(SearchContextBundle(query="q", documents=[]), budget) == ""
@@ -88,7 +92,10 @@ async def test_judges_use_shared_preview(method):
 
 
 def test_empty_followups_are_not_queries():
-    from src.agents.search.agentic_rag import _dedupe_novel, _parse_gap_queries
+    from src.internal.core.agent.search.agentic_rag import (
+        _dedupe_novel,
+        _parse_gap_queries,
+    )
 
     assert _parse_gap_queries("GAPS:\nnone\nQUERIES:\n NoNe ") == []
     seen = set()
@@ -106,7 +113,7 @@ async def test_overflow_followups_remain_eligible():
         return [_make_bundle(["d1"]) for _ in queries]
 
     with (
-        patch("src.agents.search.agentic_rag.retrieve_contexts", retrieve),
+        patch("src.internal.core.agent.search.agentic_rag.retrieve_contexts", retrieve),
         patch.object(loop, "_is_sufficient", AsyncMock(return_value=(False, False))),
         patch.object(
             loop,
@@ -125,7 +132,7 @@ async def test_zero_followup_budget_stops_before_next_round(cap):
     loop = AgenticRAGLoop(AgenticRAGConfig(max_followups_per_round=cap))
     retrieve = AsyncMock(return_value=[_make_bundle(["d1"])])
     with (
-        patch("src.agents.search.agentic_rag.retrieve_contexts", retrieve),
+        patch("src.internal.core.agent.search.agentic_rag.retrieve_contexts", retrieve),
         patch.object(loop, "_is_sufficient", AsyncMock(return_value=(False, False))),
         patch.object(loop, "_generate_followup", AsyncMock(return_value=["a", "b"])),
     ):
@@ -136,8 +143,8 @@ async def test_zero_followup_budget_stops_before_next_round(cap):
 
 @pytest.mark.asyncio
 async def test_explicit_multiturn_query_preserves_synthesis_question_and_history():
-    from src.context.models import ChatMessage
-    from src.context.query_enhancer import QueryBundle
+    from src.internal.core.rag.models import ChatMessage
+    from src.internal.core.rag.query_enhancer import QueryBundle
 
     loop = AgenticRAGLoop(AgenticRAGConfig())
     history = [ChatMessage(role="user", content="Tell me about FAISS deployment")]
@@ -154,11 +161,11 @@ async def test_explicit_multiturn_query_preserves_synthesis_question_and_history
         ) as judge,
         patch.object(loop, "_generate_followup", AsyncMock(return_value=[])) as gaps,
         patch(
-            "src.agents.search.agentic_rag.retrieve_contexts",
+            "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
             AsyncMock(return_value=[_make_bundle(["d1"])]),
         ) as retrieve,
         patch(
-            "src.agents.search.agentic_rag.generate_answer",
+            "src.internal.core.agent.search.agentic_rag.generate_answer",
             return_value=_stub_generation_result(),
         ) as generate,
     ):
@@ -174,8 +181,8 @@ async def test_explicit_multiturn_query_preserves_synthesis_question_and_history
 
 @pytest.mark.asyncio
 async def test_accumulated_evidence_has_stable_grounded_citations():
-    from src.context.grounding import GroundingVerifier
-    from src.context.query_enhancer import QueryBundle
+    from src.internal.core.rag.grounding import GroundingVerifier
+    from src.internal.core.rag.query_enhancer import QueryBundle
 
     first = ContextDocument(
         id="ephemeral",
@@ -208,7 +215,7 @@ async def test_accumulated_evidence_has_stable_grounded_citations():
             loop, "_generate_followup", AsyncMock(return_value=["compute cost"])
         ),
         patch(
-            "src.agents.search.agentic_rag.retrieve_contexts",
+            "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
             AsyncMock(
                 side_effect=[
                     [
@@ -233,8 +240,8 @@ async def test_accumulated_evidence_has_stable_grounded_citations():
 
 @pytest.mark.asyncio
 async def test_empty_evidence_abstains_without_synthesis_llm_call():
-    from src.context.query_enhancer import QueryBundle
-    from src.context.safety import CANONICAL_ABSTENTION
+    from src.internal.core.rag.query_enhancer import QueryBundle
+    from src.internal.core.rag.safety import CANONICAL_ABSTENTION
 
     llm = MagicMock()
     llm.complete.side_effect = AssertionError("Synthesis must not invent evidence")
@@ -246,7 +253,7 @@ async def test_empty_evidence_abstains_without_synthesis_llm_call():
             AsyncMock(return_value=QueryBundle(original="q")),
         ),
         patch(
-            "src.agents.search.agentic_rag.retrieve_contexts",
+            "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
             AsyncMock(return_value=[SearchContextBundle(query="q", documents=[])]),
         ),
     ):
@@ -275,7 +282,7 @@ async def test_run_returns_result_on_single_round():
     config = AgenticRAGConfig(max_rounds=3, topk=5)
 
     with patch(
-        "src.agents.search.agentic_rag.retrieve_contexts",
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
         _batched(AsyncMock(return_value=bundle)),
     ):
         loop = AgenticRAGLoop(config, llm=llm)
@@ -309,7 +316,7 @@ async def test_run_iterates_when_insufficient():
     config = AgenticRAGConfig(max_rounds=3, topk=5)
 
     with patch(
-        "src.agents.search.agentic_rag.retrieve_contexts",
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
         _batched(AsyncMock(return_value=bundle)),
     ):
         loop = AgenticRAGLoop(config, llm=llm)
@@ -339,7 +346,7 @@ async def test_run_caps_at_max_rounds():
     config = AgenticRAGConfig(max_rounds=2, topk=5)
 
     with patch(
-        "src.agents.search.agentic_rag.retrieve_contexts",
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
         _batched(AsyncMock(return_value=bundle)),
     ):
         loop = AgenticRAGLoop(config, llm=llm)
@@ -359,7 +366,7 @@ async def test_run_no_llm_returns_extractive_answer():
     config = AgenticRAGConfig(max_rounds=3, topk=5)
 
     with patch(
-        "src.agents.search.agentic_rag.retrieve_contexts",
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
         _batched(AsyncMock(return_value=bundle)),
     ):
         loop = AgenticRAGLoop(config, llm=None)
@@ -394,7 +401,10 @@ async def test_accumulates_unique_docs_across_rounds():
         call_count += 1
         return b
 
-    with patch("src.agents.search.agentic_rag.retrieve_contexts", _batched(_retrieve)):
+    with patch(
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
+        _batched(_retrieve),
+    ):
         loop = AgenticRAGLoop(config, llm=llm)
         result = await loop.run("multi-hop question?")
 
@@ -412,7 +422,7 @@ async def test_run_handles_retrieval_error_gracefully():
     config = AgenticRAGConfig(max_rounds=2, topk=5)
 
     with patch(
-        "src.agents.search.agentic_rag.retrieve_contexts",
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
         _batched(AsyncMock(side_effect=RuntimeError("server down"))),
     ):
         loop = AgenticRAGLoop(config, llm=None)
@@ -447,7 +457,8 @@ async def test_no_duplicate_retrieval_queries_across_rounds():
         return bundle
 
     with patch(
-        "src.agents.search.agentic_rag.retrieve_contexts", _batched(_track_retrieve)
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
+        _batched(_track_retrieve),
     ):
         loop = AgenticRAGLoop(config, llm=llm)
         result = await loop.run("what is FAISS?")
@@ -479,7 +490,7 @@ async def test_follow_up_queries_do_not_duplicate_seen_queries():
     config = AgenticRAGConfig(max_rounds=3, topk=5)
 
     with patch(
-        "src.agents.search.agentic_rag.retrieve_contexts",
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
         _batched(AsyncMock(return_value=bundle)),
     ):
         loop = AgenticRAGLoop(config, llm=llm)
@@ -495,7 +506,7 @@ async def test_follow_up_queries_do_not_duplicate_seen_queries():
 
 @pytest.mark.asyncio
 async def test_run_emits_control_flow_events_to_recorder():
-    from src.agents.core.control_flow_trace import ControlFlowRecorder
+    from src.internal.core.agent.core.control_flow_trace import ControlFlowRecorder
 
     bundle = _make_bundle(["d1", "d2"])
     llm = _llm_responses(
@@ -508,7 +519,7 @@ async def test_run_emits_control_flow_events_to_recorder():
     recorder = ControlFlowRecorder("req-1", session_id="sess-1")
 
     with patch(
-        "src.agents.search.agentic_rag.retrieve_contexts",
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
         _batched(AsyncMock(return_value=bundle)),
     ):
         loop = AgenticRAGLoop(AgenticRAGConfig(max_rounds=3, topk=5), llm=llm)
@@ -530,7 +541,7 @@ async def test_run_with_zero_max_rounds_returns_empty_context():
     llm = _llm_responses("sub", "hyde", "broader", "answer")
     config = AgenticRAGConfig(max_rounds=0, topk=5)
     with patch(
-        "src.agents.search.agentic_rag.retrieve_contexts",
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
         _batched(AsyncMock(return_value=_make_bundle(["d1"]))),
     ):
         loop = AgenticRAGLoop(config, llm=llm)
@@ -558,7 +569,9 @@ async def test_case_and_whitespace_variants_retrieve_once():
         calls.append(query)
         return bundle
 
-    with patch("src.agents.search.agentic_rag.retrieve_contexts", _batched(_track)):
+    with patch(
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts", _batched(_track)
+    ):
         loop = AgenticRAGLoop(config, llm=llm)
         await loop.run("gpt-4 cost?")
 
@@ -574,7 +587,7 @@ async def test_url_less_docs_dedup_by_full_content():
     bundle = SearchContextBundle(query="q", documents=[dup_a, near])
     config = AgenticRAGConfig(max_rounds=1, topk=5)
     with patch(
-        "src.agents.search.agentic_rag.retrieve_contexts",
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
         _batched(AsyncMock(return_value=bundle)),
     ):
         loop = AgenticRAGLoop(config, llm=None)
@@ -602,7 +615,9 @@ async def test_follow_ups_capped_per_round():
         calls.append(query)
         return bundle
 
-    with patch("src.agents.search.agentic_rag.retrieve_contexts", _batched(_track)):
+    with patch(
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts", _batched(_track)
+    ):
         loop = AgenticRAGLoop(config, llm=llm)
         await loop.run("q?")
 
@@ -663,7 +678,7 @@ async def test_run_without_recorder_is_unchanged():
     bundle = _make_bundle(["d1"])
     llm = _llm_responses("sub", "hyde", "broader", "yes", _GROUNDED_ANSWER)
     with patch(
-        "src.agents.search.agentic_rag.retrieve_contexts",
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
         _batched(AsyncMock(return_value=bundle)),
     ):
         loop = AgenticRAGLoop(AgenticRAGConfig(max_rounds=3, topk=5), llm=llm)
@@ -676,7 +691,7 @@ async def test_run_without_recorder_is_unchanged():
 async def test_run_threads_user_memory_into_answer_request():
     """AgenticRAGLoop.run(user_memory=...) sets it on the AnswerGenerationRequest
     handed to generate_answer (the shared synthesis prompt)."""
-    from src.context.models import AnswerGenerationResult, PromptBundle
+    from src.internal.core.rag.models import AnswerGenerationResult, PromptBundle
 
     bundle = _make_bundle(["d1"])
     llm = MagicMock()
@@ -695,10 +710,13 @@ async def test_run_threads_user_memory_into_answer_request():
 
     with (
         patch(
-            "src.agents.search.agentic_rag.retrieve_contexts",
+            "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
             _batched(AsyncMock(return_value=bundle)),
         ),
-        patch("src.agents.search.agentic_rag.generate_answer", fake_generate_answer),
+        patch(
+            "src.internal.core.agent.search.agentic_rag.generate_answer",
+            fake_generate_answer,
+        ),
     ):
         loop = AgenticRAGLoop(config, llm=llm)
         await loop.run(
@@ -710,7 +728,7 @@ async def test_run_threads_user_memory_into_answer_request():
 
 def _stub_generation_result():
     """Minimal AnswerGenerationResult: run() reads only .answer/.citations/.context."""
-    from src.context.models import AnswerGenerationResult, PromptBundle
+    from src.internal.core.rag.models import AnswerGenerationResult, PromptBundle
 
     context = SearchContextBundle(query="q", documents=[])
     return AnswerGenerationResult(
@@ -736,10 +754,13 @@ async def test_agentic_rag_forwards_on_claim():
 
     with (
         patch(
-            "src.agents.search.agentic_rag.retrieve_contexts",
+            "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
             _batched(AsyncMock(return_value=bundle)),
         ),
-        patch("src.agents.search.agentic_rag.generate_answer", _fake_generate_answer),
+        patch(
+            "src.internal.core.agent.search.agentic_rag.generate_answer",
+            _fake_generate_answer,
+        ),
     ):
         loop = AgenticRAGLoop(AgenticRAGConfig(max_rounds=1), llm=llm)
         await loop.run("q", on_claim=callback)
@@ -766,8 +787,8 @@ async def test_synthesis_trace_carries_first_response_timings():
     """The answer_generator trace event reports both first-response latencies."""
     import dataclasses
 
-    from src.agents.core.control_flow_trace import ControlFlowRecorder
-    from src.context.models import GenerationTimings
+    from src.internal.core.agent.core.control_flow_trace import ControlFlowRecorder
+    from src.internal.core.rag.models import GenerationTimings
 
     def _timed_answer(request, **kwargs):
         return dataclasses.replace(
@@ -783,8 +804,13 @@ async def test_synthesis_trace_carries_first_response_timings():
     recorder = ControlFlowRecorder("req-timings")
     llm = _llm_responses("sub", "hyde", "broader")
     with (
-        patch("src.agents.search.agentic_rag.retrieve_contexts", _batched(_retrieve)),
-        patch("src.agents.search.agentic_rag.generate_answer", _timed_answer),
+        patch(
+            "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
+            _batched(_retrieve),
+        ),
+        patch(
+            "src.internal.core.agent.search.agentic_rag.generate_answer", _timed_answer
+        ),
     ):
         loop = AgenticRAGLoop(AgenticRAGConfig(max_rounds=1), llm=llm)
         await loop.run("q", recorder=recorder)
@@ -827,9 +853,12 @@ async def test_degraded_sufficiency_is_reported_on_the_result():
 
     config = AgenticRAGConfig(max_rounds=3, sufficiency_timeout_s=0.05)
     with (
-        patch("src.agents.search.agentic_rag.retrieve_contexts", _batched(_retrieve)),
         patch(
-            "src.agents.search.agentic_rag.generate_answer",
+            "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
+            _batched(_retrieve),
+        ),
+        patch(
+            "src.internal.core.agent.search.agentic_rag.generate_answer",
             lambda request, **kwargs: _stub_generation_result(),
         ),
     ):
@@ -848,7 +877,10 @@ async def test_a_real_sufficiency_verdict_is_not_marked_degraded():
     async def _retrieve(query, **kwargs):
         return _make_bundle(["d1"], query=query)
 
-    with patch("src.agents.search.agentic_rag.retrieve_contexts", _batched(_retrieve)):
+    with patch(
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
+        _batched(_retrieve),
+    ):
         loop = AgenticRAGLoop(AgenticRAGConfig(max_rounds=3), llm=llm)
         result = await loop.run("q?")
 
@@ -861,7 +893,7 @@ async def test_degraded_sufficiency_is_recorded_on_the_control_flow_trace():
     """The Dev Console needs the degradation visible, not just the verdict."""
     import time as _time
 
-    from src.agents.core.control_flow_trace import ControlFlowRecorder
+    from src.internal.core.agent.core.control_flow_trace import ControlFlowRecorder
 
     def _slow_complete(messages, **kwargs):
         if (
@@ -881,9 +913,12 @@ async def test_degraded_sufficiency_is_recorded_on_the_control_flow_trace():
     recorder = ControlFlowRecorder("req-degraded")
     config = AgenticRAGConfig(max_rounds=3, sufficiency_timeout_s=0.05)
     with (
-        patch("src.agents.search.agentic_rag.retrieve_contexts", _batched(_retrieve)),
         patch(
-            "src.agents.search.agentic_rag.generate_answer",
+            "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
+            _batched(_retrieve),
+        ),
+        patch(
+            "src.internal.core.agent.search.agentic_rag.generate_answer",
             lambda request, **kwargs: _stub_generation_result(),
         ),
     ):
@@ -901,7 +936,7 @@ async def test_degraded_sufficiency_is_recorded_on_the_control_flow_trace():
 @pytest.mark.asyncio
 async def test_a_real_verdict_is_not_marked_as_a_fallback_on_the_trace():
     """Without this, "failed" could not be told apart from a normal verdict."""
-    from src.agents.core.control_flow_trace import ControlFlowRecorder
+    from src.internal.core.agent.core.control_flow_trace import ControlFlowRecorder
 
     llm = _llm_responses("sub", "hyde", "broader", "yes", _GROUNDED_ANSWER)
 
@@ -909,7 +944,10 @@ async def test_a_real_verdict_is_not_marked_as_a_fallback_on_the_trace():
         return _make_bundle(["d1"], query=query)
 
     recorder = ControlFlowRecorder("req-ok")
-    with patch("src.agents.search.agentic_rag.retrieve_contexts", _batched(_retrieve)):
+    with patch(
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts",
+        _batched(_retrieve),
+    ):
         loop = AgenticRAGLoop(AgenticRAGConfig(max_rounds=3), llm=llm)
         await loop.run("q?", recorder=recorder)
 

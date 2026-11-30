@@ -5,7 +5,7 @@ from contextlib import contextmanager
 
 import pytest
 
-from src.internal.configs.timeouts import load_timeout_policies, use_timeout_policies
+from src.config.timeouts import load_timeout_policies, use_timeout_policies
 
 
 @contextmanager
@@ -15,7 +15,7 @@ def overridden(overrides: dict):
 
 
 def test_public_data_attempts_follow_the_policy(monkeypatch):
-    from src.internal.tools.public_data import _http
+    from src.internal.core.tools.public_data import _http
     from tests.unit.test_public_data_http import _SequencedSession
 
     real_sleep = asyncio.sleep
@@ -42,7 +42,7 @@ def test_public_data_attempts_follow_the_policy(monkeypatch):
 
 
 def test_public_data_timeout_follows_the_policy_and_kwarg_wins(monkeypatch):
-    from src.internal.tools.public_data import _http
+    from src.internal.core.tools.public_data import _http
 
     seen = []
 
@@ -58,7 +58,7 @@ def test_public_data_timeout_follows_the_policy_and_kwarg_wins(monkeypatch):
 
 
 def test_search_tool_uses_router_policy_and_kwarg_wins(monkeypatch):
-    from src.internal.tools import search
+    from src.internal.core.tools import search
 
     seen = []
 
@@ -76,7 +76,7 @@ def test_search_tool_uses_router_policy_and_kwarg_wins(monkeypatch):
 
 
 def test_retrieval_search_uses_client_policy(monkeypatch):
-    from src.internal.tools import search
+    from src.internal.core.tools import search
 
     configs = []
 
@@ -99,7 +99,7 @@ def test_retrieval_search_uses_client_policy(monkeypatch):
 
 
 def test_google_search_uses_web_search_policy(monkeypatch):
-    from src.internal.tools import search
+    from src.internal.core.tools import search
 
     seen = []
 
@@ -114,8 +114,8 @@ def test_google_search_uses_web_search_policy(monkeypatch):
 
 
 def test_corpus_search_reports_router_attempts(monkeypatch):
-    from src.internal.tools import routing_tools
-    from src.internal.tools.search import SearchPage
+    from src.internal.core.tools import routing_tools
+    from src.internal.core.tools.search import SearchPage
 
     async def failing(*a, **k):
         return [SearchPage(error="down")]
@@ -183,7 +183,7 @@ class _FakeOpenApiSession:
 
 
 def test_openapi_tool_timeout_follows_policy(monkeypatch):
-    from src.internal.tools import api as api_tools
+    from src.internal.core.tools import api as api_tools
 
     seen = []
     real = api_tools.aiohttp.ClientTimeout
@@ -212,7 +212,7 @@ def test_mcp_client_passes_policy_timeouts(monkeypatch):
     pytest.importorskip("mcp")
     from contextlib import asynccontextmanager
 
-    from src.internal.tools import mcp_client
+    from src.internal.core.tools import mcp_client
     import mcp.client.streamable_http as streamable_http
 
     seen = []
@@ -244,7 +244,7 @@ async def _enter_and_exit(cm):
 
 
 def test_search_client_config_defaults_follow_policy():
-    from src.context.retrieval.client import SearchClientConfig
+    from src.internal.core.rag.retrieval.client import SearchClientConfig
 
     with overridden(
         {"retrieval": {"client": {"timeout_seconds": 7, "max_retries": 2}}}
@@ -255,9 +255,9 @@ def test_search_client_config_defaults_follow_policy():
 
 
 def test_search_runner_defaults_follow_policy(monkeypatch):
-    from src.context.enums import SearchType
-    from src.context.models import SearchRequest
-    from src.context.retrieval import search_runner
+    from src.internal.core.rag.enums import SearchType
+    from src.internal.core.rag.models import SearchRequest
+    from src.internal.core.rag.retrieval import search_runner
 
     configs = []
 
@@ -288,8 +288,8 @@ def test_search_runner_defaults_follow_policy(monkeypatch):
 
 
 def test_agent_search_configs_follow_client_policy():
-    from src.agents.generation.single_turn import SingleTurnAgentLoopConfig
-    from src.agents.search.search import SearchAgentLoopConfig
+    from src.internal.core.agent.generation.single_turn import SingleTurnAgentLoopConfig
+    from src.internal.core.agent.search.search import SearchAgentLoopConfig
 
     with overridden(
         {"retrieval": {"client": {"timeout_seconds": 7, "max_retries": 2}}}
@@ -299,7 +299,7 @@ def test_agent_search_configs_follow_client_policy():
 
 
 def test_rerank_stage_timeout_follows_policy():
-    from src.internal.search.stages import RerankHTTPRankingStage
+    from src.internal.core.rag.session.stages import RerankHTTPRankingStage
 
     with overridden({"rerank": {"timeout_seconds": 2}}):
         stage = RerankHTTPRankingStage("http://r", document_contents=lambda c: "")
@@ -307,7 +307,7 @@ def test_rerank_stage_timeout_follows_policy():
 
 
 def test_web_hybrid_uses_policy(monkeypatch):
-    from src.internal.servers.web import app
+    from src.internal.service import web_search_flow_service as app
 
     seen = []
 
@@ -350,7 +350,7 @@ def _make_default_llm(multi_llm):
 
 
 def test_llm_socket_read_timeout_follows_policy():
-    from src.internal.llm import multi_llm
+    from src.internal.core.language_model import multi_llm
 
     with overridden({"llm": {"socket_read_timeout_seconds": 33}}):
         llm = _make_default_llm(multi_llm)
@@ -358,7 +358,7 @@ def test_llm_socket_read_timeout_follows_policy():
 
 
 def test_remote_server_manager_timeout_follows_policy():
-    from src.model.serving import OpenAIServerManager
+    from src.internal.core.language_model.serving import OpenAIServerManager
 
     with overridden({"llm": {"remote_total_timeout_seconds": 44}}):
         m = OpenAIServerManager(tokenizer=None, base_url="http://x", model="m")
@@ -366,7 +366,7 @@ def test_remote_server_manager_timeout_follows_policy():
 
 
 def test_local_generation_timeout_policy_and_explicit_none():
-    from src.model.serving import LocalServerManager
+    from src.internal.core.language_model.serving import LocalServerManager
 
     with overridden(
         {"llm": {"local_generation_timeout_seconds": 50, "local_heartbeat_seconds": 2}}
@@ -382,8 +382,8 @@ def test_local_generation_timeout_policy_and_explicit_none():
 
 
 def test_sufficiency_and_grounded_retries_follow_policy():
-    from src.agents.search.agentic_rag import AgenticRAGConfig
-    from src.context.models import GroundedGenerationConfig
+    from src.internal.core.agent.search.agentic_rag import AgenticRAGConfig
+    from src.internal.core.rag.models import GroundedGenerationConfig
 
     with overridden(
         {"llm": {"sufficiency_timeout_seconds": 2, "grounded_max_retries": 0}}
@@ -393,7 +393,7 @@ def test_sufficiency_and_grounded_retries_follow_policy():
 
 
 def test_grounded_clamp_reads_policy():
-    from src.context import (
+    from src.internal.core.rag import (
         AnswerGenerationRequest,
         GroundedGenerationConfig,
         generate_answer,
@@ -417,8 +417,8 @@ def test_grounded_clamp_reads_policy():
 
 
 def test_tool_loop_config_and_recovery_follow_policy():
-    from src.agents.tool.recovery import RecoveryPolicy
-    from src.agents.tool.tool_calling import ToolAgentLoopConfig
+    from src.internal.core.agent.tool.recovery import RecoveryPolicy
+    from src.internal.core.agent.tool.tool_calling import ToolAgentLoopConfig
 
     with overridden(
         {
@@ -446,7 +446,7 @@ def test_tool_loop_config_and_recovery_follow_policy():
 
 
 def test_brokers_follow_policy():
-    from src.internal.servers.web.tool_approval import (
+    from src.internal.service.tool_approval_service import (
         ToolApprovalBroker,
         ToolEscalationBroker,
     )
@@ -466,9 +466,9 @@ def test_brokers_follow_policy():
 def test_escalation_timeout_is_overridable_end_to_end(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 
-    from src.internal.configs import AppSettings, AuthSettings
-    from src.internal.configs.timeouts import TIMEOUTS_PATH_ENV
-    from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+    from src.config import AppSettings, AuthSettings
+    from src.config.timeouts import TIMEOUTS_PATH_ENV
+    from src.app.http.web_app import SearchExperienceSettings, create_web_app
 
     f = tmp_path / "t.toml"
     f.write_text("[tool_loop]\nescalation_timeout_seconds = 42\n")
@@ -484,8 +484,12 @@ def test_escalation_timeout_is_overridable_end_to_end(tmp_path, monkeypatch):
 
 
 def test_tool_evidence_timeout_follows_policy(monkeypatch):
-    import src.context.tool_evidence as te
-    from src.context.tool_evidence import ToolDescriptor, ToolRequest, ToolSafety
+    import src.internal.core.rag.tool_evidence as te
+    from src.internal.core.rag.tool_evidence import (
+        ToolDescriptor,
+        ToolRequest,
+        ToolSafety,
+    )
 
     seen = []
     real_wait_for = asyncio.wait_for
@@ -513,7 +517,7 @@ def test_tool_evidence_timeout_follows_policy(monkeypatch):
 
 
 def test_sse_heartbeat_env_still_wins(monkeypatch):
-    from src.internal.servers import sse
+    from src.internal.service import sse_service as sse
 
     monkeypatch.setenv("AGENTIC_SEARCH_SSE_HEARTBEAT_SECONDS", "0")
     assert sse.heartbeat_seconds() == 0.0

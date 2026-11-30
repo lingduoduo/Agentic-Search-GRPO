@@ -4,9 +4,9 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.internal.db import AgenticSearchStore
-from src.internal.configs import load_app_settings
-from src.internal.servers.query_and_chat.tool_backend import create_tool_router
+from src.internal.service.store_service import AgenticSearchStore
+from src.config import load_app_settings
+from src.internal.handler.tool_handler import create_tool_router
 
 
 def _make_app(*, with_model: bool) -> FastAPI:
@@ -41,8 +41,8 @@ def test_tool_history_anonymous_is_empty():
 
 
 def test_send_tool_message_streams_progress_then_done(monkeypatch):
-    from src.internal.servers.web import tool_agent_runner
-    from src.internal.servers.web.tool_agent_runner import ToolCallView
+    from src.internal.service import tool_agent_service as tool_agent_runner
+    from src.internal.service.tool_agent_service import ToolCallView
 
     async def fake_run_tool_agent(query, *, on_turn=None, **kw):
         if on_turn is not None:
@@ -84,7 +84,7 @@ def test_send_tool_message_streams_progress_then_done(monkeypatch):
 
 def test_tool_stream_sets_proxy_buffering_headers(monkeypatch):
     """A buffering reverse proxy would otherwise deliver the stream in one lump."""
-    from src.internal.servers.web import tool_agent_runner
+    from src.internal.service import tool_agent_service as tool_agent_runner
 
     async def fake_run_tool_agent(query, *, on_turn=None, **kw):
         return ("answer", [], [], "tool", {"tool_calls": [], "num_turns": 1})
@@ -102,8 +102,8 @@ def test_tool_stream_sets_proxy_buffering_headers(monkeypatch):
 def test_send_tool_message_emits_approval_required(monkeypatch):
     from dataclasses import dataclass
 
-    from src.internal.servers.query_and_chat import tool_backend
-    from src.internal.servers.web.tool_agent_runner import ToolCallView
+    from src.internal.handler import tool_handler as tool_backend
+    from src.internal.service.tool_agent_service import ToolCallView
 
     @dataclass
     class _View:
@@ -141,7 +141,7 @@ def test_send_tool_message_emits_approval_required(monkeypatch):
         )
         return ("done", [], [], "tool", {"tool_calls": [tc], "num_turns": 1})
 
-    from src.internal.servers.web import tool_agent_runner
+    from src.internal.service import tool_agent_service as tool_agent_runner
 
     monkeypatch.setattr(tool_agent_runner, "_run_tool_agent", fake_run_tool_agent)
 
@@ -154,7 +154,7 @@ def test_send_tool_message_emits_approval_required(monkeypatch):
 
     app = _make_app(with_model=True)
     app.state.tool_approval_broker = _Broker()
-    from src.internal.db import UserRecord
+    from src.internal.entity.record_entity import UserRecord
 
     app.state._store.upsert_user(UserRecord(id="u1", email="u@x"))
 
@@ -176,7 +176,7 @@ def test_send_tool_message_emits_approval_required(monkeypatch):
 
 
 def test_no_broker_means_on_approval_none(monkeypatch):
-    from src.internal.servers.web.tool_agent_runner import ToolCallView
+    from src.internal.service.tool_agent_service import ToolCallView
 
     captured = {}
 
@@ -192,7 +192,7 @@ def test_no_broker_means_on_approval_none(monkeypatch):
         )
         return ("done", [], [], "tool", {"tool_calls": [tc], "num_turns": 1})
 
-    from src.internal.servers.web import tool_agent_runner
+    from src.internal.service import tool_agent_service as tool_agent_runner
 
     monkeypatch.setattr(tool_agent_runner, "_run_tool_agent", fake_run_tool_agent)
 
@@ -244,7 +244,7 @@ def _seed_long(store, n=45):
 
 
 def _capture_tool_agent(monkeypatch):
-    from src.internal.servers.web import tool_agent_runner
+    from src.internal.service import tool_agent_service as tool_agent_runner
 
     captured: list = []
 
@@ -257,11 +257,11 @@ def _capture_tool_agent(monkeypatch):
 
 
 def test_send_tool_flag_off_hands_runner_last_forty(monkeypatch):
-    from src.internal.cache.interface import InMemoryCache
-    from src.internal.memory.working import SessionMemoryState, save_state
+    from src.internal.extension.cache.interface import InMemoryCache
+    from src.internal.core.memory.working import SessionMemoryState, save_state
 
     cache = InMemoryCache()
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", cache)
+    monkeypatch.setattr("src.internal.extension.cache.interface._default_cache", cache)
     app = _make_app_with_memory()
     session_id, records = _seed_long(app.state._store)
     save_state(
@@ -281,17 +281,17 @@ def test_send_tool_flag_off_hands_runner_last_forty(monkeypatch):
 
 
 def test_send_tool_flag_on_prepends_stored_summary(monkeypatch):
-    from src.internal.cache.interface import InMemoryCache
-    from src.internal.memory.working import (
+    from src.internal.extension.cache.interface import InMemoryCache
+    from src.internal.core.memory.working import (
         SUMMARY_PREFIX,
         SessionMemoryState,
         save_state,
     )
 
     cache = InMemoryCache()
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", cache)
+    monkeypatch.setattr("src.internal.extension.cache.interface._default_cache", cache)
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.tool_backend.schedule_compression",
+        "src.internal.handler.tool_handler.schedule_compression",
         lambda wm, **kw: None,
     )
     app = _make_app_with_memory(llm=object(), memory_compression=True)
@@ -313,10 +313,12 @@ def test_send_tool_flag_on_prepends_stored_summary(monkeypatch):
 
 
 def test_send_tool_schedules_compression(monkeypatch):
-    from src.internal.cache.interface import InMemoryCache
-    from src.internal.servers.query_and_chat import tool_backend
+    from src.internal.extension.cache.interface import InMemoryCache
+    from src.internal.handler import tool_handler as tool_backend
 
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", InMemoryCache())
+    monkeypatch.setattr(
+        "src.internal.extension.cache.interface._default_cache", InMemoryCache()
+    )
     sentinel = object()
     app = _make_app_with_memory(
         llm=sentinel, memory_compression=True, memory_auto_curate=True
@@ -347,10 +349,12 @@ def test_send_tool_schedules_compression(monkeypatch):
 
 
 def test_send_tool_schedules_compression_with_signed_in_user(monkeypatch):
-    from src.internal.cache.interface import InMemoryCache
-    from src.internal.servers.query_and_chat import tool_backend
+    from src.internal.extension.cache.interface import InMemoryCache
+    from src.internal.handler import tool_handler as tool_backend
 
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", InMemoryCache())
+    monkeypatch.setattr(
+        "src.internal.extension.cache.interface._default_cache", InMemoryCache()
+    )
     sentinel = object()
     app = _make_app_with_memory(
         llm=sentinel, memory_compression=True, memory_auto_curate=True
@@ -380,7 +384,7 @@ def test_send_tool_schedules_compression_with_signed_in_user(monkeypatch):
         email = "u@x"
 
     monkeypatch.setattr(tool_backend, "resolve_active_user", lambda *a, **k: _User())
-    from src.internal.db import UserRecord
+    from src.internal.entity.record_entity import UserRecord
 
     app.state._store.upsert_user(UserRecord(id="u1", email="u@x"))
 
@@ -426,10 +430,12 @@ def test_send_tool_passes_the_token_budget(monkeypatch):
 def test_send_tool_compresses_only_when_direct_compression_is_on(
     monkeypatch, compression
 ):
-    from src.internal.cache.interface import InMemoryCache
-    from src.internal.servers.query_and_chat import tool_backend
+    from src.internal.extension.cache.interface import InMemoryCache
+    from src.internal.handler import tool_handler as tool_backend
 
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", InMemoryCache())
+    monkeypatch.setattr(
+        "src.internal.extension.cache.interface._default_cache", InMemoryCache()
+    )
     app = _make_app_with_memory(
         llm=_SummaryLLM(), memory_compression=compression, memory_history_tokens=2500
     )
@@ -460,7 +466,7 @@ async def test_tool_stream_cancels_the_run_when_the_client_disconnects(monkeypat
     """
     import asyncio
 
-    from src.internal.servers.web import tool_agent_runner
+    from src.internal.service import tool_agent_service as tool_agent_runner
 
     started = asyncio.Event()
     cancelled = asyncio.Event()

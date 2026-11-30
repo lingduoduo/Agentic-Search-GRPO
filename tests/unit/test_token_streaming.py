@@ -21,7 +21,7 @@ import pytest
 
 pytest.importorskip("torch")
 
-from src.agents.generation.plain import PlainGenerationLoop
+from src.internal.core.agent.generation.plain import PlainGenerationLoop
 
 
 class _StreamingManager:

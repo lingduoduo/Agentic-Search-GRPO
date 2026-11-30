@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-from src.context.query_transform import (
+from src.internal.core.rag.query_transform import (
     QueryTransformConfig,
     QueryTransformPipeline,
     TransformedQueryBundle,
@@ -63,7 +63,10 @@ def _llm_responses(responses: list[str]) -> MagicMock:
 
 
 def test_pipeline_all_flags_off_returns_original_only():
-    from src.context.query_transform import QueryTransformPipeline, QueryTransformConfig
+    from src.internal.core.rag.query_transform import (
+        QueryTransformPipeline,
+        QueryTransformConfig,
+    )
 
     llm = MagicMock()
     pipeline = QueryTransformPipeline(QueryTransformConfig(), llm)
@@ -78,7 +81,10 @@ def test_pipeline_all_flags_off_returns_original_only():
 
 
 def test_pipeline_decompose_flag_calls_enhancer():
-    from src.context.query_transform import QueryTransformPipeline, QueryTransformConfig
+    from src.internal.core.rag.query_transform import (
+        QueryTransformPipeline,
+        QueryTransformConfig,
+    )
 
     llm = _llm_responses(["sub-q1\nsub-q2"])
     pipeline = QueryTransformPipeline(QueryTransformConfig(decompose=True), llm)
@@ -88,7 +94,10 @@ def test_pipeline_decompose_flag_calls_enhancer():
 
 
 def test_pipeline_hyde_flag_populates_hyde_text():
-    from src.context.query_transform import QueryTransformPipeline, QueryTransformConfig
+    from src.internal.core.rag.query_transform import (
+        QueryTransformPipeline,
+        QueryTransformConfig,
+    )
 
     llm = _llm_responses(["FAISS is a fast library."])
     pipeline = QueryTransformPipeline(QueryTransformConfig(hyde=True), llm)
@@ -97,7 +106,10 @@ def test_pipeline_hyde_flag_populates_hyde_text():
 
 
 def test_pipeline_step_back_flag_populates_step_back():
-    from src.context.query_transform import QueryTransformPipeline, QueryTransformConfig
+    from src.internal.core.rag.query_transform import (
+        QueryTransformPipeline,
+        QueryTransformConfig,
+    )
 
     llm = _llm_responses(["What are vector similarity search algorithms?"])
     pipeline = QueryTransformPipeline(QueryTransformConfig(step_back=True), llm)
@@ -106,11 +118,14 @@ def test_pipeline_step_back_flag_populates_step_back():
 
 
 def test_pipeline_keywords_flag_calls_expand_keywords():
-    from src.context.query_transform import QueryTransformPipeline, QueryTransformConfig
+    from src.internal.core.rag.query_transform import (
+        QueryTransformPipeline,
+        QueryTransformConfig,
+    )
 
     llm = MagicMock()
     with patch(
-        "src.internal.servers.secondary_llm_flows.query_expansion.expand_keywords",
+        "src.internal.service.secondary_llm_flows.query_expansion.expand_keywords",
         return_value=["FAISS", "ANN index"],
     ) as mock_expand:
         pipeline = QueryTransformPipeline(QueryTransformConfig(keywords=True), llm)
@@ -122,7 +137,10 @@ def test_pipeline_keywords_flag_calls_expand_keywords():
 
 def test_pipeline_construct_filters_merges_with_caller_filters():
     import json
-    from src.context.query_transform import QueryTransformPipeline, QueryTransformConfig
+    from src.internal.core.rag.query_transform import (
+        QueryTransformPipeline,
+        QueryTransformConfig,
+    )
 
     extracted_payload = json.dumps(
         {"query": "FAISS papers", "filters": {"date_year": 2023, "source": "arxiv"}}
@@ -138,7 +156,7 @@ def test_pipeline_construct_filters_merges_with_caller_filters():
 
 
 def test_from_env_returns_none_when_no_qt_vars_set(monkeypatch):
-    from src.context.query_transform import QueryTransformPipeline
+    from src.internal.core.rag.query_transform import QueryTransformPipeline
 
     for var in (
         "QT_DECOMPOSE",
@@ -153,7 +171,7 @@ def test_from_env_returns_none_when_no_qt_vars_set(monkeypatch):
 
 
 def test_from_env_returns_pipeline_when_one_qt_var_set(monkeypatch):
-    from src.context.query_transform import QueryTransformPipeline
+    from src.internal.core.rag.query_transform import QueryTransformPipeline
 
     monkeypatch.setenv("QT_DECOMPOSE", "true")
     for var in ("QT_HYDE", "QT_STEP_BACK", "QT_KEYWORDS", "QT_CONSTRUCT_FILTERS"):
@@ -208,7 +226,7 @@ def test_config_signature_changes_with_flags():
 
 
 def test_multi_query_variants_surface():
-    from src.context.query_transform import TransformedQueryBundle
+    from src.internal.core.rag.query_transform import TransformedQueryBundle
 
     b = TransformedQueryBundle(original="orig", multi_query=["p1", "p2"])
     variants = b.retrieval_variants(max_variants=5)
@@ -217,7 +235,10 @@ def test_multi_query_variants_surface():
 
 def test_rewrite_flag_threads_into_bundle_and_variants():
     from unittest.mock import MagicMock
-    from src.context.query_transform import QueryTransformConfig, QueryTransformPipeline
+    from src.internal.core.rag.query_transform import (
+        QueryTransformConfig,
+        QueryTransformPipeline,
+    )
 
     llm = MagicMock()
     llm.complete.return_value = "what is faiss"  # rewrite output
@@ -231,7 +252,10 @@ def test_rewrite_flag_threads_into_bundle_and_variants():
 
 
 def test_rewrite_in_config_signature():
-    from src.context.query_transform import QueryTransformConfig, config_signature
+    from src.internal.core.rag.query_transform import (
+        QueryTransformConfig,
+        config_signature,
+    )
 
     on = config_signature(QueryTransformConfig(rewrite=True))
     off = config_signature(QueryTransformConfig(rewrite=False))

@@ -2,7 +2,7 @@
 
 Covers `_run_tool_agent`'s note-appending + `extra["tool_recovery"]`, threading
 `on_escalation` through `_run_tool_agent`, `_run_auto_routed`, `_run_agent_impl`
-and `tool_backend._run`, and the `/tool/send-tool-message` + `/api/agent`
+and `tool_handler._run`, and the `/tool/send-tool-message` + `/api/agent`
 response surfaces (JSON, streaming `done` event, explicit `tool_agent` mode).
 """
 
@@ -15,9 +15,9 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from fastapi.testclient import TestClient
 
-import src.internal.servers.web.app as web_app
-from src.agents.core.base import AgentLoopOutput
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+import src.app.http.web_app as web_app
+from src.internal.core.agent.core.base import AgentLoopOutput
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 
 
 def _output(answer, recovery):
@@ -35,7 +35,9 @@ def _output(answer, recovery):
 
 async def _run(monkeypatch, output, **kwargs):
     run = AsyncMock(return_value=output)
-    monkeypatch.setattr("src.agents.tool.tool_calling.ToolAgentLoop.run", run)
+    monkeypatch.setattr(
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run", run
+    )
     result = await web_app._run_tool_agent(
         "q",
         manager=MagicMock(),
@@ -119,7 +121,7 @@ async def test_stopped_answer_survives_the_explicit_mode_fallback(monkeypatch):
 
 def test_send_tool_message_json_carries_tool_recovery(monkeypatch):
     from tests.unit.test_tool_backend import _make_app
-    from src.internal.servers.web import tool_agent_runner
+    from src.internal.service import tool_agent_service as tool_agent_runner
 
     async def fake_run_tool_agent(query, *, on_turn=None, on_approval=None, **kw):
         return (
@@ -149,7 +151,7 @@ def test_send_tool_message_json_carries_tool_recovery(monkeypatch):
 
 def test_send_tool_message_stream_done_event_carries_tool_recovery(monkeypatch):
     from tests.unit.test_tool_backend import _make_app
-    from src.internal.servers.web import tool_agent_runner
+    from src.internal.service import tool_agent_service as tool_agent_runner
 
     async def fake_run_tool_agent(query, *, on_turn=None, on_approval=None, **kw):
         return (
@@ -202,7 +204,9 @@ def test_explicit_tool_agent_mode_surfaces_tool_recovery(monkeypatch, tmp_path):
         tool_recovery=STOPPED,
     )
     run_mock = AsyncMock(return_value=fake_output)
-    monkeypatch.setattr("src.agents.tool.tool_calling.ToolAgentLoop.run", run_mock)
+    monkeypatch.setattr(
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run", run_mock
+    )
 
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
     with TestClient(app) as client:

@@ -25,7 +25,7 @@ from examples.measure_multi_turn_continuity import (
     score_retrieval,
     summarize,
 )
-from src.internal.search.context import _is_follow_up, resolve_follow_up
+from src.internal.core.rag.session.context import _is_follow_up, resolve_follow_up
 
 
 def _write(tmp_path: Path, conversations: list[dict]) -> Path:
@@ -391,7 +391,7 @@ def test_knn_router_refuses_to_run_without_its_index(tmp_path):
 
 
 def test_missing_corpus_file_exits_naming_it(monkeypatch, tmp_path):
-    import src.internal.servers.retrieval.corpus_registry as registry
+    import src.internal.service.corpus_registry_service as registry
 
     manifest = {"ghost": {"path": str(tmp_path / "ghost.jsonl")}}
     monkeypatch.setattr(registry, "load_manifest", lambda: manifest)
@@ -493,7 +493,7 @@ def test_knn_router_refuses_to_run_when_the_encoder_cannot_predict(monkeypatch):
     # The index loads from numpy alone; the encoder is only touched per query,
     # and predict_route swallows its failure and returns None — which would make
     # `knn` route exactly like `rules`.
-    from src.internal.servers.web.intent import similarity
+    from src.internal.core.routing.intent import similarity
 
     monkeypatch.setattr(similarity, "load_intent_index", lambda settings: object())
     monkeypatch.setattr(similarity, "predict_route", lambda query, settings=None: None)
@@ -627,7 +627,7 @@ def test_check_criteria_reads_the_four_thresholds():
 
 def test_main_refuses_gated_run_without_the_embedder(monkeypatch, tmp_path):
     # Without e5, `gated` would silently equal `gated_cues`.
-    import src.internal.utils.embedding_gate as embedding_gate
+    import src.pkg.utils.embedding_gate as embedding_gate
     from examples.measure_multi_turn_continuity import main
 
     data = tmp_path / "conversations.jsonl"

@@ -6,9 +6,9 @@ import pytest
 @pytest.mark.parametrize(
     "module",
     [
-        "src.internal.tools.built_in_tools",
-        "src.internal.tools.interface",
-        "src.internal.chat.tool_call_args_streaming",
+        "src.internal.core.tools.built_in_tools",
+        "src.internal.core.tools.interface",
+        "src.internal.core.chat.tool_call_args_streaming",
     ],
 )
 def test_retired_modules_are_gone(module):
@@ -17,7 +17,7 @@ def test_retired_modules_are_gone(module):
 
 
 def test_stopping_is_retired():
-    from src.internal.tools import FunctionTool, Tool
+    from src.internal.core.tools import FunctionTool, Tool
 
     assert not hasattr(Tool, "stopping")
     with pytest.raises(TypeError):
@@ -25,15 +25,20 @@ def test_stopping_is_retired():
 
 
 def test_tool_safety_is_tool_effect():
-    from src.context import ToolSafety
-    from src.internal.tools import ToolEffect
+    from src.internal.core.rag import ToolSafety
+    from src.internal.core.tools import ToolEffect
 
     assert ToolSafety is ToolEffect
 
 
 def test_admin_surface_counts_citeable_tools_from_the_registry(monkeypatch):
-    import src.internal.observability.admin_surface as surface
-    from src.internal.tools import FunctionTool, ResultKind, ToolEffect, ToolRegistry
+    import src.internal.extension.observability.admin_surface as surface
+    from src.internal.core.tools import (
+        FunctionTool,
+        ResultKind,
+        ToolEffect,
+        ToolRegistry,
+    )
 
     registry = ToolRegistry()
     registry.register(

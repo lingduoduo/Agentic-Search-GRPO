@@ -14,7 +14,7 @@ see [Retrieval](retrieval.md).
 
 ## Connectors
 
-`src/internal/connectors/models.py` defines the shared document models
+`src/internal/entity/connector_entity.py` defines the shared document models
 (`Document`, `SlimDocument`, etc.) used by connector integrations; the
 connector *implementations* that produced them — and the connector/document
 management endpoints and their ingestion tables — have since been removed.
@@ -27,11 +27,11 @@ Searchable indexes are built offline with the `index_builder` CLI, documented in
 [Retrieval](retrieval.md#retrieval-setup):
 
 ```bash
-python3 -m src.internal.document_index.index_builder \
+python3 -m src.internal.core.indexing.index_builder \
   --retrieval_method e5 --model_path intfloat/e5-base-v2 \
   --corpus_path data/corpus.jsonl --faiss_type Flat --save_dir data/indexes/
 ```
 
-The retrieval servers (`src/internal/servers/retrieval/`) then read the
+The retrieval servers (`src/app/http/retrieval_*.py`) then read the
 indexes it produces. The search and chat paths only read these indexes; they
 never index on the request path.

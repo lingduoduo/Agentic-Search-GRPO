@@ -7,10 +7,10 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from src.agents.core.state import TaskStatus
-from src.internal.tools import FunctionTool, ToolEffect
-from src.internal.tools.validation import validate_arguments
-from src.internal.tools.parsers import FunctionCall
+from src.internal.core.agent.core.state import TaskStatus
+from src.internal.core.tools import FunctionTool, ToolEffect
+from src.internal.core.tools.validation import validate_arguments
+from src.internal.core.tools.parsers import FunctionCall
 from tests.unit.test_tool_approval import _loop, _trace
 
 _INT_SCHEMA = {
@@ -41,7 +41,7 @@ async def test_invalid_json_arguments_never_execute_zero_argument_tool(raw):
 
 @pytest.mark.asyncio
 async def test_invalid_side_effecting_call_is_corrected_before_approval():
-    from src.agents import ApprovalDecision
+    from src.internal.core.agent import ApprovalDecision
 
     executions = []
 
@@ -77,7 +77,7 @@ async def test_invalid_side_effecting_call_is_corrected_before_approval():
 
 @pytest.mark.asyncio
 async def test_mixed_invalid_and_valid_calls_preserve_approval_and_order():
-    from src.agents import ApprovalDecision
+    from src.internal.core.agent import ApprovalDecision
 
     executions = []
 
@@ -171,7 +171,7 @@ async def test_wrong_type_argument_not_executed():
 
 @pytest.mark.asyncio
 async def test_unknown_tool_reports_not_found():
-    from src.agents import ApprovalDecision
+    from src.internal.core.agent import ApprovalDecision
 
     @FunctionTool.from_fn(effect=ToolEffect.READ_ONLY, parameters=_INT_SCHEMA)
     def needs_int(value: int):
@@ -277,7 +277,7 @@ def test_unresolvable_ref_falls_back():
 
 @pytest.mark.asyncio
 async def test_registry_invoke_rejects_out_of_range_without_executing():
-    from src.internal.tools.registry import ToolRegistry
+    from src.internal.core.tools.registry import ToolRegistry
 
     executions = []
 

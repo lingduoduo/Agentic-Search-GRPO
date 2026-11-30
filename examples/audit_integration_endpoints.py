@@ -223,7 +223,7 @@ def collect() -> dict[str, set[str]]:
 
 
 def app_routes() -> set[str]:
-    from src.internal.servers.web.app import create_web_app
+    from src.app.http.web_app import create_web_app
 
     return {
         _normalise(route.path)

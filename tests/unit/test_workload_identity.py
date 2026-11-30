@@ -5,8 +5,8 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from src.internal.auth import users, workload_identity
-from src.internal.configs import load_app_settings
+from src.internal.service.auth import users, workload_identity
+from src.config import load_app_settings
 
 
 @pytest.fixture
@@ -48,7 +48,8 @@ def federation(monkeypatch):
 def test_workload_maps_only_trusted_identity(federation, monkeypatch):
     sign, keys = federation
     monkeypatch.setattr(
-        "src.internal.auth.workload_identity._open_jwks", lambda *a, **k: Response(keys)
+        "src.internal.service.auth.workload_identity._open_jwks",
+        lambda *a, **k: Response(keys),
     )
     user = users.user_from_headers(
         {
@@ -102,7 +103,8 @@ def test_invalid_workloads_rejected(federation, monkeypatch, overrides):
     now = int(time.time())
     overrides = {k: v(now) if callable(v) else v for k, v in overrides.items()}
     monkeypatch.setattr(
-        "src.internal.auth.workload_identity._open_jwks", lambda *a, **k: Response(keys)
+        "src.internal.service.auth.workload_identity._open_jwks",
+        lambda *a, **k: Response(keys),
     )
     assert (
         users.user_from_headers({"Authorization": "Bearer " + sign(**overrides)})
@@ -192,7 +194,8 @@ def test_production_expiration_required_with_explicit_secret(monkeypatch):
 def test_workload_claim_types_rejected(federation, monkeypatch, updates):
     sign, keys = federation
     monkeypatch.setattr(
-        "src.internal.auth.workload_identity._open_jwks", lambda *a, **k: Response(keys)
+        "src.internal.service.auth.workload_identity._open_jwks",
+        lambda *a, **k: Response(keys),
     )
     assert (
         users.user_from_headers({"Authorization": "Bearer " + sign(**updates)}) is None
@@ -210,7 +213,7 @@ def test_required_workload_claims(federation, monkeypatch, claim):
     jwk = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(private.public_key()))
     jwk["kid"] = "key1"
     monkeypatch.setattr(
-        "src.internal.auth.workload_identity._open_jwks",
+        "src.internal.service.auth.workload_identity._open_jwks",
         lambda *a, **k: Response({"keys": [jwk]}),
     )
     token = jwt.encode(payload, private, algorithm="RS256", headers={"kid": "key1"})
@@ -236,7 +239,8 @@ def test_bad_signature_rejected(federation, monkeypatch):
         )
     )
     monkeypatch.setattr(
-        "src.internal.auth.workload_identity._open_jwks", lambda *a, **k: Response(keys)
+        "src.internal.service.auth.workload_identity._open_jwks",
+        lambda *a, **k: Response(keys),
     )
     assert users.user_from_headers({"Authorization": "Bearer " + sign()}) is None
 
@@ -250,7 +254,7 @@ def test_jwks_rotation_refresh_and_outage(federation, monkeypatch):
         calls.append(kw)
         return Response(keys)
 
-    monkeypatch.setattr("src.internal.auth.workload_identity._open_jwks", fetch)
+    monkeypatch.setattr("src.internal.service.auth.workload_identity._open_jwks", fetch)
     monkeypatch.setattr(workload_identity.time, "monotonic", lambda: clock[0])
     assert users.user_from_jwt_token(sign()).id == "alice"
     assert users.user_from_jwt_token(sign()).id == "alice"
@@ -271,7 +275,9 @@ def test_jwks_rotation_refresh_and_outage(federation, monkeypatch):
         calls.append(kw)
         raise OSError("offline")
 
-    monkeypatch.setattr("src.internal.auth.workload_identity._open_jwks", unavailable)
+    monkeypatch.setattr(
+        "src.internal.service.auth.workload_identity._open_jwks", unavailable
+    )
     assert users.user_from_jwt_token(rotated).id == "alice"
     clock[0] += 301
     assert users.user_from_headers({"Authorization": "Bearer " + rotated}) is None
@@ -286,7 +292,8 @@ def test_jwks_rotation_refresh_and_outage(federation, monkeypatch):
 def test_malformed_jwks_fails_closed(federation, monkeypatch, keys):
     sign, _ = federation
     monkeypatch.setattr(
-        "src.internal.auth.workload_identity._open_jwks", lambda *a, **k: Response(keys)
+        "src.internal.service.auth.workload_identity._open_jwks",
+        lambda *a, **k: Response(keys),
     )
     assert users.user_from_headers({"Authorization": "Bearer " + sign()}) is None
 
@@ -322,7 +329,9 @@ def test_truncated_jwks_fails_closed(federation, monkeypatch):
     def truncated(*a, **kw):
         raise IncompleteRead(b"{")
 
-    monkeypatch.setattr("src.internal.auth.workload_identity._open_jwks", truncated)
+    monkeypatch.setattr(
+        "src.internal.service.auth.workload_identity._open_jwks", truncated
+    )
     assert users.user_from_headers({"Authorization": "Bearer " + sign()}) is None
 
 

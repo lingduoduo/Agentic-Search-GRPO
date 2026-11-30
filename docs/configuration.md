@@ -33,10 +33,10 @@ Set `SEARCH_AGENT_MODEL` before starting the web API to enable the UI's “Searc
 
 ```bash
 # 8 GB RAM
-SEARCH_AGENT_MODEL=Qwen/Qwen3.5-0.8B PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+SEARCH_AGENT_MODEL=Qwen/Qwen3.5-0.8B PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 
 # 16 GB RAM (better quality)
-SEARCH_AGENT_MODEL=Qwen/Qwen3.5-2B PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+SEARCH_AGENT_MODEL=Qwen/Qwen3.5-2B PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 Qwen3.5 requires `transformers>=5.3.0` and the app’s multimodal checkpoint loader, even for text-only prompts. Download the selected model before starting: `hf download Qwen/Qwen3.5-0.8B`. The local web loader uses cached files only. On an 8 GB Mac, start with 0.8B; memory use also grows with prompt length.
@@ -53,11 +53,11 @@ Routing configuration spans separate capabilities:
 |---|---|
 | `AGENTIC_SEARCH_RETRIEVAL_URL` | First source for auto-routed search and internal grounding for chat paths |
 | `SERP_API_KEY` / `SERPAPI_API_KEY` | Enables the SerpAPI fallback after weak or empty internal evidence |
-| `AGENTIC_SEARCH_BROWSER_SEARCH_URL` | Enables the HTTP browser-search fallback after SerpAPI. Run `src.internal.servers.web_search.browser` separately and set this to its `/retrieve` URL. Unset, the browser leg is off. The `web_search` tool reads the same variable for its own fallback |
+| `AGENTIC_SEARCH_BROWSER_SEARCH_URL` | Enables the HTTP browser-search fallback after SerpAPI. Run `src.app.http.web_search_browser` separately and set this to its `/retrieve` URL. Unset, the browser leg is off. The `web_search` tool reads the same variable for its own fallback |
 | `AGENTIC_SEARCH_CATEGORY_SITES` | Search-source categories with a site list (see [search engine](search-engine.md#category-source-sites)) can first search only those sites and fall back to the category hint when fewer than three usable results from the listed hosts come back (off-list results are dropped); `true` by default; `false` makes every category hint-only, as before. A confirmatory run measured +0.094 authority precision (p=0.005), and with both legs in parallel a category search takes about the suffix query's time plus at most 2 s, sending two provider calls per query |
 | `SEARCH_AGENT_MODEL` / `SEARCH_AGENT_SERVER_URL` | Enables explicit local/remote policy-agent modes; not required for default auto-search |
 | `GEN_AI_MODEL_PROVIDER`, `GEN_AI_MODEL_VERSION`, provider key | Enables grounded chat synthesis and the classifier for ambiguous routes |
-| `AGENTIC_SEARCH_INTENT_INDEX_PATH` | Directory holding a canonical-example index (`index.npz`) built by `src.model.pre_training.intents.cli`; unset by default, which disables the similarity route |
+| `AGENTIC_SEARCH_INTENT_INDEX_PATH` | Directory holding a canonical-example index (`index.npz`) built by `src.training.pre_training.intents.cli`; unset by default, which disables the similarity route |
 | `AGENTIC_SEARCH_INTENT_SHADOW_MODE` | Score requests that reach the similarity step after explicit overrides and deterministic rules and record what the router *would* have decided, without acting on it; `false` by default. Requires an index path. See [promotion](training-and-evaluation.md#promotion-what-would-have-to-be-true) |
 | `AGENTIC_SEARCH_INTENT_MIN_ROUTE_MARGIN` | Minimum cosine-similarity gap between the top and runner-up route; defaults to `0.010`, selected on the tuning slice jointly with `top_k` (margins compress as `k` rises, so the two cannot be tuned apart) |
 | `AGENTIC_SEARCH_INTENT_MIN_MODULE_SCORE` | Minimum cosine similarity for a module label to be emitted alongside the route; defaults to `0.8215`, derived on the tuning slice at the serving `top_k`. It was `0.45` until #520 — below every score `e5-small-v2` produces, so the gate could not fire at all |
@@ -76,7 +76,7 @@ Routing configuration spans separate capabilities:
 `source_provider=auto` applies the sequential provider order to auto-routed search. Signing in narrows what that search returns rather than selecting a different path. Explicit modes and explicit providers retain their own execution contracts. See [API request routing](request-routing.md).
 
 Intent route values and scoring defaults are defined in
-`src/shared_configs/intent.py`. AppSettings, environment fallbacks, the default
+`src/config/intent.py`. AppSettings, environment fallbacks, the default
 configuration map, and the offline scorer consume those definitions. The
 example CLI also honors `AGENTIC_SEARCH_INTENT_TOP_K` when `--intent_index` is set.
 
@@ -97,7 +97,7 @@ tokens are minted with a one-hour default lifetime; callers must renew them.
 | `AGENTIC_SEARCH_WORKLOAD_SUBJECTS` | `{}` | JSON subject-to-local-identity mapping; see the workload identity guide |
 | `AGENTIC_SEARCH_SUPER_USERS` | `[]` | JSON list of admin user IDs or emails |
 | `AGENTIC_SEARCH_WEB_DB_PATH` | `:memory:` | SQLite path (`:memory:` for ephemeral) |
-| `AGENTIC_SEARCH_TIMEOUTS_PATH` | — | TOML file overriding only the keys it names in the bundled `src/internal/configs/timeouts.toml` (tool, retrieval, LLM and escalation timeouts, retry counts, circuit breakers). Unknown keys and invalid values fail at startup; read once per process. See [timeouts](configuration/timeouts.md) |
+| `AGENTIC_SEARCH_TIMEOUTS_PATH` | — | TOML file overriding only the keys it names in the bundled `src/config/timeouts.toml` (tool, retrieval, LLM and escalation timeouts, retry counts, circuit breakers). Unknown keys and invalid values fail at startup; read once per process. See [timeouts](configuration/timeouts.md) |
 | `AGENTIC_SEARCH_METRICS_ENABLED` | `false` | Mount `GET /metrics`, the Prometheus exposition of the `agentic_search_*` metrics: HTTP requests and latency, stage latency, agent runs and decision rounds, tool attempts, stale-cache serves, circuit-breaker state, and readiness. The route is **unauthenticated**: restrict it at the network layer (ingress rule, internal-only port). Recording is always on; the flag only controls exposure. Metric definitions, coverage and PromQL for QPS, error, decision-round and tool-timeout rates: [operational metrics](observability-metrics.md). Single-process only (no `PROMETHEUS_MULTIPROC_DIR`); the image runs one uvicorn worker. Separately, `GET /ready` (always mounted, also public) returns 503 unless the store answers `SELECT 1` and the retrieval server's `/health` returns 2xx within `readiness.probe_timeout_seconds` ([timeouts](configuration/timeouts.md)); the compose healthchecks keep using the liveness `GET /health`, so pointing one at `/ready` is an operator choice |
 | `AGENTIC_SEARCH_IMAGE` | `agentic-search:local` | **Compose only** (`docker/docker-compose.yml`), not read by the app. The image the `retrieval` and `web` services run. Unset, `up --build` builds and tags `agentic-search:local` from source; set it to a published `ghcr.io/<owner>/agentic-search:sha-<sha>` tag and run `up --no-build` to deploy or roll back ([deploy](deploy.md)) |
 | `AGENTIC_SEARCH_MCP_USER_SCOPED` | — | Comma-separated MCP tool names to mark `user_scoped`, so they are withheld from callers with no user |
@@ -117,7 +117,7 @@ tokens are minted with a one-hour default lifetime; callers must renew them.
 | `GEN_AI_MODEL_VERSION` | `gpt-4o-mini` | Model name / version |
 | `GEN_AI_API_KEY` | — | Provider API key |
 | `GEN_AI_API_BASE` | — | Override base URL (e.g. `http://localhost:11434/v1`) |
-| `AGENTIC_SEARCH_INTENT_INDEX_PATH` | — | Directory holding a canonical-example index (`index.npz`) built by `src.model.pre_training.intents.cli`; unset keeps similarity routing disabled. **The loaded index is cached by resolved path and never invalidated, and a failed load is cached too** — so build the index *before* starting the process, and restart after changing this variable. Neither direction takes effect at runtime |
+| `AGENTIC_SEARCH_INTENT_INDEX_PATH` | — | Directory holding a canonical-example index (`index.npz`) built by `src.training.pre_training.intents.cli`; unset keeps similarity routing disabled. **The loaded index is cached by resolved path and never invalidated, and a failed load is cached too** — so build the index *before* starting the process, and restart after changing this variable. Neither direction takes effect at runtime |
 | `AGENTIC_SEARCH_INTENT_SHADOW_MODE` | `false` | Score requests that reach the similarity step after explicit overrides and deterministic rules and record `route_shadow_intent` / `route_shadow_abstained` / `route_shadow_fallback_reason` in session telemetry, then discard the decision and fall through to the classifier. Lets the promotion question be measured on real traffic while the router stays dark |
 | `AGENTIC_SEARCH_INTENT_MIN_ROUTE_MARGIN` | `0.010` | Minimum cosine-similarity gap between the top and runner-up route; must be finite and between `0.0` and `1.0`. Selected on the tuning slice **jointly with `top_k`** — raising `k` compresses margins, so a margin judged at another `k` is judged at the wrong threshold for itself. Serves 120 of 201 test-slice queries at `0.9667` served accuracy |
 | `AGENTIC_SEARCH_INTENT_MIN_MODULE_SCORE` | `0.8215` | Minimum cosine similarity for a module label to be emitted alongside the route; must be finite and between `0.0` and `1.0`. Derived on the tuning slice from a grid **computed at the serving `top_k`**, because module scores fall as `k` rises — a constant derived at one `k` silently collapses emission at another. Diagnostics only; it can never change the route |
@@ -128,7 +128,7 @@ tokens are minted with a one-hour default lifetime; callers must renew them.
 | `OAUTH_GOOGLE_DRIVE_CLIENT_ID` | — | Google Drive OAuth app client ID |
 
 Set `AGENTIC_SEARCH_INTENT_INDEX_PATH` to a directory containing an
-`index.npz` built by `src.model.pre_training.intents.cli` from curated canonical examples.
+`index.npz` built by `src.training.pre_training.intents.cli` from curated canonical examples.
 Leave it unset to keep similarity routing disabled. There is no
 promotion gate on this path the way there was for the earlier trained
 checkpoint: a missing, unreadable, or encoder-mismatched index simply
@@ -188,7 +188,7 @@ the acronym table is built from the corpus at `ACRONYM_CORPUS_PATH` by reading
 the glosses it already contains — `ionizing radiation (IR)` in a medical corpus
 gives `IR` → ionizing radiation there, rather than this repository's
 `information retrieval`. A corpus that defines nothing falls back to the
-bundled table at `src/internal/retrieval/acronyms.json`, and setting
+bundled table at `src/internal/core/retrievers/acronyms.json`, and setting
 `ACRONYM_PATH` overrides both. The startup log names which source was used and
 how many acronyms it holds. `EXPANSION_MAX_TERMS` caps how many expansions land
 on any one query.

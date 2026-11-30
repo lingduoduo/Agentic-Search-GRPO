@@ -5,7 +5,7 @@ them were wrong in opposite directions, and both were things a grep answered
 incorrectly:
 
 - The compose healthcheck curls ``/health`` on the retrieval service. Grepping
-  ``@app.`` in ``demo.py`` finds no such route -- it is registered by the shared
+  ``@app.`` in ``retrieval_demo.py`` finds no such route -- it is registered by the shared
   ``create_base_app``, so the healthcheck is fine. Checking the *app* rather than
   the file is the only way to know.
 - The retrieval command passes ``--corpus_path``. The corpus is tracked in git,
@@ -127,7 +127,7 @@ def test_unnegated_siblings_under_data_stay_excluded() -> None:
 
 
 def _retrieval_app():
-    from src.internal.servers.retrieval.demo import create_app
+    from src.app.http.retrieval_demo import create_app
 
     class _Retriever:
         def retrieve(self, queries, topk=5):
@@ -146,7 +146,7 @@ def _app_routes(app) -> set[tuple[str, str]]:
 
 
 def test_retrieval_healthcheck_names_a_route_the_app_serves():
-    """Registered by create_base_app, not by demo.py -- a grep of the file misses it."""
+    """Registered by create_base_app, not by retrieval_demo.py -- a grep of the file misses it."""
     paths = _healthcheck_paths(_compose()["services"]["retrieval"])
     assert paths, "the retrieval service declares no healthcheck URL"
 
@@ -297,7 +297,7 @@ def test_the_in_process_state_that_makes_that_true_still_exists():
     model. A failure here is a prompt to re-check the worker constraint, not a
     defect in itself.
     """
-    app_source = (REPO / "src" / "internal" / "servers" / "web" / "app.py").read_text()
+    app_source = (REPO / "src" / "app" / "http" / "web_app.py").read_text()
     for attribute in ("tool_approval_broker", "request_captures"):
         assert f"app.state.{attribute}" in app_source, (
             f"app.state.{attribute} is gone -- re-evaluate the single-worker "

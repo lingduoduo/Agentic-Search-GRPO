@@ -7,13 +7,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.internal.tools import mcp_client
-from src.internal.tools.mcp_client import (
+from src.internal.core.tools import mcp_client
+from src.internal.core.tools.mcp_client import (
     McpServerSpec,
     parse_mcp_servers,
     register_mcp_tools,
 )
-from src.internal.tools.registry import ToolRegistry
+from src.internal.core.tools.registry import ToolRegistry
 
 
 class _FakeSession:
@@ -178,7 +178,7 @@ async def test_no_servers_configured_is_a_no_op(monkeypatch):
 async def test_mcp_tools_are_not_mirrored_back_out_to_mcp(fake_session):
     # dynamic._sync_all exports the registry to MCP. Re-exporting a server's own
     # tools to itself would duplicate them on every restart.
-    from src.internal.mcp_server.tools import dynamic
+    from src.internal.handler.mcp_tools import dynamic
 
     registry = ToolRegistry()
     await register_mcp_tools(registry, [McpServerSpec(name="local", url="http://x/")])
@@ -209,7 +209,7 @@ async def test_agent_never_sees_the_recursive_mcp_tool(fake_session):
 
 @pytest.mark.asyncio
 async def test_dev_console_groups_mcp_tools_by_server(fake_session):
-    from src.internal.tools.semantic_router import catalog_from_registry
+    from src.internal.core.tools.semantic_router import catalog_from_registry
 
     registry = ToolRegistry()
     await register_mcp_tools(

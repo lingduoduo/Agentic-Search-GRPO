@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from src.agents.core.base import AgentLoopBase, AgentLoopConfig, _crop_prompt_ids
+from src.internal.core.agent.core.base import (
+    AgentLoopBase,
+    AgentLoopConfig,
+    _crop_prompt_ids,
+)
 from tests.unit.test_agent_loop import DummyServerManager, DummyTokenizerWithEncode
 
 
@@ -196,7 +200,7 @@ def test_search_loop_surfaces_context_loss_in_metrics():
     """
     import asyncio
 
-    from src.agents.search import SearchAgentLoop, SearchAgentLoopConfig
+    from src.internal.core.agent.search import SearchAgentLoop, SearchAgentLoopConfig
 
     tokenizer = DummyTokenizerWithEncode()
     loop = SearchAgentLoop(
@@ -225,7 +229,7 @@ def test_search_loop_surfaces_context_loss_in_metrics():
 def test_tool_loop_surfaces_context_loss_in_metrics():
     import asyncio
 
-    from src.agents import ToolAgentLoop, ToolAgentLoopConfig
+    from src.internal.core.agent import ToolAgentLoop, ToolAgentLoopConfig
 
     tokenizer = ChatTemplateTokenizer()
 
@@ -255,7 +259,7 @@ def test_metrics_report_zero_when_nothing_was_dropped():
     """The keys must always be present, or a consumer cannot tell 0 from absent."""
     import asyncio
 
-    from src.agents.search import SearchAgentLoop, SearchAgentLoopConfig
+    from src.internal.core.agent.search import SearchAgentLoop, SearchAgentLoopConfig
 
     tokenizer = DummyTokenizerWithEncode()
     loop = SearchAgentLoop(

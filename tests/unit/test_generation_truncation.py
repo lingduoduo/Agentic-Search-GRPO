@@ -11,11 +11,11 @@ import types
 
 import pytest
 
-from src.agents.core.base import AgentLoopOutput
+from src.internal.core.agent.core.base import AgentLoopOutput
 
 
 def _manager(**kw):
-    from src.model.serving import LocalServerManager
+    from src.internal.core.language_model.serving import LocalServerManager
 
     mgr = LocalServerManager.__new__(LocalServerManager)
     mgr.generation_timeout_seconds = kw.get("timeout", 120.0)
@@ -47,7 +47,7 @@ def test_truncation_is_keyed_per_request():
 
 
 def test_records_are_bounded_so_unpopped_entries_cannot_grow_forever():
-    from src.model.serving import _TRUNCATION_RECORD_LIMIT
+    from src.internal.core.language_model.serving import _TRUNCATION_RECORD_LIMIT
 
     mgr = _manager()
     for i in range(_TRUNCATION_RECORD_LIMIT + 50):
@@ -67,7 +67,7 @@ def test_agent_loop_output_defaults_to_not_truncated():
 
 @pytest.mark.asyncio
 async def test_tool_agent_loop_reports_a_truncated_generation():
-    from src.agents.tool import ToolAgentLoop, ToolAgentLoopConfig
+    from src.internal.core.agent.tool import ToolAgentLoop, ToolAgentLoopConfig
 
     class _Manager:
         def __init__(self):
@@ -102,7 +102,7 @@ async def test_tool_agent_loop_reports_a_truncated_generation():
 
 @pytest.mark.asyncio
 async def test_untruncated_generation_reports_false():
-    from src.agents.tool import ToolAgentLoop, ToolAgentLoopConfig
+    from src.internal.core.agent.tool import ToolAgentLoop, ToolAgentLoopConfig
 
     class _Manager:
         async def generate(self, request_id, prompt_ids, sampling_params):
@@ -131,7 +131,7 @@ async def test_untruncated_generation_reports_false():
 @pytest.mark.asyncio
 async def test_a_manager_without_the_hook_is_tolerated():
     # OpenAI-compatible and test-double managers do not implement pop_truncated.
-    from src.agents.tool import ToolAgentLoop, ToolAgentLoopConfig
+    from src.internal.core.agent.tool import ToolAgentLoop, ToolAgentLoopConfig
 
     class _Manager:
         async def generate(self, request_id, prompt_ids, sampling_params):
@@ -162,7 +162,7 @@ async def test_a_manager_without_the_hook_is_tolerated():
 @pytest.mark.asyncio
 async def test_run_tool_agent_surfaces_truncation_in_extra(monkeypatch):
     from unittest.mock import AsyncMock, MagicMock
-    from src.internal.servers.web import app as web_app
+    from src.app.http import web_app
 
     output = AgentLoopOutput(
         prompt_ids=[],
@@ -175,7 +175,8 @@ async def test_run_tool_agent_surfaces_truncation_in_extra(monkeypatch):
         truncated=True,
     )
     monkeypatch.setattr(
-        "src.agents.tool.tool_calling.ToolAgentLoop.run", AsyncMock(return_value=output)
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run",
+        AsyncMock(return_value=output),
     )
     _a, _c, _d, _i, extra = await web_app._run_tool_agent(
         "q",
@@ -196,7 +197,7 @@ async def test_run_tool_agent_surfaces_truncation_in_extra(monkeypatch):
 
 
 def test_tool_agent_response_model_carries_truncated():
-    from src.internal.servers.query_and_chat.models import ToolAgentMessageResponse
+    from src.internal.schema.query_and_chat_schema import ToolAgentMessageResponse
 
     assert ToolAgentMessageResponse(session_id="s", answer="a").truncated is False
     assert (
@@ -207,9 +208,9 @@ def test_tool_agent_response_model_carries_truncated():
 
 @pytest.mark.asyncio
 async def test_send_tool_message_reports_truncation(monkeypatch):
-    from src.internal.db import AgenticSearchStore
-    from src.internal.servers.query_and_chat import tool_backend
-    from src.internal.servers.query_and_chat.models import SendToolMessageRequest
+    from src.internal.service.store_service import AgenticSearchStore
+    from src.internal.handler import tool_handler as tool_backend
+    from src.internal.schema.query_and_chat_schema import SendToolMessageRequest
 
     store = AgenticSearchStore(":memory:")
     router = tool_backend.create_tool_router(
@@ -231,7 +232,7 @@ async def test_send_tool_message_reports_truncation(monkeypatch):
         )
 
     monkeypatch.setattr(
-        "src.internal.servers.web.tool_agent_runner._run_tool_agent",
+        "src.internal.service.tool_agent_service._run_tool_agent",
         fake_run_tool_agent,
     )
     request = types.SimpleNamespace(
@@ -261,7 +262,7 @@ async def test_send_tool_message_reports_truncation(monkeypatch):
 @pytest.mark.asyncio
 async def test_generate_records_truncation_through_the_real_call_path():
     torch = pytest.importorskip("torch")
-    from src.model.serving import LocalServerManager
+    from src.internal.core.language_model.serving import LocalServerManager
 
     class _Tokenizer:
         pad_token_id = 0
@@ -298,7 +299,7 @@ async def test_generate_records_truncation_through_the_real_call_path():
 @pytest.mark.asyncio
 async def test_generate_records_nothing_when_it_finishes_in_time():
     torch = pytest.importorskip("torch")
-    from src.model.serving import LocalServerManager
+    from src.internal.core.language_model.serving import LocalServerManager
 
     class _Tokenizer:
         pad_token_id = 0

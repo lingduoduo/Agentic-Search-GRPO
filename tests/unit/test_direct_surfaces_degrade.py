@@ -8,18 +8,20 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.context.models import ContextDocument, ModelUnavailableError
-from src.internal.configs import load_app_settings
-from src.internal.db import AgenticSearchStore
-from src.internal.servers.query_and_chat import chat_backend
-from src.internal.servers.query_and_chat.chat_backend import (
+from src.internal.core.rag.models import ContextDocument, ModelUnavailableError
+from src.config import load_app_settings
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.handler import chat_handler as chat_backend
+from src.internal.handler.chat_handler import (
     CHAT_MODEL_UNAVAILABLE_MESSAGE,
     create_chat_router,
 )
-from src.internal.servers.query_and_chat.tool_backend import create_tool_router
+from src.internal.handler.tool_handler import create_tool_router
+import src.app.http.web_app as web_app
+from src.internal.service import web_search_flow_service
 
-APP = "src.internal.servers.web.app"
-TOOL_RUNNER = "src.internal.servers.web.tool_agent_runner._run_tool_agent"
+APP = "src.app.http.web_app"
+TOOL_RUNNER = "src.internal.service.tool_agent_service._run_tool_agent"
 
 
 async def _unavailable(*args, **kwargs):
@@ -76,6 +78,9 @@ def _send_tool(app, *, stream: bool):
 def test_tool_degrades_to_search_only_answer(monkeypatch):
     monkeypatch.setattr(TOOL_RUNNER, _unavailable)
     monkeypatch.setattr(f"{APP}._auto_search_pipeline", _fake_pipeline([]))
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
     app, store = _tool_app()
 
     resp = _send_tool(app, stream=False)
@@ -96,6 +101,9 @@ def test_tool_degrade_is_corpus_only_with_caller_acl(monkeypatch):
     monkeypatch.setattr(TOOL_RUNNER, _unavailable)
     calls: list = []
     monkeypatch.setattr(f"{APP}._auto_search_pipeline", _fake_pipeline(calls))
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
     app, _ = _tool_app()
 
     assert _send_tool(app, stream=False).status_code == 200
@@ -113,6 +121,9 @@ def test_tool_degrade_is_corpus_only_with_caller_acl(monkeypatch):
 def test_tool_stream_degrades(monkeypatch):
     monkeypatch.setattr(TOOL_RUNNER, _unavailable)
     monkeypatch.setattr(f"{APP}._auto_search_pipeline", _fake_pipeline([]))
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
     app, store = _tool_app()
 
     resp = _send_tool(app, stream=True)
@@ -135,6 +146,9 @@ def test_tool_other_errors_keep_error(monkeypatch, stream):
     monkeypatch.setattr(TOOL_RUNNER, explode)
     calls: list = []
     monkeypatch.setattr(f"{APP}._auto_search_pipeline", _fake_pipeline(calls))
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
     app, _ = _tool_app()
 
     resp = _send_tool(app, stream=stream)
@@ -156,6 +170,9 @@ def test_tool_fallback_failure_keeps_error(monkeypatch, stream):
         raise RuntimeError("retrieval server unreachable")
 
     monkeypatch.setattr(f"{APP}._auto_search_pipeline", pipeline_down)
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
     app, store = _tool_app()
 
     resp = _send_tool(app, stream=stream)
@@ -172,7 +189,7 @@ def test_tool_fallback_failure_keeps_error(monkeypatch, stream):
 
 def test_tool_degrade_acl_filters_private_document(monkeypatch):
     """Real fallback pipeline: a private row never reaches an anonymous caller."""
-    from src.context.search import SearchResult
+    from src.internal.core.rag.search_state import SearchResult
 
     rows = [
         ("Public", "ok", "http://r/pub", ["public"]),
@@ -193,7 +210,9 @@ def test_tool_degrade_acl_filters_private_document(monkeypatch):
             return None
 
     monkeypatch.setattr(TOOL_RUNNER, _unavailable)
-    monkeypatch.setattr("src.context.retrieval.search_runner.SearchClient", _Client)
+    monkeypatch.setattr(
+        "src.internal.core.rag.retrieval.search_runner.SearchClient", _Client
+    )
     app, _ = _tool_app()
 
     data = _send_tool(app, stream=False).json()
@@ -219,7 +238,9 @@ def test_tool_degrade_with_no_documents_says_so(monkeypatch):
             return None
 
     monkeypatch.setattr(TOOL_RUNNER, _unavailable)
-    monkeypatch.setattr("src.context.retrieval.search_runner.SearchClient", _Empty)
+    monkeypatch.setattr(
+        "src.internal.core.rag.retrieval.search_runner.SearchClient", _Empty
+    )
     app, _ = _tool_app()
 
     data = _send_tool(app, stream=False).json()
@@ -287,7 +308,7 @@ def test_chat_other_errors_keep_error(monkeypatch, stream):
         assert resp.json()["degraded"] is None
 
 
-PLAIN_RUNNER = "src.internal.servers.web.plain_chat_runner._run_plain_chat"
+PLAIN_RUNNER = "src.internal.service.plain_chat_service._run_plain_chat"
 
 
 def test_chat_stream_through_the_real_wrapper_streams_tokens(monkeypatch):

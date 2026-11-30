@@ -12,7 +12,7 @@ from botocore.credentials import Credentials, DeferredRefreshableCredentials
 from botocore.exceptions import NoCredentialsError
 from redis import asyncio as aioredis
 
-from src.internal.servers.redis import iam_auth
+from src.internal.extension.redis import iam_auth
 
 
 @pytest.fixture(autouse=True)
@@ -112,7 +112,7 @@ def test_async_credentials_run_off_event_loop(monkeypatch):
 
 
 def test_real_sync_primary_replica_and_async_connections(monkeypatch):
-    pools = importlib.import_module("src.internal.servers.redis.redis_pool")
+    pools = importlib.import_module("src.internal.extension.redis.redis_pool")
     monkeypatch.setattr(pools, "USE_REDIS_IAM_AUTH", True)
     for host in ["primary.example", "replica.example"]:
         pool = pools.RedisPool.create_pool(host=host, ssl_cert_reqs="none")
@@ -138,7 +138,7 @@ def test_real_sync_primary_replica_and_async_connections(monkeypatch):
 
 
 def test_non_iam_password_and_tls_compatibility(monkeypatch):
-    pools = importlib.import_module("src.internal.servers.redis.redis_pool")
+    pools = importlib.import_module("src.internal.extension.redis.redis_pool")
     monkeypatch.setattr(pools, "USE_REDIS_IAM_AUTH", False)
     conn = pools.RedisPool.create_pool(password="local-secret").make_connection()
     assert type(conn) is redis.Connection
@@ -193,7 +193,7 @@ def test_sdk_refreshable_credentials_renew_token(monkeypatch):
 
 
 def test_primary_and_replica_pool_initialization(monkeypatch):
-    pools = importlib.import_module("src.internal.servers.redis.redis_pool")
+    pools = importlib.import_module("src.internal.extension.redis.redis_pool")
     monkeypatch.setattr(pools, "USE_REDIS_IAM_AUTH", True)
     monkeypatch.setattr(pools, "REDIS_REPLICA_HOST", "replica.example")
     instance = object.__new__(pools.RedisPool)

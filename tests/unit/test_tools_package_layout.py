@@ -1,4 +1,4 @@
-"""Pins the consolidated tools package surface at src.internal.tools."""
+"""Pins the consolidated tools package surface at src.internal.core.tools."""
 
 import importlib
 
@@ -55,15 +55,15 @@ _SUBMODULES = (
 
 
 def test_framework_surface_re_exported_from_internal_tools():
-    mod = importlib.import_module("src.internal.tools")
+    mod = importlib.import_module("src.internal.core.tools")
     missing = [name for name in _RE_EXPORTS if not hasattr(mod, name)]
     assert missing == [], f"missing re-exports: {missing}"
 
 
 @pytest.mark.parametrize("name", _SUBMODULES)
 def test_submodule_lives_under_internal_tools(name):
-    module = importlib.import_module(f"src.internal.tools.{name}")
-    assert module.__name__ == f"src.internal.tools.{name}"
+    module = importlib.import_module(f"src.internal.core.tools.{name}")
+    assert module.__name__ == f"src.internal.core.tools.{name}"
 
 
 def test_legacy_src_tools_package_is_gone():
@@ -82,12 +82,12 @@ _CHAT_MODELS = (
 
 @pytest.mark.parametrize("name", _CHAT_MODELS)
 def test_chat_models_not_re_exported_from_tools(name):
-    """These belong to src.internal.chat.tool_models, not the tools package."""
-    mod = importlib.import_module("src.internal.tools")
+    """These belong to src.internal.core.chat.tool_models, not the tools package."""
+    mod = importlib.import_module("src.internal.core.tools")
     assert not hasattr(mod, name), f"{name} should not be re-exported here"
 
 
 @pytest.mark.parametrize("name", _CHAT_MODELS)
 def test_chat_models_importable_from_canonical_home(name):
-    mod = importlib.import_module("src.internal.chat.tool_models")
+    mod = importlib.import_module("src.internal.core.chat.tool_models")
     assert hasattr(mod, name)

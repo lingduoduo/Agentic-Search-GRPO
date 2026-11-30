@@ -5,15 +5,15 @@ fastmcp raises ``ValueError: Functions with **kwargs are not supported as
 tools`` for any function that only accepts **kwargs. dynamic._make_mcp_wrapper
 builds exactly such a function, so registering ANY real tool from the global
 tool_registry currently crashes _sync_all() (and thus the import of
-src.internal.mcp_server.api, which every other MCP test transitively imports).
+src.app.http.mcp_app, which every other MCP test transitively imports).
 """
 
 from __future__ import annotations
 
-from src.internal.db.store import AgenticSearchStore
-from src.internal.memory.tools import build_memory_registry
-from src.internal.mcp_server.tools import dynamic
-from src.internal.tools.registry import tool_registry
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.core.memory.tools import build_memory_registry
+from src.internal.handler.mcp_tools import dynamic
+from src.internal.core.tools.registry import tool_registry
 
 
 def test_sync_all_skips_unmirrorable_tool_without_raising():

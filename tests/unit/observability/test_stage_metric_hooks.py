@@ -10,11 +10,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from src.context.retrieval.client import SearchClient, SearchClientConfig
-from src.internal.cache import serving
-from src.internal.llm.interfaces import LLMConfig
-from src.internal.llm.providers import OpenAICompatibleLLM
-from src.internal.observability import stage_metrics as sm
+from src.internal.core.rag.retrieval.client import SearchClient, SearchClientConfig
+from src.internal.extension.cache import serving
+from src.internal.core.language_model.interfaces import LLMConfig
+from src.internal.core.language_model.providers import OpenAICompatibleLLM
+from src.internal.extension.observability import stage_metrics as sm
 
 
 class _FakeResponse:
@@ -55,7 +55,7 @@ class _FakeSession:
 def posts(monkeypatch) -> list:
     posts: list = []
     monkeypatch.setattr(
-        "src.context.retrieval.client.aiohttp.ClientSession",
+        "src.internal.core.rag.retrieval.client.aiohttp.ClientSession",
         lambda *, timeout: _FakeSession(posts),
     )
     return posts
@@ -148,7 +148,7 @@ def test_openai_compatible_complete_inside_generate_answer_is_the_answer(
 
 
 def test_generate_answer_is_marked_as_the_answer():
-    from src.context.pipeline import generate_answer
+    from src.internal.core.rag.retrieval_pipeline import generate_answer
 
     # The decorator is what files `generate_answer`'s LLM call as the answer.
     assert getattr(generate_answer, "__wrapped__", None) is not None
@@ -168,7 +168,7 @@ def test_openai_compatible_complete_without_usage_still_counts_the_call(
 
 
 def test_local_server_manager_generate_notes_token_lengths(request_scope):
-    from src.model.serving import LocalServerManager
+    from src.internal.core.language_model.serving import LocalServerManager
 
     manager = LocalServerManager.__new__(LocalServerManager)
     manager.model_path = "fake"

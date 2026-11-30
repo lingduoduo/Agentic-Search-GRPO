@@ -6,10 +6,10 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.internal.auth import generate_user_jwt_token
-from src.internal.configs import AppSettings, AuthSettings
-from src.internal.servers.oauth import OAUTH_PROVIDERS, OAuthSession
-from src.internal.servers.oauth.api import create_oauth_router
+from src.internal.service.auth import generate_user_jwt_token
+from src.config import AppSettings, AuthSettings
+from src.internal.service.oauth import OAUTH_PROVIDERS, OAuthSession
+from src.internal.handler.oauth_handler import create_oauth_router
 
 _ADMIN_ID = "admin-user"
 

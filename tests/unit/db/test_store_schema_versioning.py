@@ -7,8 +7,12 @@ import sqlite3
 
 import pytest
 
-from src.internal.db import UserRecord
-from src.internal.db.store import AgenticSearchStore, Migration, SchemaVersionError
+from src.internal.entity.record_entity import UserRecord
+from src.internal.service.store_service import (
+    AgenticSearchStore,
+    Migration,
+    SchemaVersionError,
+)
 
 
 def _store_class(version: int, migrations: dict[int, Migration]):

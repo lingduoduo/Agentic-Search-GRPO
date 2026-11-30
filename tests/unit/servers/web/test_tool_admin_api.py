@@ -6,12 +6,12 @@ import json
 
 from fastapi.testclient import TestClient
 
-from src.internal.auth import generate_user_jwt_token
-from src.internal.configs import AppSettings, AuthSettings
-from src.internal.db import UserRecord
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
-from src.internal.tools.base import ResultKind, ToolEffect
-from src.internal.tools.registry import tool_registry
+from src.internal.service.auth import generate_user_jwt_token
+from src.config import AppSettings, AuthSettings
+from src.internal.entity.record_entity import UserRecord
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
+from src.internal.core.tools.base import ResultKind, ToolEffect
+from src.internal.core.tools.registry import tool_registry
 
 _ADMIN = "admin"
 
@@ -64,7 +64,7 @@ def _make_app(tmp_path):
 
 def _clear_registry():
     """Snapshot and reset the global registry (both _entries and _api_registry)."""
-    from src.internal.tools.api import ApiToolRegistry
+    from src.internal.core.tools.api import ApiToolRegistry
 
     snap_entries = dict(tool_registry._entries)
     snap_api = tool_registry._api_registry
@@ -300,7 +300,7 @@ def test_list_tools_exposes_agent_callable_and_user_scoped(tmp_path):
     declare them, so a field absent from the model was silently discarded and no
     caller could tell an agent-callable tool from one withheld from agents.
     """
-    from src.internal.tools.base import FunctionTool
+    from src.internal.core.tools.base import FunctionTool
 
     snap = _clear_registry()
     try:
@@ -374,7 +374,7 @@ def test_discover_requires_auth(tmp_path):
 def test_discover_ranks_registered_tools(tmp_path):
     snap = _clear_registry()
     try:
-        from src.internal.tools.base import FunctionTool
+        from src.internal.core.tools.base import FunctionTool
 
         def _weather() -> str:
             return "sunny"

@@ -18,7 +18,7 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from src.internal.servers.license.api import create_license_router
+from src.internal.handler.license_handler import create_license_router
 
 
 def claim_endpoint(cloud_data_plane_url: str = "http://cloud.example"):
@@ -55,12 +55,12 @@ async def test_claiming_with_a_session_id_leaves_the_event_loop_thread_free() ->
         return response_carrying_a_license()
 
     with (
-        patch("src.internal.servers.license.api.requests.post", record_thread),
+        patch("src.internal.handler.license_handler.requests.post", record_thread),
         patch(
-            "src.internal.servers.license.api.verify_license_signature",
+            "src.internal.handler.license_handler.verify_license_signature",
             return_value=verified_payload(),
         ),
-        patch("src.internal.servers.license.api._save_license"),
+        patch("src.internal.handler.license_handler._save_license"),
     ):
         await claim_endpoint()(session_id="checkout-1", _=None)
 
@@ -76,16 +76,16 @@ async def test_refreshing_a_stored_license_leaves_the_event_loop_thread_free() -
         return response_carrying_a_license()
 
     with (
-        patch("src.internal.servers.license.api.requests.get", record_thread),
+        patch("src.internal.handler.license_handler.requests.get", record_thread),
         patch(
-            "src.internal.servers.license.api._load_license_data",
+            "src.internal.handler.license_handler._load_license_data",
             return_value="STORED-LICENSE",
         ),
         patch(
-            "src.internal.servers.license.api.verify_license_signature",
+            "src.internal.handler.license_handler.verify_license_signature",
             return_value=verified_payload(),
         ),
-        patch("src.internal.servers.license.api._save_license"),
+        patch("src.internal.handler.license_handler._save_license"),
     ):
         await claim_endpoint()(session_id=None, _=None)
 
@@ -96,14 +96,14 @@ async def test_refreshing_a_stored_license_leaves_the_event_loop_thread_free() -
 async def test_the_claimed_license_is_still_verified_and_stored() -> None:
     with (
         patch(
-            "src.internal.servers.license.api.requests.post",
+            "src.internal.handler.license_handler.requests.post",
             return_value=response_carrying_a_license(),
         ),
         patch(
-            "src.internal.servers.license.api.verify_license_signature",
+            "src.internal.handler.license_handler.verify_license_signature",
             return_value=verified_payload(),
         ) as verify,
-        patch("src.internal.servers.license.api._save_license") as save,
+        patch("src.internal.handler.license_handler._save_license") as save,
     ):
         result = await claim_endpoint()(session_id="checkout-1", _=None)
 
@@ -119,7 +119,7 @@ async def test_an_unreachable_license_server_still_becomes_a_502() -> None:
     from fastapi import HTTPException
 
     with patch(
-        "src.internal.servers.license.api.requests.post",
+        "src.internal.handler.license_handler.requests.post",
         side_effect=requests_module.ConnectionError("refused"),
     ):
         with pytest.raises(HTTPException) as raised:

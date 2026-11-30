@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.internal.feedback.runtime import deterministic_capture, redact_text
+from src.internal.service.feedback_service import deterministic_capture, redact_text
 
 
 def test_redact_text_masks_common_secret_shapes():

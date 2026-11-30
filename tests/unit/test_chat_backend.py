@@ -1,4 +1,4 @@
-"""Unit tests for src.internal.servers.query_and_chat.chat_backend."""
+"""Unit tests for src.internal.handler.chat_handler."""
 
 from __future__ import annotations
 
@@ -8,12 +8,13 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.internal.auth import AuthenticatedUser
-from src.internal.cache.interface import InMemoryCache
-from src.internal.db import AgenticSearchStore, UserRecord
-from src.internal.memory.working import SessionMemoryState, load_state, save_state
-from src.internal.servers.query_and_chat import chat_backend
-from src.internal.servers.query_and_chat.chat_backend import create_chat_router
+from src.internal.service.auth import AuthenticatedUser
+from src.internal.extension.cache.interface import InMemoryCache
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import UserRecord
+from src.internal.core.memory.working import SessionMemoryState, load_state, save_state
+from src.internal.handler import chat_handler as chat_backend
+from src.internal.handler.chat_handler import create_chat_router
 
 _USER_ID = "u-test-1"
 _USER = AuthenticatedUser(id=_USER_ID, email="test@example.com")
@@ -31,7 +32,7 @@ def store() -> AgenticSearchStore:
 def client(store: AgenticSearchStore, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     """TestClient with a real store and a patched-in authenticated user."""
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.chat_backend.resolve_active_user",
+        "src.internal.handler.chat_handler.resolve_active_user",
         lambda _request, _store: _USER,
     )
     app = FastAPI()
@@ -45,7 +46,7 @@ def anon_client(
 ) -> TestClient:
     """TestClient where every request appears anonymous."""
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.chat_backend.resolve_active_user",
+        "src.internal.handler.chat_handler.resolve_active_user",
         lambda _request, _store: _ANON,
     )
     app = FastAPI()
@@ -262,7 +263,7 @@ def test_send_chat_message_no_model_returns_400():
 
 
 def test_send_chat_message_streams_answer_then_done(monkeypatch):
-    from src.internal.servers.query_and_chat import chat_backend
+    from src.internal.handler import chat_handler as chat_backend
 
     async def fake_run_plain_chat(message, *, on_turn=None, **kw):
         return f"echo: {message}"
@@ -287,7 +288,7 @@ def test_send_chat_message_streams_answer_then_done(monkeypatch):
 
 def test_chat_stream_sets_proxy_buffering_headers(monkeypatch):
     """A buffering reverse proxy would otherwise deliver the stream in one lump."""
-    from src.internal.servers.query_and_chat import chat_backend
+    from src.internal.handler import chat_handler as chat_backend
 
     async def fake_run_plain_chat(message, *, on_turn=None, **kw):
         return "ok"
@@ -323,7 +324,7 @@ def _client_with(
     memory_history_tokens=None,
 ):
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.chat_backend.resolve_active_user",
+        "src.internal.handler.chat_handler.resolve_active_user",
         lambda _request, _store: _USER,
     )
     app = FastAPI()
@@ -348,18 +349,16 @@ def _capture_plain_chat(monkeypatch):
         captured.append(list(history))
         return "ok"
 
-    monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.chat_backend._run_plain_chat", fake_run
-    )
+    monkeypatch.setattr("src.internal.handler.chat_handler._run_plain_chat", fake_run)
     return captured
 
 
 def test_send_chat_flag_off_hands_runner_last_forty(store, monkeypatch):
-    from src.internal.cache.interface import InMemoryCache
-    from src.internal.memory.working import SessionMemoryState, save_state
+    from src.internal.extension.cache.interface import InMemoryCache
+    from src.internal.core.memory.working import SessionMemoryState, save_state
 
     cache = InMemoryCache()
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", cache)
+    monkeypatch.setattr("src.internal.extension.cache.interface._default_cache", cache)
     session_id, records = _seed_long(store)
     save_state(
         cache,
@@ -379,17 +378,17 @@ def test_send_chat_flag_off_hands_runner_last_forty(store, monkeypatch):
 
 
 def test_send_chat_flag_on_prepends_stored_summary(store, monkeypatch):
-    from src.internal.cache.interface import InMemoryCache
-    from src.internal.memory.working import (
+    from src.internal.extension.cache.interface import InMemoryCache
+    from src.internal.core.memory.working import (
         SUMMARY_PREFIX,
         SessionMemoryState,
         save_state,
     )
 
     cache = InMemoryCache()
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", cache)
+    monkeypatch.setattr("src.internal.extension.cache.interface._default_cache", cache)
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.chat_backend.schedule_compression",
+        "src.internal.handler.chat_handler.schedule_compression",
         lambda wm, **kw: None,
     )
     session_id, records = _seed_long(store)
@@ -411,9 +410,11 @@ def test_send_chat_flag_on_prepends_stored_summary(store, monkeypatch):
 
 
 def test_send_chat_schedules_compression(store, monkeypatch):
-    from src.internal.cache.interface import InMemoryCache
+    from src.internal.extension.cache.interface import InMemoryCache
 
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", InMemoryCache())
+    monkeypatch.setattr(
+        "src.internal.extension.cache.interface._default_cache", InMemoryCache()
+    )
     session_id, _ = _seed_long(store)
     _capture_plain_chat(monkeypatch)
     scheduled: list = []
@@ -432,7 +433,7 @@ def test_send_chat_schedules_compression(store, monkeypatch):
         return None
 
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.chat_backend.schedule_compression",
+        "src.internal.handler.chat_handler.schedule_compression",
         fake_schedule,
     )
     sentinel = object()
@@ -485,10 +486,12 @@ def test_send_chat_passes_the_token_budget(store, monkeypatch):
 def test_send_chat_compresses_only_when_direct_compression_is_on(
     store, monkeypatch, compression
 ):
-    from src.internal.cache.interface import InMemoryCache
-    from src.internal.servers.query_and_chat import chat_backend
+    from src.internal.extension.cache.interface import InMemoryCache
+    from src.internal.handler import chat_handler as chat_backend
 
-    monkeypatch.setattr("src.internal.cache.interface._default_cache", InMemoryCache())
+    monkeypatch.setattr(
+        "src.internal.extension.cache.interface._default_cache", InMemoryCache()
+    )
     session_id = _seed_sized(store, 10)
     _capture_plain_chat(monkeypatch)
     tasks: list = []

@@ -9,9 +9,9 @@ from unittest.mock import MagicMock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.internal.servers.retrieval.optimize_router import create_optimize_router
-from src.internal.retrieval.backends.base import RetrievalResult
-from src.internal.retrieval.service import RetrievalService
+from src.internal.handler.retrieval_optimize_handler import create_optimize_router
+from src.internal.core.retrievers.backends.base import RetrievalResult
+from src.internal.core.retrievers.service import RetrievalService
 
 
 def _make_app() -> TestClient:
@@ -34,7 +34,7 @@ def test_bm25_tune_returns_params(tmp_path):
     mock_svc.search.return_value = ([MagicMock(doc_id="d1")], "hybrid")
 
     with patch(
-        "src.internal.servers.retrieval.optimize_router._make_service",
+        "src.internal.handler.retrieval_optimize_handler._make_service",
         return_value=mock_svc,
     ):
         resp = client.post(
@@ -55,7 +55,7 @@ def test_fusion_weights_endpoint(tmp_path):
     mock_svc.search.return_value = ([MagicMock(doc_id="d1")], "hybrid")
 
     with patch(
-        "src.internal.servers.retrieval.optimize_router._make_service",
+        "src.internal.handler.retrieval_optimize_handler._make_service",
         return_value=mock_svc,
     ):
         resp = client.post(
@@ -88,7 +88,8 @@ def test_bm25_endpoint_evaluates_real_candidate_configuration(tmp_path):
 
     with (
         patch(
-            "src.internal.retrieval.service._build_backend", side_effect=backend_factory
+            "src.internal.core.retrievers.service._build_backend",
+            side_effect=backend_factory,
         ),
         patch.object(
             RetrievalService, "from_env", wraps=RetrievalService.from_env
@@ -113,7 +114,9 @@ def test_fusion_endpoint_selects_nonfirst_weight_using_real_service(tmp_path):
     backend.search_sparse.return_value = [_result(f"bad{i}") for i in range(12)]
     backend.search_dense.return_value = [_result("d1")]
     with (
-        patch("src.internal.retrieval.service._build_backend", return_value=backend),
+        patch(
+            "src.internal.core.retrievers.service._build_backend", return_value=backend
+        ),
         patch.object(
             RetrievalService, "from_env", wraps=RetrievalService.from_env
         ) as factory,

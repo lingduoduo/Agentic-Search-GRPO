@@ -7,9 +7,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from src.internal.retrieval.backends.base import RetrievalResult
-from src.internal.retrieval.fusion import weighted_rrf_fuse
-from src.internal.retrieval.fusion_learner import (
+from src.internal.core.retrievers.backends.base import RetrievalResult
+from src.internal.core.retrievers.fusion import weighted_rrf_fuse
+from src.internal.core.retrievers.fusion_learner import (
     FusionLearner,
     FusionWeights,
 )

@@ -175,7 +175,7 @@ pip install -r requirements.txt
 `requirements.txt` is the serving baseline, and it is what the container image installs. Three companion files add what serving does not need. Install them on top of it as required:
 
 ```bash
-pip install -r requirements-retrieval-heavy.txt   # faiss-cpu + pyserini, for the FAISS/BM25 backends of retrieval/server.py
+pip install -r requirements-retrieval-heavy.txt   # faiss-cpu + pyserini, for the FAISS/BM25 backends of app/http/retrieval_server.py
 pip install -r requirements-training.txt          # datasets/pyarrow for examples/
 pip install -r requirements-unit-test.txt         # what CI installs for the unit tests
 ```
@@ -211,7 +211,7 @@ Start each service in a separate terminal from the repository root.
 **Simplest: skip this step.** The bundled corpora are static, so the API can serve one itself. Start the API in step 2 with `AGENTIC_SEARCH_EMBEDDED_RETRIEVAL` set:
 
 ```bash
-AGENTIC_SEARCH_EMBEDDED_RETRIEVAL=demo PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+AGENTIC_SEARCH_EMBEDDED_RETRIEVAL=demo PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 It takes the same corpus values as `--corpus` below, or a `.jsonl` path. It serves TF-IDF only, at `/retrieval/retrieve` on the API, and refuses callers from other hosts. If the API runs on a port other than 7860, set `AGENTIC_SEARCH_WEB_PORT` to match.
@@ -219,7 +219,7 @@ It takes the same corpus values as `--corpus` below, or a `.jsonl` path. It serv
 **Or run a separate retrieval server**, for hybrid retrieval or a server several processes share. Run it on port **8001**, where the API looks for it by default:
 
 ```bash
-python3 -m src.internal.servers.retrieval.demo --corpus demo
+python3 -m src.app.http.retrieval_demo --corpus demo
 ```
 
 To change what it serves, pick a server and a corpus.
@@ -228,8 +228,8 @@ To change what it serves, pick a server and a corpus.
 
 | Module | Retrieval | Notes |
 |--------|-----------|-------|
-| `src.internal.servers.retrieval.demo` | TF-IDF | No model download |
-| `src.internal.servers.retrieval.hybrid` | Dense e5 + TF-IDF, fused with RRF | Downloads e5 on first start; `--no-dense` runs TF-IDF only |
+| `src.app.http.retrieval_demo` | TF-IDF | No model download |
+| `src.app.http.retrieval_hybrid` | Dense e5 + TF-IDF, fused with RRF | Downloads e5 on first start; `--no-dense` runs TF-IDF only |
 
 **Corpus** (required, exactly one):
 
@@ -244,7 +244,7 @@ To add a BEIR benchmark corpus, install `beir` and run the converter. It registe
 
 ```bash
 python3 -m examples.beir_to_corpus --dataset nfcorpus
-python3 -m src.internal.servers.retrieval.demo --corpus nfcorpus
+python3 -m src.app.http.retrieval_demo --corpus nfcorpus
 ```
 
 Admins can also manage datasets on the UI's `/space/datasets` pages (`/api/datasets`). A dataset created there, or a registered corpus imported there, keeps its documents in the API's SQLite store. Each change writes the enabled documents to `data/datasets/<name>.jsonl` and registers that file in `data/corpora.json` under the dataset's name, so `--corpus <name>` serves it. The in-process retriever (`AGENTIC_SEARCH_EMBEDDED_RETRIEVAL`) rebuilds right away; a separate retrieval server picks up changes when it restarts. Deleting an imported dataset registers its original file again. Documents are added by uploading `.jsonl` files (one document per line, as in a corpus file) or `.txt`/`.md` files (split into passages of about 300 words); uploads are processed in the background and `GET /api/datasets/{name}/documents/batch/{batch}` reports each file's status. `POST /api/datasets/{name}/hit` runs a search test against that dataset alone (its enabled documents, with the TF-IDF retriever, whatever the retrieval server serves), and `GET /api/datasets/{name}/queries` lists the latest search-test queries.
@@ -253,8 +253,8 @@ Admins can also manage datasets on the UI's `/space/datasets` pages (`/api/datas
 
 | Service | Command | API variable |
 |---------|---------|--------------|
-| Cross-encoder reranker: reranks retrieved documents before display | `python3 -m src.internal.servers.retrieval.rerank --port 8002` | `AGENTIC_SEARCH_RERANK_URL=http://localhost:8002/rerank` |
-| Browser web search: fallback for the `web_search` tool when SerpAPI fails | `python3 -m src.internal.servers.web_search.browser --port 8003` | `AGENTIC_SEARCH_BROWSER_SEARCH_URL=http://localhost:8003/retrieve` |
+| Cross-encoder reranker: reranks retrieved documents before display | `python3 -m src.app.http.retrieval_rerank --port 8002` | `AGENTIC_SEARCH_RERANK_URL=http://localhost:8002/rerank` |
+| Browser web search: fallback for the `web_search` tool when SerpAPI fails | `python3 -m src.app.http.web_search_browser --port 8003` | `AGENTIC_SEARCH_BROWSER_SEARCH_URL=http://localhost:8003/retrieve` |
 
 The browser search server needs no API key, but it is slow. It runs only on the host: it wraps the `playwright-cli` binary, which is not a pip package and is not in the container image, and it refuses to start without it. The `/api/agent` search route also has a browser step, but nothing sets its URL from the environment yet.
 
@@ -263,7 +263,7 @@ The browser search server needs no API key, but it is slow. It runs only on the 
 The FastAPI backend runs on port **7860**:
 
 ```bash
-PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 With optional services, set their variables on the same command:
@@ -271,7 +271,7 @@ With optional services, set their variables on the same command:
 ```bash
 AGENTIC_SEARCH_RERANK_URL=http://localhost:8002/rerank \
 AGENTIC_SEARCH_BROWSER_SEARCH_URL=http://localhost:8003/retrieve \
-PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 ### 3. Web UI (optional)
@@ -353,7 +353,7 @@ Every call's arguments are validated against the tool's full JSON Schema, includ
 ### Built-in public data tools
 
 The tool agent ships nine keyless public data-source tools, seeded by
-`src/internal/tools/public_data/`. They need no API keys or configuration:
+`src/internal/core/tools/public_data/`. They need no API keys or configuration:
 
 | Tool | Source |
 | --- | --- |

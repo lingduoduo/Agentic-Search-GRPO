@@ -61,7 +61,7 @@ def test_requirements_declare_httpx_and_not_httpx2():
 
 
 def test_mcp_extra_declares_httpx():
-    """`pip install .[mcp]` must bring the client src/internal/mcp_server imports."""
+    """`pip install .[mcp]` must bring the client the MCP server modules import."""
     project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
     mcp_extra = project["optional-dependencies"]["mcp"]
 

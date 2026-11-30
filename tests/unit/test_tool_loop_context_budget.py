@@ -21,8 +21,8 @@ from __future__ import annotations
 
 import asyncio
 
-from src.agents import ToolAgentLoop, ToolAgentLoopConfig
-from src.internal.tools.base import FunctionTool
+from src.internal.core.agent import ToolAgentLoop, ToolAgentLoopConfig
+from src.internal.core.tools.base import FunctionTool
 
 _BIG = "X" * 400
 

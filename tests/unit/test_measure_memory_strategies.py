@@ -9,7 +9,7 @@ from examples.measure_memory_strategies import (
     run_strategy,
     score,
 )
-from src.internal.memory.working import SUMMARY_PREFIX
+from src.internal.core.memory.working import SUMMARY_PREFIX
 
 
 def _words(text: str) -> int:

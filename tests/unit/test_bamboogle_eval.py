@@ -11,7 +11,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 pytest.importorskip("torch")
-from src.model.post_training.eval.bamboogle import (
+from src.training.post_training.eval.bamboogle import (
     contains_match,
     evaluate_bamboogle,
     exact_match,
@@ -21,7 +21,7 @@ from src.model.post_training.eval.bamboogle import (
     _make_judge_fn,
     _to_loop_output,
 )
-from src.agents.core.base import AgentLoopOutput
+from src.internal.core.agent.core.base import AgentLoopOutput
 
 
 # ---------------------------------------------------------------------------
@@ -236,7 +236,8 @@ class _WrongAgent:
 
 
 @patch(
-    "src.model.post_training.eval.bamboogle.load_bamboogle", return_value=_FAKE_DATASET
+    "src.training.post_training.eval.bamboogle.load_bamboogle",
+    return_value=_FAKE_DATASET,
 )
 def test_evaluate_perfect_agent(mock_load, tmp_path):
     summary, rows = evaluate_bamboogle(
@@ -252,7 +253,8 @@ def test_evaluate_perfect_agent(mock_load, tmp_path):
 
 
 @patch(
-    "src.model.post_training.eval.bamboogle.load_bamboogle", return_value=_FAKE_DATASET
+    "src.training.post_training.eval.bamboogle.load_bamboogle",
+    return_value=_FAKE_DATASET,
 )
 def test_evaluate_wrong_agent(mock_load, tmp_path):
     summary, rows = evaluate_bamboogle(
@@ -266,7 +268,8 @@ def test_evaluate_wrong_agent(mock_load, tmp_path):
 
 
 @patch(
-    "src.model.post_training.eval.bamboogle.load_bamboogle", return_value=_FAKE_DATASET
+    "src.training.post_training.eval.bamboogle.load_bamboogle",
+    return_value=_FAKE_DATASET,
 )
 def test_evaluate_writes_jsonl(mock_load, tmp_path):
     out = tmp_path / "sub" / "out.jsonl"
@@ -280,10 +283,14 @@ def test_evaluate_writes_jsonl(mock_load, tmp_path):
 
 
 @patch(
-    "src.model.post_training.eval.bamboogle.load_bamboogle", return_value=_FAKE_DATASET
+    "src.training.post_training.eval.bamboogle.load_bamboogle",
+    return_value=_FAKE_DATASET,
 )
 def test_evaluate_with_reward_fn(mock_load, tmp_path):
-    from src.model.post_training.reward import SearchRewardFunction, SearchRewardConfig
+    from src.training.post_training.reward import (
+        SearchRewardFunction,
+        SearchRewardConfig,
+    )
 
     reward_fn = SearchRewardFunction(SearchRewardConfig.sparse_final_only())
     summary, rows = evaluate_bamboogle(
@@ -302,7 +309,8 @@ def test_evaluate_with_reward_fn(mock_load, tmp_path):
 
 
 @patch(
-    "src.model.post_training.eval.bamboogle.load_bamboogle", return_value=_FAKE_DATASET
+    "src.training.post_training.eval.bamboogle.load_bamboogle",
+    return_value=_FAKE_DATASET,
 )
 def test_evaluate_parallel_same_results(mock_load, tmp_path):
     """Concurrency > 1 must produce identical results to concurrency=1."""
@@ -318,7 +326,8 @@ def test_evaluate_parallel_same_results(mock_load, tmp_path):
 
 
 @patch(
-    "src.model.post_training.eval.bamboogle.load_bamboogle", return_value=_FAKE_DATASET
+    "src.training.post_training.eval.bamboogle.load_bamboogle",
+    return_value=_FAKE_DATASET,
 )
 def test_resume_skips_completed(mock_load, tmp_path):
     """With resume=True, already-completed examples are skipped."""
@@ -360,7 +369,8 @@ def test_resume_skips_completed(mock_load, tmp_path):
 
 
 @patch(
-    "src.model.post_training.eval.bamboogle.load_bamboogle", return_value=_FAKE_DATASET
+    "src.training.post_training.eval.bamboogle.load_bamboogle",
+    return_value=_FAKE_DATASET,
 )
 def test_resume_false_reruns_all(mock_load, tmp_path):
     """With resume=False (default), all examples run even if output exists."""
@@ -401,7 +411,7 @@ def test_resume_false_reruns_all(mock_load, tmp_path):
 
 def test_write_summary_json(tmp_path):
     from examples.run_bamboogle_eval import write_summary_json
-    from src.model.post_training.eval.bamboogle import BamboogleSummary
+    from src.training.post_training.eval.bamboogle import BamboogleSummary
 
     out = tmp_path / "bamboogle_results.jsonl"
     summary = BamboogleSummary(
@@ -424,7 +434,8 @@ def test_write_summary_json(tmp_path):
 
 
 @patch(
-    "src.model.post_training.eval.bamboogle.load_bamboogle", return_value=_FAKE_DATASET
+    "src.training.post_training.eval.bamboogle.load_bamboogle",
+    return_value=_FAKE_DATASET,
 )
 def test_summary_splits_the_reward_by_side(mock_load, tmp_path):
     """The reward's retrieval side and generation side are averaged apart, so
@@ -447,7 +458,7 @@ def test_summary_splits_the_reward_by_side(mock_load, tmp_path):
                 "total": 0.7,
             }
 
-    from src.model.post_training.eval.bamboogle import evaluate_bamboogle
+    from src.training.post_training.eval.bamboogle import evaluate_bamboogle
 
     summary, _ = evaluate_bamboogle(
         _Agent(), limit=2, output_path=None, verbose=False, reward_fn=_RewardFn()
@@ -460,11 +471,15 @@ def test_summary_splits_the_reward_by_side(mock_load, tmp_path):
 
 
 @patch(
-    "src.model.post_training.eval.bamboogle.load_bamboogle", return_value=_FAKE_DATASET
+    "src.training.post_training.eval.bamboogle.load_bamboogle",
+    return_value=_FAKE_DATASET,
 )
 def test_evaluate_reward_uses_gold_list(mock_load):
     """judge_fn must check against all gold answers, not just the first."""
-    from src.model.post_training.reward import SearchRewardFunction, SearchRewardConfig
+    from src.training.post_training.reward import (
+        SearchRewardFunction,
+        SearchRewardConfig,
+    )
 
     dataset = [
         {
@@ -530,13 +545,13 @@ def _eval_args(**overrides):
 
 
 def test_server_manager_comes_from_the_serving_factory(monkeypatch):
-    """The backend choice belongs to src.model.serving, not to this script.
+    """The backend choice belongs to src.internal.core.language_model.serving, not to this script.
 
     The script used to import the manager classes from another example module
     and construct them by hand, so a change to the factory's selection rules
     reached run_agentic_search and skipped this benchmark.
     """
-    import src.model.serving as serving
+    import src.internal.core.language_model.serving as serving
     from examples.run_bamboogle_eval import build_server_manager_from_args
 
     calls: list[dict] = []
@@ -559,7 +574,10 @@ def test_server_manager_comes_from_the_serving_factory(monkeypatch):
 
 def test_server_manager_selection_matches_the_cli_flags():
     from examples.run_bamboogle_eval import build_server_manager_from_args
-    from src.model.serving import LocalServerManager, OpenAIServerManager
+    from src.internal.core.language_model.serving import (
+        LocalServerManager,
+        OpenAIServerManager,
+    )
 
     remote = build_server_manager_from_args(_eval_args(), _Tokenizer())
     assert isinstance(remote, OpenAIServerManager)
@@ -616,7 +634,7 @@ def test_search_loop_resolves_through_the_agent_registry(monkeypatch):
     swapped implementation behind the ``search`` alias) reached the CLI and
     skipped the benchmark.
     """
-    import src.agents.core.base as agent_base
+    import src.internal.core.agent.core.base as agent_base
     from examples.run_bamboogle_eval import build_search_loop
 
     resolved: list[str] = []

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.agents.core.state import AgentState
+from src.internal.core.agent.core.state import AgentState
 
 
 def test_dead_memory_fields_removed():

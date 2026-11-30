@@ -10,8 +10,8 @@ import contextlib
 
 import pytest
 
-from src.internal.hooks import lifecycle as hooks_lifecycle
-from src.internal.memory import lifecycle as memory_lifecycle
+from src.internal.task import hook_lifecycle_task as hooks_lifecycle
+from src.internal.core.memory import lifecycle as memory_lifecycle
 
 
 @pytest.fixture(autouse=True)

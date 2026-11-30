@@ -6,9 +6,9 @@ from datetime import timezone
 
 import pytest
 
-from src.agents import ApprovalDecision, ToolAgentLoop, ToolAgentLoopConfig
-from src.agents.core.state import TaskStatus
-from src.internal.tools import FunctionTool, ToolEffect
+from src.internal.core.agent import ApprovalDecision, ToolAgentLoop, ToolAgentLoopConfig
+from src.internal.core.agent.core.state import TaskStatus
+from src.internal.core.tools import FunctionTool, ToolEffect
 
 
 class _Tokenizer:

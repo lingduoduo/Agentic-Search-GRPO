@@ -1,15 +1,15 @@
 import asyncio
 
-from src.internal.db.models import UserRecord
-from src.internal.db.store import AgenticSearchStore
-from src.internal.llm.model_response import (
+from src.internal.entity.record_entity import UserRecord
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.core.language_model.model_response import (
     ChatCompletionDeltaToolCall,
     Delta,
     FunctionCall,
     ModelResponseStream,
     StreamingChoice,
 )
-from src.internal.memory import service
+from src.internal.core.memory import service
 
 
 class _FakeConfig:

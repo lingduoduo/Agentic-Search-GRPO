@@ -9,12 +9,10 @@ from __future__ import annotations
 
 import pytest
 
-from src.context.models import ContextDocument
-from src.internal.servers.web.app import (
-    _documents_from_search_pages,
-    _run_hybrid_search,
-)
-from src.internal.tools.search import SearchPage
+from src.internal.core.rag.models import ContextDocument
+from src.app.http.web_app import _run_hybrid_search
+from src.internal.service.web_search_flow_service import _documents_from_search_pages
+from src.internal.core.tools.search import SearchPage
 
 
 async def _passthrough_fetch(pages, **_kwargs):
@@ -36,12 +34,15 @@ async def _run_auto(monkeypatch, *, serpapi_pages, browser_docs, browser_url):
             raise AssertionError("browser must not be called when SerpAPI succeeds")
         return browser_docs
 
-    monkeypatch.setattr("src.internal.servers.web.app.search_tool", fake_search_tool)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.fetch_pages_concurrently", _passthrough_fetch
+        "src.internal.service.web_search_flow_service.search_tool", fake_search_tool
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app._run_browser_search", fake_browser
+        "src.internal.service.web_search_flow_service.fetch_pages_concurrently",
+        _passthrough_fetch,
+    )
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service._run_browser_search", fake_browser
     )
 
     return await _run_hybrid_search(

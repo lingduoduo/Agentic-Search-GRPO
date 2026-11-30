@@ -26,7 +26,7 @@ from examples.run_domain_relevance_eval import (
     _finite,
     _mean,
 )
-from src.internal.retrieval.domain_eval import (
+from src.internal.core.retrievers.domain_eval import (
     DEFAULT_SOURCE_LABELS_PATH,
     DiskCache,
     SourceLabelledQuery,
@@ -35,12 +35,12 @@ from src.internal.retrieval.domain_eval import (
     load_source_labels,
     run_source_query,
 )
-from src.internal.tools.search import (
+from src.internal.core.tools.search import (
     prepare_domain_query,
     restricted_query,
     search_tool,
 )
-from src.model.post_training.eval.stats import cliffs_delta, paired_permutation_p
+from src.training.post_training.eval.stats import cliffs_delta, paired_permutation_p
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 # Own cache, so all three arms are fetched in one time window.

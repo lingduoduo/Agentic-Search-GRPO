@@ -3,8 +3,10 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.internal.servers.web.debug_router import create_debug_router
-from src.internal.servers.web.request_capture_store import RequestCaptureStore
+from src.internal.handler.debug_handler import create_debug_router
+from src.internal.extension.observability.request_capture_store_extension import (
+    RequestCaptureStore,
+)
 
 
 def _app_with_store(store: RequestCaptureStore) -> FastAPI:

@@ -7,13 +7,13 @@ from unittest.mock import MagicMock, patch
 import pytest
 import requests
 
-from src.context.models import LLMTimeoutError, ModelUnavailableError
-from src.context.structured_output import (
+from src.internal.core.rag.models import LLMTimeoutError, ModelUnavailableError
+from src.internal.core.rag.structured_output import (
     SchemaUnsupportedError,
     StructuredOutputRequest,
 )
-from src.internal.llm.interfaces import LLMConfig
-from src.internal.llm.providers import OpenAICompatibleLLM
+from src.internal.core.language_model.interfaces import LLMConfig
+from src.internal.core.language_model.providers import OpenAICompatibleLLM
 
 
 def test_llm_timeout_is_a_model_unavailable_error():
@@ -22,7 +22,7 @@ def test_llm_timeout_is_a_model_unavailable_error():
 
 
 def test_model_unavailable_error_is_exported_with_llm_timeout_error():
-    import src.context as context
+    import src.internal.core.rag as context
 
     assert context.ModelUnavailableError is context.models.ModelUnavailableError
     assert "ModelUnavailableError" in context.__all__

@@ -39,7 +39,7 @@ services — you pick by *who is driving*:
 They are alternative front doors, not layers that call each other: the CLI is
 *your* door, MCP is the *agent's* door ([docs/mcp.md](mcp.md)), the Web UI is the
 *browser* door. All three ultimately reach the same routers and services (e.g.
-memory converges on `src/internal/memory/service.py`).
+memory converges on `src/internal/core/memory/service.py`).
 
 ## Prerequisites
 
@@ -47,10 +47,10 @@ The CLI talks to a **running backend** (it is a client, not a standalone tool):
 
 ```bash
 # terminal 1 — retrieval server (see the main README for options)
-python3 -m src.internal.servers.retrieval.demo --corpus demo
+python3 -m src.app.http.retrieval_demo --corpus demo
 
 # terminal 2 — web backend on :7860 (the CLI's default target)
-PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 ## Build
@@ -209,7 +209,7 @@ pointed elsewhere.
 ### `cli/models/events.go` was reconstructed
 
 This file **was not in git history**. The bare `models/` rule in `.gitignore`
-(meant for the ML checkpoints in `src/model/models/`) matches *any* directory
+(meant for the ML checkpoints in `models/` checkpoint directories) matches *any* directory
 named `models` at any depth, so it silently excluded `cli/models/events.go`. The
 file existed in exactly one working copy and nowhere else — not on any branch,
 not in any worktree. Two consequences:

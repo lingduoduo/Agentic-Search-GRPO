@@ -1,4 +1,4 @@
-"""Tests for src/servers/query_and_chat."""
+"""Tests for the search, chat and query handlers (src/internal/handler/)."""
 
 from __future__ import annotations
 
@@ -7,20 +7,20 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from src.internal.auth import generate_user_jwt_token
-from src.internal.configs import AppSettings
-from src.internal.configs import AuthSettings
-from src.internal.db import AgenticSearchStore
-from src.internal.db.models import UserRecord
-from src.context.search import SearchResult
-from src.internal.servers.query_and_chat.models import SearchDocWithContent
-from src.internal.servers.query_and_chat.models import SendSearchQueryRequest
-from src.internal.servers.query_and_chat.streaming_models import SearchErrorPacket
-from src.internal.servers.query_and_chat.streaming_models import SearchQueriesPacket
-from src.internal.servers.query_and_chat.token_limit import check_message_rate_limit
-from src.internal.servers.query_and_chat.token_limit import reset_rate_limit
-from src.internal.servers.web.app import SearchExperienceSettings
-from src.internal.servers.web.app import create_web_app
+from src.internal.service.auth import generate_user_jwt_token
+from src.config import AppSettings
+from src.config import AuthSettings
+from src.internal.service.store_service import AgenticSearchStore
+from src.internal.entity.record_entity import UserRecord
+from src.internal.core.rag.search_state import SearchResult
+from src.internal.schema.query_and_chat_schema import SearchDocWithContent
+from src.internal.schema.query_and_chat_schema import SendSearchQueryRequest
+from src.internal.schema.query_and_chat_streaming_schema import SearchErrorPacket
+from src.internal.schema.query_and_chat_streaming_schema import SearchQueriesPacket
+from src.internal.service.token_limit_service import check_message_rate_limit
+from src.internal.service.token_limit_service import reset_rate_limit
+from src.app.http.web_app import SearchExperienceSettings
+from src.app.http.web_app import create_web_app
 
 _ADMIN_ID = "admin-user"
 _USER_ID = "regular-user"
@@ -123,7 +123,7 @@ def test_reset_clears_window():
 
 
 # ---------------------------------------------------------------------------
-# search_backend (via web app)
+# search_handler (via web app)
 # ---------------------------------------------------------------------------
 
 
@@ -139,7 +139,7 @@ class _StubLLM:
 
 def test_search_flow_classification_uses_llm_content(tmp_path, monkeypatch):
     """A configured LLM drives the result from the query content, not a constant."""
-    import src.internal.servers.query_and_chat.search_backend as sb
+    import src.internal.handler.search_handler as sb
 
     client, store = _admin_client(tmp_path)
 
@@ -165,7 +165,7 @@ def test_search_flow_classification_uses_llm_content(tmp_path, monkeypatch):
 
 def test_search_flow_classification_no_llm_defaults_to_chat(tmp_path, monkeypatch):
     """With no LLM configured, the endpoint defaults to chat instead of guessing."""
-    import src.internal.servers.query_and_chat.search_backend as sb
+    import src.internal.handler.search_handler as sb
 
     monkeypatch.setattr(sb, "_build_flow_classifier_llm", lambda: None)
     client, store = _admin_client(tmp_path)
@@ -192,8 +192,8 @@ def test_search_flow_classification_long_query_is_chat(tmp_path):
 
 def test_send_search_message_non_streaming(tmp_path, monkeypatch):
     async def fake_run_expanded_search(query, **_):
-        from src.internal.search.process_search_query import SearchQueryResult
-        from src.context.search import SearchResult
+        from src.internal.core.rag.session.process_search_query import SearchQueryResult
+        from src.internal.core.rag.search_state import SearchResult
 
         return SearchQueryResult(
             original_query=query,
@@ -202,7 +202,7 @@ def test_send_search_message_non_streaming(tmp_path, monkeypatch):
         )
 
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.search_backend.run_expanded_search",
+        "src.internal.handler.search_handler.run_expanded_search",
         fake_run_expanded_search,
     )
     client, store = _admin_client(tmp_path)
@@ -220,7 +220,7 @@ def test_send_search_message_non_streaming(tmp_path, monkeypatch):
 
 def test_send_search_message_streaming(tmp_path, monkeypatch):
     async def fake_run_expanded_search(query, **_):
-        from src.internal.search.process_search_query import SearchQueryResult
+        from src.internal.core.rag.session.process_search_query import SearchQueryResult
 
         return SearchQueryResult(
             original_query=query,
@@ -229,7 +229,7 @@ def test_send_search_message_streaming(tmp_path, monkeypatch):
         )
 
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.search_backend.run_expanded_search",
+        "src.internal.handler.search_handler.run_expanded_search",
         fake_run_expanded_search,
     )
     client, store = _admin_client(tmp_path)
