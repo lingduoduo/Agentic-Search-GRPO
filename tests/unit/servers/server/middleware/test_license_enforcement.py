@@ -1,4 +1,4 @@
-"""Tests for the license enforcement middleware (src/servers/middleware/license_enforcement.py).
+"""Tests for the license enforcement middleware (src/internal/middleware/license_enforcement.py).
 
 Our middleware is simpler than the sampled version: it reads the license from a
 file (no Redis, no DB) and uses AppSettings.license_enforcement_enabled.

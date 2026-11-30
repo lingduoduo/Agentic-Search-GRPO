@@ -11,7 +11,7 @@ and permanently deleted** other users' sessions:
     PUT    /chat/rename-chat-session      (no creds) -> 200, title overwritten
     DELETE /chat/delete-chat-session/{id} (no creds) -> 200, session gone
 
-The predicate now lives in `servers/_auth.py` so a third copy of these endpoints
+The predicate now lives in `middleware/auth_middleware.py` so a third copy of these endpoints
 cannot be written without it.
 """
 
@@ -106,7 +106,7 @@ def test_the_guard_is_shared_between_both_session_surfaces(client_and_store):
     """Why a third copy of these endpoints cannot silently ship unguarded.
 
     `/api/sessions` and `/chat/*` cannot import each other, which is how the
-    check ended up in only one. It now lives in `servers/_auth.py`, and both
+    check ended up in only one. It now lives in `middleware/auth_middleware.py`, and both
     import it from there.
     """
     from src.internal.middleware.auth_middleware import caller_may_use_session

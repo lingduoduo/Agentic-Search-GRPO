@@ -41,7 +41,7 @@ def _make_client(tmp_path, *, monkeypatch=None, data_dir=None):
 
 
 # ---------------------------------------------------------------------------
-# db/models — HookRecord
+# entity/record_entity — HookRecord
 # ---------------------------------------------------------------------------
 
 

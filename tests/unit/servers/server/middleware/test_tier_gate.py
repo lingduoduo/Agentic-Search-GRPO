@@ -1,4 +1,4 @@
-"""Tests for the tier gate middleware (src/servers/middleware/tier_gate.py)."""
+"""Tests for the tier gate middleware (src/internal/middleware/tier_gate.py)."""
 
 from __future__ import annotations
 

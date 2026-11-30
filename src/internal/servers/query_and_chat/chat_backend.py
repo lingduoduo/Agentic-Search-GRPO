@@ -112,7 +112,7 @@ def create_chat_router(
 
         These endpoints duplicate the `/api/sessions` surface and shipped with
         the same missing check, which is why the guard now lives in
-        `servers/_auth.py` rather than in either router.
+        `middleware/auth_middleware.py` rather than in either router.
         """
         session = store.get_chat_session(session_id)
         if session is None or not caller_may_use_session(session, _get_user(request)):

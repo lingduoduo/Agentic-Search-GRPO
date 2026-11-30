@@ -178,7 +178,7 @@ def _middleware_dispatch_names(app) -> set[str]:
 def test_web_app_registers_the_latency_middleware(tmp_path):
     """The bug this feature fixes: the middleware existed and nothing called it.
 
-    The other four modules in servers/middleware are registered in
+    The other four modules in internal/middleware are registered in
     create_web_app; this one had zero call sites, so the backend measured no
     request latency at all.
     """
