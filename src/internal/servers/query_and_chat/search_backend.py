@@ -23,12 +23,12 @@ from fastapi import HTTPException
 from fastapi import Request
 from fastapi.responses import StreamingResponse
 
-from src.context.models import SearchFilters
-from src.context.preprocessing.access_filters import build_user_only_filters
+from src.internal.core.rag.models import SearchFilters
+from src.internal.core.rag.preprocessing.access_filters import build_user_only_filters
 from src.internal.auth import AuthenticatedUser
 from src.internal.db import AgenticSearchStore
-from src.internal.search.process_search_query import SearchQueryResult
-from src.internal.search.process_search_query import run_expanded_search
+from src.internal.core.rag.session.process_search_query import SearchQueryResult
+from src.internal.core.rag.session.process_search_query import run_expanded_search
 from src.internal.servers.secondary_llm_flows import classify_is_search_flow
 from src.internal.servers.query_and_chat.models import SearchDocWithContent
 from src.internal.servers.query_and_chat.models import SearchFlowClassificationRequest

@@ -790,7 +790,7 @@ field deliberately does not reuse the routing layer's `RetrieverTarget`: every
 routed tool here is a remote API, so that enum would be constant, and its
 values name local retrieval mechanisms rather than result shape.
 
-The routing layer's own route list in `src/internal/routing/registry.py` stays
+The routing layer's own route list in `src/internal/core/routing/registry.py` stays
 separate. Its entries name modalities — docs, structured, graph, live — and a
 source category is orthogonal to a modality: a financial question may be an
 article, a table, or a live quote.

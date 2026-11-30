@@ -6,10 +6,10 @@ import logging
 import re
 from datetime import datetime
 
-from src.context.models import ChatMessage
-from src.context.models import LLMClient
-from src.context.models import LLMResponse
-from src.internal.prompts.query_expansion import KEYWORD_EXPANSION_PROMPT
+from src.internal.core.rag.models import ChatMessage
+from src.internal.core.rag.models import LLMClient
+from src.internal.core.rag.models import LLMResponse
+from src.internal.core.prompts.query_expansion import KEYWORD_EXPANSION_PROMPT
 
 logger = logging.getLogger(__name__)
 

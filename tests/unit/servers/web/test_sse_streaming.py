@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi.testclient import TestClient
 import pytest
 
-from src.context.models import (
+from src.internal.core.rag.models import (
     AnswerGenerationResult,
     ContextDocument,
     PromptBundle,
@@ -55,7 +55,7 @@ def _answer_result(question: str) -> AnswerGenerationResult:
 
 
 def _approval_request(approval_id: str):
-    from src.agents.tool import ToolApprovalRequest
+    from src.internal.core.agent.tool import ToolApprovalRequest
 
     now = datetime.now(timezone.utc)
     return ToolApprovalRequest(
@@ -69,7 +69,7 @@ def _approval_request(approval_id: str):
 
 @pytest.mark.asyncio
 async def test_approval_publication_backpressures_without_evicting_approvals():
-    from src.agents.tool import ApprovalDecision
+    from src.internal.core.agent.tool import ApprovalDecision
 
     queue: asyncio.Queue[dict] = asyncio.Queue(maxsize=2)
     first = {"type": "approval_required", "approval": {"id": "first"}}
@@ -218,7 +218,7 @@ def test_stream_claim_from_worker_thread_uses_the_threadsafe_hop(monkeypatch, tm
     """Finding 5: the real path calls on_claim from a worker thread.
 
     generate_answer runs inside asyncio.to_thread (AgenticRAGLoop.run, see
-    src/agents/search/agentic_rag.py:328), so on_claim fires off the event
+    src/internal/core/agent/search/agentic_rag.py:328), so on_claim fires off the event
     loop thread and must hop back via loop.call_soon_threadsafe before
     touching the queue — asyncio.Queue.put_nowait is not thread-safe. The
     tests above call on_claim synchronously from inside the fake coroutine,
@@ -381,8 +381,12 @@ def test_stream_and_json_return_identical_final_answer_data(monkeypatch, tmp_pat
 
 
 def test_stream_tool_approval_can_resume_same_request(monkeypatch, tmp_path):
-    from src.agents.core.base import AgentLoopOutput
-    from src.agents.tool import ApprovalDecision, ToolAgentLoop, ToolApprovalRequest
+    from src.internal.core.agent.core.base import AgentLoopOutput
+    from src.internal.core.agent.tool import (
+        ApprovalDecision,
+        ToolAgentLoop,
+        ToolApprovalRequest,
+    )
     from src.internal.auth import generate_user_jwt_token
 
     executions: list[str] = []
@@ -464,9 +468,9 @@ def test_stream_tool_approval_can_resume_same_request(monkeypatch, tmp_path):
 
 def test_stream_emits_progress_events_before_done(monkeypatch, tmp_path):
     """When SearchAgentLoop.run fires on_turn, progress SSE events appear before done."""
-    from src.agents.search import SearchAgentLoop
-    from src.agents.core.base import AgentLoopOutput
-    from src.agents.core.control_flow_trace import ControlFlowEvent
+    from src.internal.core.agent.search import SearchAgentLoop
+    from src.internal.core.agent.core.base import AgentLoopOutput
+    from src.internal.core.agent.core.control_flow_trace import ControlFlowEvent
 
     event = ControlFlowEvent(
         sequence=1,

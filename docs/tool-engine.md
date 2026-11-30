@@ -9,7 +9,7 @@ clients, see [MCP server](mcp.md).
 
 ## Capabilities
 
-- **Structured tool dispatch** — `ToolAgentLoop` (`src/agents/tool/tool_calling.py`)
+- **Structured tool dispatch** — `ToolAgentLoop` (`src/internal/core/agent/tool/tool_calling.py`)
   runs a generic multi-turn function-calling loop over registered tools, threading
   tool results back into the conversation.
 - **Routing and memory** — tool requests are auto-routed and carry bounded session

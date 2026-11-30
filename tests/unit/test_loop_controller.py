@@ -1,10 +1,10 @@
-from src.agents.components.loop_controller import (
+from src.internal.core.agent.components.loop_controller import (
     AnswerVerb,
     LoopController,
     LoopSnapshot,
     StopReason,
 )
-from src.agents.search import SearchAgentLoopConfig
+from src.internal.core.agent.search import SearchAgentLoopConfig
 
 
 def _ctl(**over):

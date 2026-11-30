@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from src.context.query_enhancer import QueryBundle, QueryEnhancer
+from src.internal.core.rag.query_enhancer import QueryBundle, QueryEnhancer
 
 
 def _llm(response: str) -> MagicMock:
@@ -231,7 +231,7 @@ async def test_enhance_async_matches_enhance():
     hyde() and step_back() -- both plain `raw or None` -- would collapse to
     the same value and the comparison would still pass.
     """
-    from src.context.query_enhancer import QueryEnhancer
+    from src.internal.core.rag.query_enhancer import QueryEnhancer
 
     class _LLM:
         def complete(self, messages, **kw):
@@ -256,7 +256,7 @@ async def test_enhance_async_runs_strategies_concurrently():
     """
     import time
 
-    from src.context.query_enhancer import QueryEnhancer
+    from src.internal.core.rag.query_enhancer import QueryEnhancer
 
     in_flight = 0
     peak = 0

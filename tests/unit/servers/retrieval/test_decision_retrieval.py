@@ -119,7 +119,7 @@ def test_cli_exposes_model_and_navigation_configuration():
 async def test_existing_search_client_can_consume_navigation_results(
     client, monkeypatch
 ):
-    from src.context.retrieval.client import SearchClient, SearchClientConfig
+    from src.internal.core.rag.retrieval.client import SearchClient, SearchClientConfig
 
     search = SearchClient(SearchClientConfig(url="http://decision.test/retrieve"))
 
@@ -130,7 +130,9 @@ async def test_existing_search_client_can_consume_navigation_results(
         return response.json()
 
     monkeypatch.setattr(search, "_post_json", post)
-    monkeypatch.setattr("src.context.retrieval.client.serving_cache", lambda: None)
+    monkeypatch.setattr(
+        "src.internal.core.rag.retrieval.client.serving_cache", lambda: None
+    )
     rows = await search.retrieve(["question"], filters={"access_acl": ["public"]})
     assert len(rows) == len(rows[0]) == 1
     assert rows[0][0].contents == "public answer"

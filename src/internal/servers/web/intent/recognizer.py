@@ -22,7 +22,7 @@ from src.internal.servers.web.intent.types import (
 )
 
 if TYPE_CHECKING:
-    from src.context.models import LLMClient
+    from src.internal.core.rag.models import LLMClient
     from src.config import AppSettings
 
 logger = logging.getLogger(__name__)
@@ -54,7 +54,7 @@ _LABEL_BY_VALUE = {strategy.value: strategy for strategy in RouteStrategy}
 
 def classify_route(query: str, llm: "LLMClient") -> tuple[RouteStrategy | None, dict]:
     """Classify with an LLM while retaining only a safe label sentinel."""
-    from src.context.models import ChatMessage
+    from src.internal.core.rag.models import ChatMessage
 
     prompt = _ROUTE_PROMPT.format(user_query=query)
     from src.config.timeouts import get_timeout_policies

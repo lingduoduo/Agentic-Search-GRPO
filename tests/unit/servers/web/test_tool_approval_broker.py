@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from src.agents.tool import ApprovalDecision, ToolApprovalRequest
+from src.internal.core.agent.tool import ApprovalDecision, ToolApprovalRequest
 from src.internal.servers.web.tool_approval import (
     ApprovalConflict,
     ApprovalExpired,

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from src.context.query_transform import QueryTransformConfig
+from src.internal.core.rag.query_transform import QueryTransformConfig
 from src.internal.retrieval.query_transform_benchmark import (
     run_query_transform_benchmark,
 )

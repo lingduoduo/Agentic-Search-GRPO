@@ -5,7 +5,10 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from src.agents.core.control_flow_trace import ControlFlowEvent, ControlFlowRecorder
+from src.internal.core.agent.core.control_flow_trace import (
+    ControlFlowEvent,
+    ControlFlowRecorder,
+)
 
 
 def test_recorder_sequences_and_sanitizes_details() -> None:

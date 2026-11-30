@@ -2,8 +2,8 @@ import pytest
 
 from src.internal.retrieval.backends.base import RetrievalResult
 from src.internal.retrieval.service import RetrievalService
-from src.internal.routing.registry import DEFAULT_ROUTES, RouteRegistry
-from src.internal.routing.router import Router
+from src.internal.core.routing.registry import DEFAULT_ROUTES, RouteRegistry
+from src.internal.core.routing.router import Router
 
 
 class _StubBackend:

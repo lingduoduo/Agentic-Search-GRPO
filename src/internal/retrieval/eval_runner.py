@@ -178,8 +178,8 @@ def run_routing_eval(dataset_path: str, router=None) -> dict:
     from src.internal.retrieval.eval_metrics import routing_accuracy
 
     if router is None:
-        from src.internal.routing.registry import DEFAULT_ROUTES, RouteRegistry
-        from src.internal.routing.router import Router
+        from src.internal.core.routing.registry import DEFAULT_ROUTES, RouteRegistry
+        from src.internal.core.routing.router import Router
 
         router = Router(RouteRegistry(DEFAULT_ROUTES))
 

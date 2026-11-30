@@ -8,8 +8,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from typing import Callable
 
-from src.agents.core.base import AgentLoopOutput
-from src.context.search import AgentContext
+from src.internal.core.agent.core.base import AgentLoopOutput
+from src.internal.core.rag.search_state import AgentContext
 
 # Type aliases for judge callables.
 JudgeFn = Callable[[str, str], float]

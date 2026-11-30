@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.context.models import ContextDocument
+from src.internal.core.rag.models import ContextDocument
 from src.internal.servers.web.app import (
     _is_web_provider,
     _reindex_documents,

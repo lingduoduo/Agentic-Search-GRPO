@@ -7,8 +7,8 @@ import json
 import pytest
 import requests
 
-import src.context as context_api
-from src.context import (
+import src.internal.core.rag as context_api
+from src.internal.core.rag import (
     CANONICAL_ABSTENTION,
     AnswerGenerationRequest,
     ChatMessage,
@@ -23,7 +23,7 @@ from src.context import (
     build_context_bundle,
     generate_answer,
 )
-from src.context.search import SearchResult
+from src.internal.core.rag.search_state import SearchResult
 
 
 class SequenceLLM:
@@ -392,7 +392,7 @@ def test_disabling_guard_preserves_legacy_free_text_generation():
 
 
 def test_structured_and_corrective_prompts_require_evidence_ids_and_uncertainty():
-    from src.context import (
+    from src.internal.core.rag import (
         build_corrective_answer_prompt,
         build_structured_answer_prompt,
     )
@@ -564,8 +564,8 @@ def test_extractive_fallback_confidence_uses_verification_formula_and_sufficienc
 
 
 def test_result_metadata_defaults_remain_backward_compatible():
-    from src.context.models import AnswerGenerationResult
-    from src.context.prompts import build_answer_prompt
+    from src.internal.core.rag.models import AnswerGenerationResult
+    from src.internal.core.rag.prompts import build_answer_prompt
 
     bundle = _bundle()
     result = AnswerGenerationResult(

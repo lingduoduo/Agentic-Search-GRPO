@@ -13,7 +13,7 @@ import pytest
 
 import src.internal.servers.web.app as web_app
 import src.internal.tools.search as tools_search
-from src.agents.search.search import (
+from src.internal.core.agent.search.search import (
     Retriever,
     SearchAgentLoop,
     SearchAgentLoopConfig,
@@ -77,7 +77,7 @@ def test_loop_threads_filters_to_vector_db_not_web():
     # The loop holds a SearchFilters and serialises it at the wire, so the
     # client sees the payload rather than the object. Passing the object to
     # the client is what crashed every internal retrieval call in #487.
-    from src.context.models import SearchFilters
+    from src.internal.core.rag.models import SearchFilters
 
     filters = SearchFilters(access_acl=["public", "user:user-A"])
     loop, captured = _loop_with_fake_clients(filters)

@@ -2,8 +2,8 @@
 
 These models mirror the structure of the query_and_chat models
 but are built on top of the types that exist in this repo:
-  - SearchResult  (src/context/search.py)
-  - SearchFilters (src/context/models.py)
+  - SearchResult  (src/internal/core/rag/search_state.py)
+  - SearchFilters (src/internal/core/rag/models.py)
   - SearchQueryResult (src/search/process_search_query.py)
 
 repo-specific concepts (StandardAnswer, InferenceSection, BaseFilters,
@@ -18,8 +18,8 @@ from typing import Any
 from pydantic import BaseModel
 from pydantic import Field
 
-from src.context.models import SearchFilters
-from src.context.search import SearchResult
+from src.internal.core.rag.models import SearchFilters
+from src.internal.core.rag.search_state import SearchResult
 
 
 # ---------------------------------------------------------------------------

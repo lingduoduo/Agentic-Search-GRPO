@@ -215,7 +215,7 @@ async def test_hybrid_hints_each_expanded_query_exactly_once(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_hybrid_corpus_branch_stays_raw(monkeypatch):
-    from src.internal.search.process_search_query import SearchQueryResult
+    from src.internal.core.rag.session.process_search_query import SearchQueryResult
 
     seen: list[str] = []
 

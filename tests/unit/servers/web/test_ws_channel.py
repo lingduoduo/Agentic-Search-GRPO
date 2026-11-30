@@ -240,8 +240,8 @@ def approving_agent(monkeypatch: pytest.MonkeyPatch):
     """A tool run that parks on one approval and reports the decision."""
     from datetime import datetime, timedelta, timezone
 
-    from src.agents.core.base import AgentLoopOutput
-    from src.agents.tool import ToolAgentLoop, ToolApprovalRequest
+    from src.internal.core.agent.core.base import AgentLoopOutput
+    from src.internal.core.agent.tool import ToolAgentLoop, ToolApprovalRequest
 
     seen: dict[str, object] = {}
 

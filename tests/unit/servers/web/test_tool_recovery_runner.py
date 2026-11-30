@@ -16,7 +16,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import src.internal.servers.web.app as web_app
-from src.agents.core.base import AgentLoopOutput
+from src.internal.core.agent.core.base import AgentLoopOutput
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 
 
@@ -35,7 +35,9 @@ def _output(answer, recovery):
 
 async def _run(monkeypatch, output, **kwargs):
     run = AsyncMock(return_value=output)
-    monkeypatch.setattr("src.agents.tool.tool_calling.ToolAgentLoop.run", run)
+    monkeypatch.setattr(
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run", run
+    )
     result = await web_app._run_tool_agent(
         "q",
         manager=MagicMock(),
@@ -202,7 +204,9 @@ def test_explicit_tool_agent_mode_surfaces_tool_recovery(monkeypatch, tmp_path):
         tool_recovery=STOPPED,
     )
     run_mock = AsyncMock(return_value=fake_output)
-    monkeypatch.setattr("src.agents.tool.tool_calling.ToolAgentLoop.run", run_mock)
+    monkeypatch.setattr(
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run", run_mock
+    )
 
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
     with TestClient(app) as client:

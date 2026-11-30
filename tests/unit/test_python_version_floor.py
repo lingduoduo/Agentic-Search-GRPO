@@ -28,9 +28,9 @@ VERSION_GATED = {
     "batched": (3, 12),  # itertools.batched
 }
 
-# StrEnum is 3.11+ too, but src/context/enums.py already guards it behind a
+# StrEnum is 3.11+ too, but src/internal/core/rag/enums.py already guards it behind a
 # try/except ImportError with a fallback, which is the sanctioned pattern.
-GUARDED = {Path("src/context/enums.py")}
+GUARDED = {Path("src/internal/core/rag/enums.py")}
 
 
 def _python_floor() -> tuple[int, int]:

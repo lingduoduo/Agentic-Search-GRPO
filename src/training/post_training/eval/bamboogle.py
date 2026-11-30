@@ -21,7 +21,7 @@ Quick start::
 
 Notes on reward scoring
 -----------------------
-``reward_fn.reward_components()`` expects an :class:`~src.agents.core.base.AgentLoopOutput`
+``reward_fn.reward_components()`` expects an :class:`~src.internal.core.agent.core.base.AgentLoopOutput`
 with populated ``metrics`` and ``context``.  When the agent only exposes
 ``invoke()``, just the answer string is available, so a minimal stub output is
 used — ``correctness_weight`` and ``format_reward_weight`` fire; search-quality
@@ -208,7 +208,7 @@ def _to_loop_output(agent_result: Any) -> Any:
     is built from the answer string alone (search-quality reward components
     will be zero).
     """
-    from src.agents.core.base import AgentLoopOutput
+    from src.internal.core.agent.core.base import AgentLoopOutput
 
     # Rich path: agent stored the real loop output in metadata.
     if hasattr(agent_result, "metadata") and isinstance(agent_result.metadata, dict):

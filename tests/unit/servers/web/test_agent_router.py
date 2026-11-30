@@ -8,7 +8,7 @@ import textwrap
 
 import pytest
 
-from src.context.models import ChatMessage
+from src.internal.core.rag.models import ChatMessage
 from src.config import AppSettings
 from src.internal.servers.web.intent import RouteStrategy, recognize_intent
 from src.internal.servers.web.intent import recognizer as ir

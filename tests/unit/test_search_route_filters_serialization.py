@@ -168,7 +168,7 @@ def test_search_agent_mode_sends_serializable_filters_and_enforces(
     guarantee — that what reaches the client is JSON-serialisable — is asserted
     at that boundary in ``tests/unit/test_search_agent_inline_acl.py``.
     """
-    from src.context.models import ContextDocument
+    from src.internal.core.rag.models import ContextDocument
 
     seen: list[str] = []
 

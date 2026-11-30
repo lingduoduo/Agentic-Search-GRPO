@@ -1,6 +1,6 @@
 """The one ACL rule every serving part shares.
 
-Mirrors ``SearchFilters.matches`` (``src/context/models.py``): a request's
+Mirrors ``SearchFilters.matches`` (``src/internal/core/rag/models.py``): a request's
 ``access_acl`` must intersect the document's declared ACL, read from
 ``metadata["acl"]`` and ``metadata["tags"]["acl"]``; a document that declares
 no ACL is public. Kept torch-free and free of web-layer imports so the

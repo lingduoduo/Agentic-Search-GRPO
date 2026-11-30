@@ -514,7 +514,7 @@ class TestMultiQueryWebSearchTool:
 
 
 def test_search_page_preserves_score_from_result():
-    from src.context.search import SearchResult
+    from src.internal.core.rag.search_state import SearchResult
     from src.internal.tools.search import SearchPage
 
     result = SearchResult(contents="FAISS body", score=0.42, title="FAISS", url="u")

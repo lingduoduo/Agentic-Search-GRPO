@@ -138,7 +138,7 @@ async def _eval_side(loop_factory, prompts, ground_truths, judge_fn) -> list[dic
 async def _run(args: argparse.Namespace) -> None:
     import torch
 
-    from src.agents.search import SearchAgentLoop, SearchAgentLoopConfig
+    from src.internal.core.agent.search import SearchAgentLoop, SearchAgentLoopConfig
     from src.training.post_training.eval.action_eval import (
         aggregate_action_metrics,
         compare_action_evals,

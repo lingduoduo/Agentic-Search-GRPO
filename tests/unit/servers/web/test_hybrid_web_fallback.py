@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.context.models import ContextDocument
+from src.internal.core.rag.models import ContextDocument
 from src.internal.servers.web.app import (
     _documents_from_search_pages,
     _run_hybrid_search,

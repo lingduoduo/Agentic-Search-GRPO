@@ -8,8 +8,8 @@ import requests
 from unittest.mock import MagicMock, patch
 
 
-from src.context.models import LLMTimeoutError, ModelUnavailableError
-from src.context.structured_output import StructuredOutputRequest
+from src.internal.core.rag.models import LLMTimeoutError, ModelUnavailableError
+from src.internal.core.rag.structured_output import StructuredOutputRequest
 from src.internal.core.language_model.interfaces import LLMConfig, ToolChoiceOptions
 from src.internal.core.language_model.providers import (
     OpenAICompatibleLLM,

@@ -7,8 +7,8 @@ every other in-flight session's stream stalls behind one user's answer.
 
 Both async answer paths had this:
 
-    src/context/pipeline.py       answer_with_retrieval   (classic RAG route)
-    src/agents/search/agentic_rag.py  AgenticRAGLoop.run  (Assist CHAT route)
+    src/internal/core/rag/retrieval_pipeline.py       answer_with_retrieval   (classic RAG route)
+    src/internal/core/agent/search/agentic_rag.py  AgenticRAGLoop.run  (Assist CHAT route)
 
 `agentic_rag.py` already offloaded its two *cheap* utility calls -- the
 sufficiency check and the gap analysis -- with `asyncio.to_thread`. Only the
@@ -27,7 +27,11 @@ from typing import Any
 
 import pytest
 
-from src.context.models import ChatMessage, ContextDocument, SearchContextBundle
+from src.internal.core.rag.models import (
+    ChatMessage,
+    ContextDocument,
+    SearchContextBundle,
+)
 
 
 def _bundle(query: str = "q") -> SearchContextBundle:
@@ -66,7 +70,7 @@ class _ThreadRecordingLLM:
 @pytest.mark.asyncio
 async def test_answer_with_retrieval_offloads_generation(monkeypatch):
     """The classic RAG path must synthesize off the event-loop thread."""
-    from src.context import pipeline
+    from src.internal.core.rag import retrieval_pipeline as pipeline
 
     loop_thread = threading.current_thread().name
 
@@ -94,7 +98,7 @@ async def test_the_event_loop_stays_responsive_during_synthesis(monkeypatch):
     the consequence a user would actually notice, and it fails loudly if the
     offload is ever reverted.
     """
-    from src.context import pipeline
+    from src.internal.core.rag import retrieval_pipeline as pipeline
 
     async def _fake_retrieve(question: str, **kwargs: Any):
         return _bundle(question)
@@ -132,7 +136,7 @@ async def test_the_event_loop_stays_responsive_during_synthesis(monkeypatch):
 @pytest.mark.asyncio
 async def test_agentic_rag_offloads_generation(monkeypatch):
     """The Assist CHAT route must synthesize off the event-loop thread too."""
-    from src.agents.search import agentic_rag as ar
+    from src.internal.core.agent.search import agentic_rag as ar
 
     loop_thread = threading.current_thread().name
     llm = _ThreadRecordingLLM()

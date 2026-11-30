@@ -4,7 +4,7 @@ import logging
 import os
 import re
 
-from src.context.models import ChatMessage
+from src.internal.core.rag.models import ChatMessage
 
 logger = logging.getLogger(__name__)
 

@@ -2,14 +2,14 @@ from __future__ import annotations
 
 import asyncio
 
-from src.context import ChatMessage, ContextDocument
-from src.context.search import SearchResult
-from src.internal.search.models import (
+from src.internal.core.rag import ChatMessage, ContextDocument
+from src.internal.core.rag.search_state import SearchResult
+from src.internal.core.rag.session.models import (
     CandidateSet,
     GeneratedAnswer,
     RankedEvidence,
 )
-from src.internal.search.stages import (
+from src.internal.core.rag.session.stages import (
     FusionRankingStage,
     InferenceStage,
     RankingStage,
@@ -177,7 +177,9 @@ def test_rerank_http_adapter_preserves_original_fields_and_translates_payload(
     monkeypatch,
 ):
     _HTTPClient.calls = []
-    monkeypatch.setattr("src.internal.search.stages.httpx.AsyncClient", _HTTPClient)
+    monkeypatch.setattr(
+        "src.internal.core.rag.session.stages.httpx.AsyncClient", _HTTPClient
+    )
     candidates = CandidateSet(
         query="q",
         candidates=[

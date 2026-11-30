@@ -12,15 +12,15 @@ import types
 import pytest
 from unittest.mock import AsyncMock, MagicMock
 
-from src.agents.search import AgenticRAGResult
-from src.agents.core.base import AgentLoopOutput
-from src.context.models import (
+from src.internal.core.agent.search import AgenticRAGResult
+from src.internal.core.agent.core.base import AgentLoopOutput
+from src.internal.core.rag.models import (
     ChatMessage,
     ContextDocument,
     SearchContextBundle,
     SearchFilters,
 )
-from src.context.search import SearchResult
+from src.internal.core.rag.search_state import SearchResult
 from src.internal.servers.web import app as web_app
 from src.internal.tools import routing_tools as web_app_routing_tools
 
@@ -50,7 +50,7 @@ async def test_run_search_agent_returns_canonical_tuple(monkeypatch):
         results=[SearchResult(contents="Title\nbody", url=None)]
     )
     monkeypatch.setattr(
-        "src.agents.search.SearchAgentLoop.run",
+        "src.internal.core.agent.search.SearchAgentLoop.run",
         AsyncMock(return_value=_search_output(rounds=[[ctx]])),
     )
     answer, citations, documents, intent, extra = await web_app._run_search_agent(
@@ -85,7 +85,7 @@ async def test_run_search_agent_folds_leading_summary_into_system_prompt(monkeyp
         captured["messages"] = messages
         return _search_output()
 
-    monkeypatch.setattr("src.agents.search.SearchAgentLoop.run", fake_run)
+    monkeypatch.setattr("src.internal.core.agent.search.SearchAgentLoop.run", fake_run)
     await web_app._run_search_agent(
         "q",
         manager=object(),
@@ -118,7 +118,7 @@ async def test_run_search_agent_without_summary_keeps_default_system_prompt(
         captured["messages"] = messages
         return _search_output()
 
-    monkeypatch.setattr("src.agents.search.SearchAgentLoop.run", fake_run)
+    monkeypatch.setattr("src.internal.core.agent.search.SearchAgentLoop.run", fake_run)
     await web_app._run_search_agent(
         "q",
         manager=object(),
@@ -143,7 +143,7 @@ async def test_run_agentic_rag_returns_canonical_tuple(monkeypatch):
         context=SearchContextBundle(query="q", documents=[]),
     )
     monkeypatch.setattr(
-        "src.agents.search.agentic_rag.AgenticRAGLoop.run",
+        "src.internal.core.agent.search.agentic_rag.AgenticRAGLoop.run",
         AsyncMock(return_value=result),
     )
     answer, citations, documents, intent, extra = await web_app._run_agentic_rag(
@@ -175,7 +175,7 @@ async def test_run_agentic_rag_labels_document_source(monkeypatch):
         context=SearchContextBundle(query="q", documents=[doc]),
     )
     monkeypatch.setattr(
-        "src.agents.search.agentic_rag.AgenticRAGLoop.run",
+        "src.internal.core.agent.search.agentic_rag.AgenticRAGLoop.run",
         AsyncMock(return_value=result),
     )
     _, _, documents, _, _ = await web_app._run_agentic_rag(
@@ -232,7 +232,9 @@ async def test_run_agentic_rag_threads_access_filters_into_loop(monkeypatch):
             context=SearchContextBundle(query=question, documents=[]),
         )
 
-    monkeypatch.setattr("src.agents.search.agentic_rag.AgenticRAGLoop.run", fake_run)
+    monkeypatch.setattr(
+        "src.internal.core.agent.search.agentic_rag.AgenticRAGLoop.run", fake_run
+    )
     await web_app._run_agentic_rag(
         "q",
         llm=MagicMock(),
@@ -265,7 +267,9 @@ async def test_run_agentic_rag_forwards_on_claim_to_the_loop(monkeypatch):
             context=SearchContextBundle(query=question, documents=[]),
         )
 
-    monkeypatch.setattr("src.agents.search.agentic_rag.AgenticRAGLoop.run", fake_run)
+    monkeypatch.setattr(
+        "src.internal.core.agent.search.agentic_rag.AgenticRAGLoop.run", fake_run
+    )
     callback = lambda text: None  # noqa: E731
 
     await web_app._run_agentic_rag(
@@ -292,7 +296,7 @@ async def test_run_tool_agent_exposes_assistant_fallback(monkeypatch):
         trajectory_messages=[{"role": "assistant", "content": "fallback text"}],
     )
     monkeypatch.setattr(
-        "src.agents.tool.tool_calling.ToolAgentLoop.run",
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run",
         AsyncMock(return_value=output),
     )
     answer, citations, documents, intent, extra = await web_app._run_tool_agent(
@@ -349,7 +353,7 @@ def _capture_tool_agent_loop(monkeypatch):
             captured["sampling_params"] = dict(sampling_params)
             return output
 
-    monkeypatch.setattr("src.agents.tool.ToolAgentLoop", _SpyLoop)
+    monkeypatch.setattr("src.internal.core.agent.tool.ToolAgentLoop", _SpyLoop)
     return captured
 
 
@@ -651,7 +655,7 @@ async def test_the_seeded_corpus_search_never_reaches_the_agent(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_the_request_bound_corpus_search_carries_the_filters(monkeypatch):
-    from src.context.models import SearchFilters
+    from src.internal.core.rag.models import SearchFilters
 
     built = {}
     real_builder = web_app_routing_tools.build_search_routing_tool
@@ -691,7 +695,7 @@ async def test_auto_routed_tool_strategy_gets_a_filtered_corpus_search(monkeypat
     corpus search at all. Passing the flag restores the capability with a
     request-bound, ACL-filtered instance rather than the unfiltered seeded one.
     """
-    from src.context.models import SearchFilters
+    from src.internal.core.rag.models import SearchFilters
     from src.internal.servers.web.intent import RouteDecision, RouteStrategy
 
     built = {}

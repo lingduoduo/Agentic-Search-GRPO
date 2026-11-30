@@ -4,12 +4,12 @@ import json
 import logging
 import re
 
-from src.internal.chat.models import ChatMessageSimple
+from src.internal.core.chat.models import ChatMessageSimple
 from src.config.constants import MessageType
 from src.internal.core.language_model.interfaces import LLM
 from src.internal.core.language_model.models import ReasoningEffort
 from src.internal.core.language_model.models import UserMessage
-from src.internal.prompts.basic_memory import FULL_MEMORY_UPDATE_PROMPT
+from src.internal.core.prompts.basic_memory import FULL_MEMORY_UPDATE_PROMPT
 
 logger = logging.getLogger(__name__)
 

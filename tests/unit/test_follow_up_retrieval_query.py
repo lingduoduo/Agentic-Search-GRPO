@@ -1,9 +1,9 @@
 import asyncio
 from unittest.mock import MagicMock
 
-from src.agents.search.agentic_rag import AgenticRAGConfig, AgenticRAGLoop
-from src.context import SearchContextBundle
-from src.context.query_enhancer import QueryBundle
+from src.internal.core.agent.search.agentic_rag import AgenticRAGConfig, AgenticRAGLoop
+from src.internal.core.rag import SearchContextBundle
+from src.internal.core.rag.query_enhancer import QueryBundle
 
 
 def _loop(monkeypatch, seen, max_rounds=1):
@@ -12,7 +12,7 @@ def _loop(monkeypatch, seen, max_rounds=1):
         return [SearchContextBundle(query=q, documents=[]) for q in queries]
 
     monkeypatch.setattr(
-        "src.agents.search.agentic_rag.retrieve_contexts", fake_retrieve
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts", fake_retrieve
     )
     llm = MagicMock()
     llm.complete.side_effect = lambda *args, **kwargs: "yes"
@@ -51,7 +51,7 @@ def test_agentic_rag_without_retrieval_query_is_unchanged(monkeypatch):
 
 
 def test_answer_with_retrieval_retrieves_on_retrieval_query(monkeypatch):
-    from src.context import pipeline
+    from src.internal.core.rag import retrieval_pipeline as pipeline
 
     seen = {}
 
@@ -71,7 +71,7 @@ def test_answer_with_retrieval_retrieves_on_retrieval_query(monkeypatch):
 
 
 def test_answer_with_retrieval_defaults_to_question(monkeypatch):
-    from src.context import pipeline
+    from src.internal.core.rag import retrieval_pipeline as pipeline
 
     seen = {}
 

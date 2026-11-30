@@ -4,7 +4,7 @@ import concurrent.futures
 import logging
 import os
 
-from src.context.query_transform import QueryTransformConfig
+from src.internal.core.rag.query_transform import QueryTransformConfig
 
 logger = logging.getLogger(__name__)
 

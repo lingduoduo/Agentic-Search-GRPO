@@ -13,7 +13,7 @@ from collections.abc import AsyncGenerator
 
 from fastapi import APIRouter, HTTPException, Request
 
-from src.context.models import ModelUnavailableError, SearchFilters
+from src.internal.core.rag.models import ModelUnavailableError, SearchFilters
 from src.internal.access.capabilities import resolve_capabilities
 from src.internal.cache.interface import get_cache_backend
 from src.internal.db import AgenticSearchStore

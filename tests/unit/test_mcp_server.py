@@ -31,7 +31,7 @@ def test_indexed_document_tools_do_not_import_raw_retrieval(module_name: str) ->
     tree = ast.parse(module_path.read_text())
     required_symbol = "authenticated_retrieve"
     forbidden_module_prefixes = (
-        "src.context.retrieval",
+        "src.internal.core.rag.retrieval",
         "src.internal.document_index.retrieval",
         "src.internal.retrieval",
         "src.internal.servers.retrieval",
@@ -300,7 +300,9 @@ async def test_retrieve_documents_authentication_error_has_no_raw_fallback():
             ),
             create=True,
         ),
-        patch("src.context.pipeline.retrieve_context", new=AsyncMock()) as raw_retrieve,
+        patch(
+            "src.internal.core.rag.retrieval_pipeline.retrieve_context", new=AsyncMock()
+        ) as raw_retrieve,
     ):
         result = await retrieve_documents("private")
 
@@ -554,7 +556,7 @@ async def test_ask_agentic_search_auth_errors_have_no_raw_fallback(message: str)
 
 @pytest.mark.asyncio
 async def test_ask_agentic_search_uses_llm_only_after_authenticated_evidence():
-    from src.context import LLMResponse
+    from src.internal.core.rag import LLMResponse
     from src.internal.mcp_server.tools.chat import ask_agentic_search
 
     llm = Mock()
@@ -590,7 +592,7 @@ async def test_ask_agentic_search_uses_llm_only_after_authenticated_evidence():
 
 @pytest.mark.asyncio
 async def test_ask_agentic_search_verifies_adversarial_llm_citations():
-    from src.context import LLMResponse
+    from src.internal.core.rag import LLMResponse
     from src.internal.mcp_server.tools.chat import ask_agentic_search
 
     llm = Mock()
@@ -652,7 +654,7 @@ async def test_ask_agentic_search_uses_extractive_authenticated_evidence():
 
 @pytest.mark.asyncio
 async def test_ask_agentic_search_adds_guard_metadata_without_removing_existing_keys():
-    from src.context import VerificationStatus
+    from src.internal.core.rag import VerificationStatus
     from src.internal.mcp_server.tools.chat import ask_agentic_search
 
     generated = Mock(

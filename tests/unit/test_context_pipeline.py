@@ -5,30 +5,30 @@ from __future__ import annotations
 import asyncio
 import json
 
-from src.context import AgentBehavior
-from src.context import AgentBehaviorConfig
-from src.context import AnswerGenerationRequest
-from src.context import AnswerStyle
-from src.context import CANONICAL_ABSTENTION
-from src.context import ChatMessage
-from src.context import LLMResponse
-from src.context import LLMTimeoutError
-from src.context import GroundedGenerationConfig
-from src.context import SchemaUnsupportedError
-from src.context import SearchRequest
-from src.context import SearchFilters
-from src.context import StructuredCompletionMetadata
-from src.context import StructuredOutputCapability
-from src.context import build_answer_prompt
-from src.context import build_context_bundle
-from src.context import extract_citations
-from src.context import generate_answer
-from src.context import rank_evidence_snippets
-from src.context import synthesize_answer_from_context
-from src.context.models import EvidenceSource
-from src.context.retrieval.search_runner import combine_search_results
-from src.context.retrieval.search_runner import run_search
-from src.context.search import SearchResult
+from src.internal.core.rag import AgentBehavior
+from src.internal.core.rag import AgentBehaviorConfig
+from src.internal.core.rag import AnswerGenerationRequest
+from src.internal.core.rag import AnswerStyle
+from src.internal.core.rag import CANONICAL_ABSTENTION
+from src.internal.core.rag import ChatMessage
+from src.internal.core.rag import LLMResponse
+from src.internal.core.rag import LLMTimeoutError
+from src.internal.core.rag import GroundedGenerationConfig
+from src.internal.core.rag import SchemaUnsupportedError
+from src.internal.core.rag import SearchRequest
+from src.internal.core.rag import SearchFilters
+from src.internal.core.rag import StructuredCompletionMetadata
+from src.internal.core.rag import StructuredOutputCapability
+from src.internal.core.rag import build_answer_prompt
+from src.internal.core.rag import build_context_bundle
+from src.internal.core.rag import extract_citations
+from src.internal.core.rag import generate_answer
+from src.internal.core.rag import rank_evidence_snippets
+from src.internal.core.rag import synthesize_answer_from_context
+from src.internal.core.rag.models import EvidenceSource
+from src.internal.core.rag.retrieval.search_runner import combine_search_results
+from src.internal.core.rag.retrieval.search_runner import run_search
+from src.internal.core.rag.search_state import SearchResult
 
 
 def _results() -> list[SearchResult]:
@@ -147,7 +147,9 @@ def test_run_search_uses_retrieval_client(monkeypatch):
         async def aclose(self):
             return None
 
-    monkeypatch.setattr("src.context.retrieval.search_runner.SearchClient", FakeClient)
+    monkeypatch.setattr(
+        "src.internal.core.rag.retrieval.search_runner.SearchClient", FakeClient
+    )
 
     rows = asyncio.run(run_search(SearchRequest(query="faiss", top_k=2)))
 
@@ -179,7 +181,9 @@ def test_run_search_sends_filters_to_retrieval_client(monkeypatch):
         async def aclose(self):
             return None
 
-    monkeypatch.setattr("src.context.retrieval.search_runner.SearchClient", FakeClient)
+    monkeypatch.setattr(
+        "src.internal.core.rag.retrieval.search_runner.SearchClient", FakeClient
+    )
 
     rows = asyncio.run(
         run_search(
@@ -208,8 +212,12 @@ def test_context_helpers_are_exported_from_top_level_src():
 # synthesize_answer_from_context — extractive behaviour
 # ---------------------------------------------------------------------------
 
-from src.context.models import SearchContextBundle  # noqa: E402
-from src.context.pipeline import _overlap_score, _split_sentences, _tokenize  # noqa: E402
+from src.internal.core.rag.models import SearchContextBundle  # noqa: E402
+from src.internal.core.rag.retrieval_pipeline import (  # noqa: E402
+    _overlap_score,
+    _split_sentences,
+    _tokenize,
+)
 
 
 def test_synthesize_selects_most_relevant_sentence():
@@ -333,7 +341,7 @@ def test_split_sentences_preserves_long_sentences():
 # ---------------------------------------------------------------------------
 
 
-from src.context.models import ContextDocument  # noqa: E402
+from src.internal.core.rag.models import ContextDocument  # noqa: E402
 
 
 def _make_bundle_for_prompt() -> SearchContextBundle:
@@ -385,7 +393,7 @@ def test_answer_prompt_forbids_fabrication():
 # mmr_rerank
 # ---------------------------------------------------------------------------
 
-from src.context.utils import mmr_rerank  # noqa: E402
+from src.internal.core.rag.utils import mmr_rerank  # noqa: E402
 
 
 def _doc(id: str, title: str, score: float, url: str | None = None) -> ContextDocument:
@@ -603,7 +611,7 @@ def test_on_claim_none_uses_the_blocking_path():
 #     just the final Step-5 return
 #   - dedup must not depend on evidence_ids order
 # These are written so that deleting the enforcement (`_committed_answer`
-# calls) in src/context/pipeline.py turns them red.
+# calls) in src/internal/core/rag/retrieval_pipeline.py turns them red.
 # ---------------------------------------------------------------------------
 
 

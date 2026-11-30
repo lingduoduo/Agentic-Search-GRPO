@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from src.context.query_transform import QueryTransformConfig, QueryTransformPipeline
+from src.internal.core.rag.query_transform import (
+    QueryTransformConfig,
+    QueryTransformPipeline,
+)
 from src.internal.retrieval.query_router import QueryRouter
 from src.internal.retrieval.routed_query_transform import RoutedQueryTransformPipeline
 

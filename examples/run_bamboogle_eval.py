@@ -66,9 +66,14 @@ def build_search_loop(
     The evaluation thresholds are deliberately low: Bamboogle scores the final
     answer, so a round that returns one short snippet is still progress.
     """
-    from src.agents.core.base import get_registered_agent_loop, resolve_agent_name
-    from src.agents.search import SearchAgentLoopConfig
-    from src.agents.components.result_evaluation import SearchEvaluationConfig
+    from src.internal.core.agent.core.base import (
+        get_registered_agent_loop,
+        resolve_agent_name,
+    )
+    from src.internal.core.agent.search import SearchAgentLoopConfig
+    from src.internal.core.agent.components.result_evaluation import (
+        SearchEvaluationConfig,
+    )
 
     # Resolve the class the way run_agentic_search does, so the benchmark scores
     # whatever the "search" alias points at rather than a hardcoded class.

@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import json
 
-from src.agents.tool.tool_calling import _fit_json_array, _truncation_footer
+from src.internal.core.agent.tool.tool_calling import (
+    _fit_json_array,
+    _truncation_footer,
+)
 
 
 def test_footer_reports_counts():
@@ -90,14 +93,14 @@ def test_compacting_alone_can_make_everything_fit():
 
 
 def test_text_under_the_limit_is_returned_unchanged():
-    from src.agents.tool.tool_calling import _truncate_tool_text
+    from src.internal.core.agent.tool.tool_calling import _truncate_tool_text
 
     text = '[{"a": 1}]'
     assert _truncate_tool_text(text, 100, "left") == text
 
 
 def test_json_array_over_the_limit_keeps_the_leading_items():
-    from src.agents.tool.tool_calling import _truncate_tool_text
+    from src.internal.core.agent.tool.tool_calling import _truncate_tool_text
 
     items = [{"rank": i, "a": "X" * 100} for i in range(5)]
 
@@ -110,7 +113,7 @@ def test_json_array_over_the_limit_keeps_the_leading_items():
 
 
 def test_prose_over_the_limit_keeps_the_head():
-    from src.agents.tool.tool_calling import _truncate_tool_text
+    from src.internal.core.agent.tool.tool_calling import _truncate_tool_text
 
     text = "FIRST" + "." * 100 + "LAST"
 
@@ -123,7 +126,7 @@ def test_prose_over_the_limit_keeps_the_head():
 
 def test_right_side_still_keeps_the_tail():
     """The knob keeps working for anyone who sets it explicitly."""
-    from src.agents.tool.tool_calling import _truncate_tool_text
+    from src.internal.core.agent.tool.tool_calling import _truncate_tool_text
 
     text = "FIRST" + "." * 100 + "LAST"
 
@@ -134,7 +137,7 @@ def test_right_side_still_keeps_the_tail():
 
 
 def test_middle_side_keeps_both_ends():
-    from src.agents.tool.tool_calling import _truncate_tool_text
+    from src.internal.core.agent.tool.tool_calling import _truncate_tool_text
 
     text = "FIRST" + "." * 100 + "LAST"
 
@@ -146,7 +149,7 @@ def test_middle_side_keeps_both_ends():
 
 
 def test_json_object_over_the_limit_falls_back_to_slicing():
-    from src.agents.tool.tool_calling import _truncate_tool_text
+    from src.internal.core.agent.tool.tool_calling import _truncate_tool_text
 
     text = json.dumps({"temperature": 14.2, "note": "Y" * 200})
 
@@ -162,7 +165,7 @@ def test_deeply_nested_json_falls_back_to_slicing_instead_of_raising():
     rather than letting it propagate out of run()'s tool_responses comprehension
     and abort the whole agent run.
     """
-    from src.agents.tool.tool_calling import _truncate_tool_text
+    from src.internal.core.agent.tool.tool_calling import _truncate_tool_text
 
     text = "[" * 3000 + "]" * 3000
 
@@ -174,6 +177,6 @@ def test_deeply_nested_json_falls_back_to_slicing_instead_of_raising():
 
 def test_the_default_truncation_side_keeps_the_head():
     """A ranked tool result must not lose its top entries."""
-    from src.agents.tool.tool_calling import ToolAgentLoopConfig
+    from src.internal.core.agent.tool.tool_calling import ToolAgentLoopConfig
 
     assert ToolAgentLoopConfig().tool_response_truncate_side == "left"

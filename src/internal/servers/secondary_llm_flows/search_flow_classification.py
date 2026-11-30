@@ -5,12 +5,12 @@ from __future__ import annotations
 import logging
 import time
 
-from src.context.models import ChatMessage
-from src.context.models import LLMClient
-from src.context.models import LLMResponse
-from src.internal.prompts.search_flow_classification import CHAT_CLASS
-from src.internal.prompts.search_flow_classification import SEARCH_CHAT_PROMPT
-from src.internal.prompts.search_flow_classification import SEARCH_CLASS
+from src.internal.core.rag.models import ChatMessage
+from src.internal.core.rag.models import LLMClient
+from src.internal.core.rag.models import LLMResponse
+from src.internal.core.prompts.search_flow_classification import CHAT_CLASS
+from src.internal.core.prompts.search_flow_classification import SEARCH_CHAT_PROMPT
+from src.internal.core.prompts.search_flow_classification import SEARCH_CLASS
 
 logger = logging.getLogger(__name__)
 

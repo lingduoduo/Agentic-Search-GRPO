@@ -1,7 +1,10 @@
 import numpy as np
 
-from src.context.models import SearchContextBundle
-from src.context.prompts import build_answer_prompt, build_structured_answer_prompt
+from src.internal.core.rag.models import SearchContextBundle
+from src.internal.core.rag.prompts import (
+    build_answer_prompt,
+    build_structured_answer_prompt,
+)
 from src.internal.db.store import AgenticSearchStore
 from src.internal.memory import service
 from src.internal.memory.service import (
@@ -73,8 +76,11 @@ class _CapturingLLM:
 def test_generate_answer_injects_memory_into_system_message():
     """End-to-end through the real pipeline: the memory reaches the LLM's system
     message, not just a helper string."""
-    from src.context.models import AnswerGenerationRequest, GroundedGenerationConfig
-    from src.context.pipeline import generate_answer
+    from src.internal.core.rag.models import (
+        AnswerGenerationRequest,
+        GroundedGenerationConfig,
+    )
+    from src.internal.core.rag.retrieval_pipeline import generate_answer
 
     ctx = SearchContextBundle(query="q", documents=[])
     pre = "\n\nUser memory:\n- User is allergic to peanuts"

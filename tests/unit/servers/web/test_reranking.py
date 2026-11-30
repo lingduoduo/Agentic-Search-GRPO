@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from src.context.models import (
+from src.internal.core.rag.models import (
     AnswerGenerationResult,
     ContextDocument,
     PromptBundle,
@@ -72,7 +72,7 @@ async def test_rerank_documents_returns_original_on_http_error(monkeypatch):
     """_rerank_documents falls back to original order when httpx raises."""
     import httpx
     from src.internal.servers.web.app import _rerank_documents
-    from src.context.models import ContextDocument
+    from src.internal.core.rag.models import ContextDocument
 
     async def bad_post(self, url, *, json=None, timeout=None):
         raise httpx.ConnectError("connection refused")
@@ -93,7 +93,7 @@ async def test_rerank_documents_updates_scores_and_reorders(monkeypatch):
     """_rerank_documents reorders docs by cross-encoder score."""
     import httpx
     from src.internal.servers.web.app import _rerank_documents
-    from src.context.models import ContextDocument
+    from src.internal.core.rag.models import ContextDocument
 
     captured = {}
 
@@ -138,7 +138,7 @@ async def test_rerank_documents_updates_scores_and_reorders(monkeypatch):
 async def test_rank_documents_preserves_external_rerank_metadata(monkeypatch):
     import httpx
 
-    from src.context.models import ContextDocument
+    from src.internal.core.rag.models import ContextDocument
     from src.internal.servers.web.app import _rank_documents
 
     async def fake_post(self, url, *, json=None, timeout=None):
@@ -176,7 +176,7 @@ async def test_rank_documents_preserves_external_rerank_metadata(monkeypatch):
 async def test_rank_documents_preserves_rerank_timeout_and_input_order(monkeypatch):
     import httpx
 
-    from src.context.models import ContextDocument
+    from src.internal.core.rag.models import ContextDocument
     from src.internal.servers.web.app import _rank_documents
 
     async def timeout_post(self, url, *, json=None, timeout=None):
@@ -204,7 +204,7 @@ async def test_rerank_documents_drops_items_with_missing_idx(monkeypatch):
     """_rerank_documents silently drops items where _idx is absent or invalid."""
     import httpx
     from src.internal.servers.web.app import _rerank_documents
-    from src.context.models import ContextDocument
+    from src.internal.core.rag.models import ContextDocument
 
     async def fake_post(self, url, *, json=None, timeout=None):
         body = {

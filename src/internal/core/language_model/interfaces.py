@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel
 
-from src.context.structured_output import StructuredOutputCapability
+from src.internal.core.rag.structured_output import StructuredOutputCapability
 
 from src.internal.core.language_model.constants import LlmProviderNames
 from src.internal.core.language_model.models import (

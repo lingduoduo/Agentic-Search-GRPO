@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 
-from src.agents.core.base import AgentLoopOutput
+from src.internal.core.agent.core.base import AgentLoopOutput
 from src.internal.auth import generate_user_jwt_token
 from src.internal.db.models import UserRecord
 from src.internal.db.store import AgenticSearchStore
@@ -54,7 +54,7 @@ def _patch_tool_loop(monkeypatch, captured):
                 await on_tool_call("lookup", {"q": "x"}, "result text")
             return _output()
 
-    monkeypatch.setattr("src.agents.tool.ToolAgentLoop", FakeLoop)
+    monkeypatch.setattr("src.internal.core.agent.tool.ToolAgentLoop", FakeLoop)
     from src.internal.tools import tool_registry
 
     monkeypatch.setattr(

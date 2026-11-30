@@ -14,9 +14,9 @@ import asyncio
 import json
 from unittest.mock import AsyncMock, MagicMock
 
-from src.agents.search import SearchAgentLoop, SearchAgentLoopConfig
-from src.context.models import SearchFilters
-from src.context.search import SearchResult
+from src.internal.core.agent.search import SearchAgentLoop, SearchAgentLoopConfig
+from src.internal.core.rag.models import SearchFilters
+from src.internal.core.rag.search_state import SearchResult
 
 
 def _result(doc_id: str, acl: list[str] | None) -> SearchResult:
@@ -88,7 +88,7 @@ def test_no_filters_sends_no_payload():
 
 def test_web_retrieval_is_never_filtered():
     # Web results carry no ACL; filtering them would drop everything.
-    from src.agents.search.search import Retriever
+    from src.internal.core.agent.search.search import Retriever
 
     loop, _client = _loop(SearchFilters(access_acl=["public"]))
     web = MagicMock()

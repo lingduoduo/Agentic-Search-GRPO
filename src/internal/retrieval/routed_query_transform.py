@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from src.context.query_transform import QueryTransformConfig
+from src.internal.core.rag.query_transform import QueryTransformConfig
 
 
 class RoutedQueryTransformPipeline:

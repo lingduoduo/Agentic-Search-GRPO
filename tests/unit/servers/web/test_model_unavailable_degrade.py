@@ -9,7 +9,7 @@ import pytest
 import requests
 from fastapi.testclient import TestClient
 
-from src.context.models import ContextDocument, ModelUnavailableError
+from src.internal.core.rag.models import ContextDocument, ModelUnavailableError
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 from src.internal.servers.web.intent import RouteDecision, RouteStrategy
 
@@ -189,7 +189,7 @@ def test_fallback_failure_still_returns_502(monkeypatch, tmp_path):
 def _stub_corpus_with_private_doc(monkeypatch):
     """Both degrade paths return a public and a private document; only real
     enforcement code may remove the private one."""
-    from src.context.search import SearchResult
+    from src.internal.core.rag.search_state import SearchResult
     from src.internal.tools import SearchPage
 
     rows = [
@@ -224,7 +224,9 @@ def _stub_corpus_with_private_doc(monkeypatch):
         return []
 
     monkeypatch.setattr(f"{APP}.search_tool", fake_search_tool)
-    monkeypatch.setattr("src.context.retrieval.search_runner.SearchClient", _Client)
+    monkeypatch.setattr(
+        "src.internal.core.rag.retrieval.search_runner.SearchClient", _Client
+    )
     monkeypatch.setattr(f"{APP}._run_browser_search", no_browser)
 
 

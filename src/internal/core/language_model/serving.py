@@ -13,7 +13,7 @@ import threading
 import time
 from typing import Any, Protocol, runtime_checkable
 
-from src.context.models import ModelUnavailableError
+from src.internal.core.rag.models import ModelUnavailableError
 from src.config.timeouts import get_timeout_policies
 from src.pkg.resilience.circuit_breaker import (
     CircuitOpenError,

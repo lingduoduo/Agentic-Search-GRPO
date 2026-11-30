@@ -8,7 +8,7 @@ whole items. A Python repr defeats both silently. See #596.
 import asyncio
 import json
 
-from src.agents.tool.tool_calling import _truncate_tool_text
+from src.internal.core.agent.tool.tool_calling import _truncate_tool_text
 from src.internal.tools.base import FunctionTool
 
 

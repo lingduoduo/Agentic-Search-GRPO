@@ -10,7 +10,7 @@ import asyncio
 import json
 from unittest.mock import AsyncMock, patch
 
-from src.context.models import SearchFilters
+from src.internal.core.rag.models import SearchFilters
 from src.internal.tools.routing_tools import build_search_routing_tool
 from src.internal.tools.search import SearchPage
 

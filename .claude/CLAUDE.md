@@ -213,8 +213,8 @@ Web search (`src/internal/servers/web_search/`):
 
 **2. Web backend** (`src/internal/servers/web/app.py`)
 FastAPI app that exposes `POST /api/agent`. On each request it:
-1. Calls `answer_with_retrieval` from `src/context/` which fetches from the retrieval server
-2. Runs the agent loop from `src/agents/`
+1. Calls `answer_with_retrieval` from `src/internal/core/rag/` which fetches from the retrieval server
+2. Runs the agent loop from `src/internal/core/agent/`
 3. Persists chat state to `AgenticSearchStore` (SQLite via `src/internal/db/`)
 4. Returns streaming JSON with citations and source cards
 
@@ -223,18 +223,18 @@ The backend also mounts a large set of admin/enterprise routers (auth, SCIM, bil
 **3. Frontend** (separate repo: [Agentic-Search-UI](https://github.com/lingduoduo/Agentic-Search-UI))
 React 19 + Vite + TypeScript. No component library — custom components only. Proxies `/api/*` to the FastAPI server on port 7860 in dev mode.
 
-**Agent loops** (`src/agents/`, grouped into `core/` `generation/` `search/` `tool/`)
+**Agent loops** (`src/internal/core/agent/`, grouped into `core/` `generation/` `search/` `tool/`)
 - `core/base.py` — `AgentLoopBase` with shared state/tool dispatch
 - `generation/plain.py` — `PlainGenerationLoop` (no retrieval)
 - `search/search.py` — `SearchAgentLoop` (retrieval-grounded, multi-turn)
 - `search/agentic_rag.py` — `AgenticRAGLoop` (iterative hybrid retrieval + sufficiency check)
 - `tool/tool_calling.py` — `ToolAgentLoop` (generic function calling)
-- Agent loops are selected via the registry (`get_registered_agent_loop` + `resolve_agent_name` in `src/agents/core/base.py`).
+- Agent loops are selected via the registry (`get_registered_agent_loop` + `resolve_agent_name` in `src/internal/core/agent/core/base.py`).
 - `src/internal/tools/public_data/` — nine keyless public data-source tools
   (Wikipedia, ArXiv, Wayback, weather, stocks, crypto, currency, geocoding,
   nearby places), seeded into the registry by `tool_knowledge_base()`
 
-**Context pipeline** (`src/context/`)
+**Context pipeline** (`src/internal/core/rag/`)
 `answer_with_retrieval` wires retrieval → context-building → prompting → LLM call. `preprocessing/` holds access filters applied before retrieval.
 
 **Retrieval internals** (`src/internal/document_index/`, `src/internal/retrieval/`)

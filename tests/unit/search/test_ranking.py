@@ -3,10 +3,10 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from src.context import ContextDocument
-from src.context.search import SearchResult
-from src.internal.search.models import CandidateSet, RankedEvidence
-from src.internal.search.ranking import DefaultRankingStage
+from src.internal.core.rag import ContextDocument
+from src.internal.core.rag.search_state import SearchResult
+from src.internal.core.rag.session.models import CandidateSet, RankedEvidence
+from src.internal.core.rag.session.ranking import DefaultRankingStage
 
 
 def _candidates(*rows: tuple[str, str, float]) -> CandidateSet:

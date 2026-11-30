@@ -13,12 +13,12 @@ import logging
 import os
 from typing import Any
 
-from src.context import AnswerGenerationRequest
-from src.context import CANONICAL_ABSTENTION
-from src.context import VerificationStatus
-from src.context import build_context_bundle
-from src.context import generate_answer
-from src.context.search import SearchResult
+from src.internal.core.rag import AnswerGenerationRequest
+from src.internal.core.rag import CANONICAL_ABSTENTION
+from src.internal.core.rag import VerificationStatus
+from src.internal.core.rag import build_context_bundle
+from src.internal.core.rag import generate_answer
+from src.internal.core.rag.search_state import SearchResult
 from src.internal.core.language_model.interfaces import LLMConfig
 from src.internal.core.language_model.providers import OpenAICompatibleLLM
 

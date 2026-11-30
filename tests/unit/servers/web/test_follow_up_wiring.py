@@ -133,7 +133,7 @@ def test_auto_routed_search_passes_retrieval_query(monkeypatch):
 
 
 def test_search_pipeline_uses_the_retrieval_query_override():
-    from src.internal.search.pipeline import SearchPipeline
+    from src.internal.core.rag.session.pipeline import SearchPipeline
 
     seen = {}
 
@@ -228,7 +228,7 @@ def test_chat_once_mode_passes_retrieval_query(monkeypatch, tmp_path):
         seen.append((question, kw.get("retrieval_query")))
         from types import SimpleNamespace
 
-        from src.context import SearchContextBundle
+        from src.internal.core.rag import SearchContextBundle
 
         # The chat_once path reads only answer, citations and context.documents.
         return SimpleNamespace(

@@ -117,7 +117,7 @@ it refuses with `SchemaVersionError`.
 
 ## Agent framework and control flow
 
-The agent layer (`src/agents/`) behind every loop the [Web backend API](api-reference.md#web-backend-api) and [runnable agent examples](training-and-evaluation.md#agent-cli) drive.
+The agent layer (`src/internal/core/agent/`) behind every loop the [Web backend API](api-reference.md#web-backend-api) and [runnable agent examples](training-and-evaluation.md#agent-cli) drive.
 
 ### Agent taxonomy — two families
 
@@ -149,7 +149,7 @@ print(list_registered_agent_loops()); print(resolve_agent_name('search'))"
   # → search_agent
 ```
 
-**LoopController — the search loop's two decisions.** `SearchAgentLoop` consults a stateless `LoopController` (`src/agents/components/loop_controller.py`) for *keep searching?* and *how to answer?*. Four **default-on** behaviors (tunable via `SearchAgentLoopConfig`):
+**LoopController — the search loop's two decisions.** `SearchAgentLoop` consults a stateless `LoopController` (`src/internal/core/agent/components/loop_controller.py`) for *keep searching?* and *how to answer?*. Four **default-on** behaviors (tunable via `SearchAgentLoopConfig`):
 
 - **Adaptive search budget** — `effective_search_limit` scales rounds by subquestion count: `max_search_limit + search_budget_per_subquestion·(n−1)`, capped at `max_search_limit_cap` (default `10`); single-subquestion runs are unchanged.
 - **Plateau early-stop** — stops searching when a round's evidence gain `< evidence_plateau_min_gain` (default `0.05`) **and** evidence is already sufficient (`plateau_requires_sufficient`); never forces a thin answer.
@@ -244,7 +244,7 @@ There are three independent routing layers: the web request strategy (`chat` / `
 | `done` | Stream complete | `{type, request_id, session_id, citations, documents, intent, clarification, route, route_degraded, tool_calls, control_flow_trace}` |
 | `error` | Unhandled exception | `{type, detail}` |
 
-The `on_turn` callback (`OnTurnCallback` in `src/agents/core/base.py`) is the hook that feeds per-turn events into the run's event queue from inside the agent loop. That queue belongs to `AgentRunDriver` (`src/internal/servers/web/run_driver.py`), which is transport-neutral: `/api/agent/stream` frames its events as SSE, and `/api/agent/ws` carries the same events over a WebSocket (authenticated with a single-use token from `POST /api/agent/ws-token`, one run per socket, every event tagged with `run_id`; the client sends `session.start`, `approval.submit`, `escalation.submit`, `session.cancel` or `ping`).
+The `on_turn` callback (`OnTurnCallback` in `src/internal/core/agent/core/base.py`) is the hook that feeds per-turn events into the run's event queue from inside the agent loop. That queue belongs to `AgentRunDriver` (`src/internal/servers/web/run_driver.py`), which is transport-neutral: `/api/agent/stream` frames its events as SSE, and `/api/agent/ws` carries the same events over a WebSocket (authenticated with a single-use token from `POST /api/agent/ws-token`, one run per socket, every event tagged with `run_id`; the client sends `session.start`, `approval.submit`, `escalation.submit`, `session.cancel` or `ping`).
 
 Every SSE endpoint goes through `src/internal/servers/sse.py`, which sets `Cache-Control: no-cache` and `X-Accel-Buffering: no` so a buffering proxy passes events through, and sends a `: keepalive` comment frame when a stream is idle for `sse.heartbeat_seconds` (default `15`, `0` disables; see [timeouts](configuration/timeouts.md)). SSE readers ignore comment frames.
 

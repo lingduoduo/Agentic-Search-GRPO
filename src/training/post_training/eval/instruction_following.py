@@ -26,7 +26,7 @@ CONSTRAINT_NAMES: tuple[str, ...] = (
 
 # Mirrors the search-agent contract: <answer>...</answer> with a body.
 _ANSWER_TAG_RE = re.compile(r"<answer>\s*\S.*?</answer>", re.DOTALL | re.IGNORECASE)
-# Mirrors src/context/search.py's citation labels.
+# Mirrors src/internal/core/rag/search_state.py's citation labels.
 _CITATION_RE = re.compile(r"\[(?:D\d+|R\d+Q\d+D\d+)\]")
 
 

@@ -37,8 +37,8 @@ from dataclasses import dataclass, replace
 from functools import lru_cache, partial
 from pathlib import Path
 
-from src.context import ChatMessage
-from src.internal.search.context import (
+from src.internal.core.rag import ChatMessage
+from src.internal.core.rag.session.context import (
     Resolution,
     build_retrieval_context,
     resolve_follow_up,

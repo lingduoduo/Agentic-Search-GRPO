@@ -68,7 +68,7 @@ def test_skipping_enforcement_leaks_a_document_the_caller_may_not_read():
 
 
 def test_consecutive_chunks_of_one_source_merge_into_one_section():
-    from src.context.models import ContextDocument
+    from src.internal.core.rag.models import ContextDocument
 
     documents = [
         ContextDocument(

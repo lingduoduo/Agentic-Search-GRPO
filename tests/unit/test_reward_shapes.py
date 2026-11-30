@@ -33,7 +33,7 @@ from src.training.post_training.reward import (
 
 
 def _dim_output(answer: str, metrics: dict | None = None):
-    from src.agents.core.base import AgentLoopOutput
+    from src.internal.core.agent.core.base import AgentLoopOutput
 
     return AgentLoopOutput(
         prompt_ids=[1],
@@ -314,7 +314,7 @@ class TestCompositeRewardConfig:
 
 class TestSearchRewardConfigNewFields:
     def _make_output(self, answer: str = ""):
-        from src.agents.core.base import AgentLoopOutput
+        from src.internal.core.agent.core.base import AgentLoopOutput
 
         return AgentLoopOutput(
             prompt_ids=[0],
@@ -414,7 +414,7 @@ class TestComputeDapoAdvantages:
 
 class TestReinforceBaselineMode:
     def _make_sample(self, answer: str, group_id: str = "g0"):
-        from src.agents.core.base import AgentLoopOutput
+        from src.internal.core.agent.core.base import AgentLoopOutput
         from src.training.post_training.grpo.algorithms import GRPORolloutSample
 
         output = AgentLoopOutput(

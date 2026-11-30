@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from src.agents.core.state import TaskStatus
+from src.internal.core.agent.core.state import TaskStatus
 from src.internal.tools import (
     FailureCategory,
     InvalidToolInput,
@@ -106,7 +106,7 @@ def test_rag_routing_tool_conforms_and_lets_errors_raise(monkeypatch):
     async def boom(*args, **kwargs):
         raise RuntimeError("llm down")
 
-    monkeypatch.setattr("src.context.answer_with_retrieval", boom)
+    monkeypatch.setattr("src.internal.core.rag.answer_with_retrieval", boom)
     with pytest.raises(RuntimeError):
         _run(tool, query="q")
 
@@ -177,7 +177,7 @@ def test_web_search_missing_fields_become_empty_strings():
 
 
 def test_web_search_runs_without_an_approval_callback():
-    from src.agents import ToolAgentLoop, ToolAgentLoopConfig
+    from src.internal.core.agent import ToolAgentLoop, ToolAgentLoopConfig
     from tests.unit.test_tool_recovery_loop import _Manager, _Tokenizer
 
     tool = _web_tool({"q": [SearchPage(title="A", summary="s", url="http://1")]})

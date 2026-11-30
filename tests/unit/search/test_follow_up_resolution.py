@@ -1,5 +1,5 @@
-from src.context import ChatMessage
-from src.internal.search.context import Resolution, resolve_follow_up
+from src.internal.core.rag import ChatMessage
+from src.internal.core.rag.session.context import Resolution, resolve_follow_up
 from src.pkg.utils.embedding_gate import follow_up_cos_min
 
 

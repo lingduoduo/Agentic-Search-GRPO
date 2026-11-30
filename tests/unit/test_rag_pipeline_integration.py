@@ -6,14 +6,14 @@ from contextlib import contextmanager
 
 import pytest
 
-from src.context import GroundedGenerationConfig
-from src.context import LLMResponse
-from src.context import ToolDescriptor
-from src.context import ToolRequest
-from src.context import ToolSafety
-from src.context import build_context_bundle
-from src.context.pipeline import answer_with_retrieval
-from src.context.search import SearchResult
+from src.internal.core.rag import GroundedGenerationConfig
+from src.internal.core.rag import LLMResponse
+from src.internal.core.rag import ToolDescriptor
+from src.internal.core.rag import ToolRequest
+from src.internal.core.rag import ToolSafety
+from src.internal.core.rag import build_context_bundle
+from src.internal.core.rag.retrieval_pipeline import answer_with_retrieval
+from src.internal.core.rag.search_state import SearchResult
 
 
 class Registry:
@@ -80,7 +80,8 @@ async def test_pipeline_combines_retrieval_and_selected_read_only_tool(monkeypat
     )
     selector = Selector([ToolRequest("health", {"token": "do-not-trace"})])
     monkeypatch.setattr(
-        "src.context.pipeline.retrieve_context", lambda *a, **k: _async(_context())
+        "src.internal.core.rag.retrieval_pipeline.retrieve_context",
+        lambda *a, **k: _async(_context()),
     )
 
     result = await answer_with_retrieval(
@@ -109,7 +110,8 @@ async def test_pipeline_rejects_unsafe_selection_and_falls_back_on_tool_failure(
     )
     selector = Selector([ToolRequest("delete"), ToolRequest("broken")])
     monkeypatch.setattr(
-        "src.context.pipeline.retrieve_context", lambda *a, **k: _async(_context())
+        "src.internal.core.rag.retrieval_pipeline.retrieve_context",
+        lambda *a, **k: _async(_context()),
     )
 
     result = await answer_with_retrieval(
@@ -132,7 +134,8 @@ async def test_pipeline_uses_retrieval_when_tool_discovery_raises(monkeypatch):
 
     selector = Selector([ToolRequest("health")])
     monkeypatch.setattr(
-        "src.context.pipeline.retrieve_context", lambda *a, **k: _async(_context())
+        "src.internal.core.rag.retrieval_pipeline.retrieve_context",
+        lambda *a, **k: _async(_context()),
     )
 
     result = await answer_with_retrieval(
@@ -161,7 +164,8 @@ async def test_pipeline_trace_contains_only_safe_summary_metadata(monkeypatch):
     )
     selector = Selector([ToolRequest("health", {"token": "argument-secret"})])
     monkeypatch.setattr(
-        "src.context.pipeline.retrieve_context", lambda *a, **k: _async(_context())
+        "src.internal.core.rag.retrieval_pipeline.retrieve_context",
+        lambda *a, **k: _async(_context()),
     )
     monkeypatch.setattr(
         "src.internal.observability.tracer.get_tracer", lambda: Tracer()
@@ -208,7 +212,8 @@ async def test_pipeline_answers_from_retrieval_when_tool_result_is_oversized(
     )
     selector = Selector([ToolRequest("bulk")])
     monkeypatch.setattr(
-        "src.context.pipeline.retrieve_context", lambda *a, **k: _async(_context())
+        "src.internal.core.rag.retrieval_pipeline.retrieve_context",
+        lambda *a, **k: _async(_context()),
     )
 
     result = await answer_with_retrieval(

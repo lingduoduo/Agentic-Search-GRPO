@@ -22,8 +22,8 @@ from pydantic import Field
 from src.internal.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.internal.db import AgenticSearchStore
-from src.context.models import SearchFilters
-from src.internal.search.process_search_query import run_expanded_search
+from src.internal.core.rag.models import SearchFilters
+from src.internal.core.rag.session.process_search_query import run_expanded_search
 from src.internal.servers._auth import make_require_admin
 
 logger = logging.getLogger(__name__)

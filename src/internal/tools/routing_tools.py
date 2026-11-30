@@ -105,7 +105,7 @@ def build_rag_routing_tool(
     """FunctionTool that generates a RAG answer."""
 
     async def _execute(query: str) -> str:
-        from src.context import answer_with_retrieval
+        from src.internal.core.rag import answer_with_retrieval
 
         result = await answer_with_retrieval(
             query,

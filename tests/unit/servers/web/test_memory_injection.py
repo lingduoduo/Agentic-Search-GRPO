@@ -15,7 +15,7 @@ src/internal/access/capabilities.py.)
 
 from fastapi.testclient import TestClient
 
-from src.context.models import (
+from src.internal.core.rag.models import (
     AnswerGenerationResult,
     PromptBundle,
     SearchContextBundle,

@@ -115,7 +115,7 @@ def test_no_filters_preserves_direct_first_behavior(monkeypatch):
 
 
 def _doc(doc_id: str, acl: list[str] | None):
-    from src.context.models import ContextDocument
+    from src.internal.core.rag.models import ContextDocument
 
     # Title matches the query so the direct gate fires and the path returns
     # documents rather than escalating to the (faked, empty) agent.
@@ -130,7 +130,7 @@ def _doc(doc_id: str, acl: list[str] | None):
 
 
 def test_documents_outside_the_acl_never_reach_the_caller(monkeypatch):
-    from src.context.models import SearchFilters
+    from src.internal.core.rag.models import SearchFilters
 
     mine, theirs, public = (
         _doc("mine", ["user:userA"]),
@@ -159,7 +159,7 @@ def test_unfiltered_requests_keep_every_document(monkeypatch):
 def test_escalated_documents_are_enforced_too(monkeypatch):
     # The SearchAgentLoop retrieves through the same client, so a server that
     # ignores filters would leak here as well.
-    from src.context.models import SearchFilters
+    from src.internal.core.rag.models import SearchFilters
 
     async def _fake_direct(query, **kwargs):
         return []  # weak gate -> escalate
@@ -209,7 +209,7 @@ def test_anonymous_callers_are_public_only():
 
 
 def test_a_restricted_document_is_hidden_from_anonymous(monkeypatch):
-    from src.context.models import SearchFilters
+    from src.internal.core.rag.models import SearchFilters
 
     restricted = _doc("theirs", ["user:someone_else"])
     public = _doc("public", ["public"])

@@ -10,7 +10,7 @@ from src.internal.auth import generate_user_jwt_token
 from src.internal.db import AgenticSearchStore
 from src.internal.db.models import GroupRecord
 from src.internal.db.models import UserRecord
-from src.internal.search.process_search_query import SearchQueryResult
+from src.internal.core.rag.session.process_search_query import SearchQueryResult
 from src.internal.servers.query_and_chat.search_backend import create_search_router
 
 

@@ -15,8 +15,12 @@ from urllib.parse import urlencode
 from urllib.parse import urlsplit
 from urllib.parse import urlunsplit
 
-from src.context.search import SearchResult
-from src.context.retrieval.client import SearchClient, SearchClientConfig, aiohttp
+from src.internal.core.rag.search_state import SearchResult
+from src.internal.core.rag.retrieval.client import (
+    SearchClient,
+    SearchClientConfig,
+    aiohttp,
+)
 from src.internal.cache.serving import serving_cache
 from src.internal.observability.prometheus import observe_stale_serve
 from src.config.timeouts import get_timeout_policies

@@ -41,7 +41,7 @@ class _StubPipeline:
 
 def test_query_transform_returns_variants_and_filters(monkeypatch):
     import src.internal.servers.web.debug_router as mod
-    from src.context.query_transform import TransformedQueryBundle
+    from src.internal.core.rag.query_transform import TransformedQueryBundle
 
     bundle = TransformedQueryBundle(
         original="vector db",

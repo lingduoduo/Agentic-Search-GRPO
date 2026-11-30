@@ -1,5 +1,5 @@
-from src.internal.routing.routing_factory import build_router_from_env
-from src.internal.routing.route import RetrieverTarget
+from src.internal.core.routing.routing_factory import build_router_from_env
+from src.internal.core.routing.route import RetrieverTarget
 
 
 def test_disabled_by_default(monkeypatch):

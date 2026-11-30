@@ -1,4 +1,4 @@
-from src.internal.routing.route import RetrieverTarget, Route, RouteDecision
+from src.internal.core.routing.route import RetrieverTarget, Route, RouteDecision
 
 
 def test_retriever_target_values():

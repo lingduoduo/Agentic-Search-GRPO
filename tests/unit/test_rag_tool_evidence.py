@@ -4,13 +4,13 @@ from collections.abc import Mapping
 
 import pytest
 
-from src.context import (
+from src.internal.core.rag import (
     ToolDescriptor,
     ToolRequest,
     ToolSafety,
     collect_tool_evidence,
 )
-from src.context.tool_evidence import _encode_bounded
+from src.internal.core.rag.tool_evidence import _encode_bounded
 
 
 class Registry:

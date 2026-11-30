@@ -1,6 +1,6 @@
 import pytest
 
-from src.agents.tool.recovery import Action, RecoveryPolicy
+from src.internal.core.agent.tool.recovery import Action, RecoveryPolicy
 from src.internal.tools import FailureCategory, ToolEffect, ToolFailure
 
 POLICY = RecoveryPolicy()

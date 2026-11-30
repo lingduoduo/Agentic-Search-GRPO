@@ -18,9 +18,13 @@ from typing import Any
 import requests
 from requests.adapters import HTTPAdapter
 
-from src.context.models import LLMResponse, LLMTimeoutError, ModelUnavailableError
+from src.internal.core.rag.models import (
+    LLMResponse,
+    LLMTimeoutError,
+    ModelUnavailableError,
+)
 from src.internal.observability.stage_metrics import note_generation
-from src.context.structured_output import (
+from src.internal.core.rag.structured_output import (
     SchemaUnsupportedError,
     StructuredCompletionMetadata,
     StructuredOutputCapability,

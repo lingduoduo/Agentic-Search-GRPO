@@ -45,26 +45,26 @@ from src.pkg.utils.embedding_gate import (
     search_direct_cos_min,
 )
 from src.pkg.utils.text_processing import levenshtein_lt2, normalize_for_match
-from src.internal.search.process_search_query import run_expanded_search
+from src.internal.core.rag.session.process_search_query import run_expanded_search
 from src.internal.servers.secondary_llm_flows import expand_keywords
 from src.internal.servers.secondary_llm_flows.query_expansion import (
     with_temporal_context,
 )
-from src.agents.search import AgenticRAGConfig, AgenticRAGLoop
-from src.agents.core.base import OnTurnCallback
-from src.agents.core.control_flow_trace import (
+from src.internal.core.agent.search import AgenticRAGConfig, AgenticRAGLoop
+from src.internal.core.agent.core.base import OnTurnCallback
+from src.internal.core.agent.core.control_flow_trace import (
     ControlFlowEvent,
     ControlFlowRecorder,
     EventSink,
 )
-from src.context import LLMClient
-from src.context import answer_with_retrieval
-from src.context import build_context_bundle
-from src.context.models import AnswerGenerationResult
-from src.context.models import ContextDocument
-from src.context.models import ModelUnavailableError
-from src.context.models import SearchFilters
-from src.context.search import SearchResult, citation_key
+from src.internal.core.rag import LLMClient
+from src.internal.core.rag import answer_with_retrieval
+from src.internal.core.rag import build_context_bundle
+from src.internal.core.rag.models import AnswerGenerationResult
+from src.internal.core.rag.models import ContextDocument
+from src.internal.core.rag.models import ModelUnavailableError
+from src.internal.core.rag.models import SearchFilters
+from src.internal.core.rag.search_state import SearchResult, citation_key
 from src.internal.access.capabilities import resolve_capabilities
 from src.internal.db import AgenticSearchStore
 from src.internal.hooks import HookPoint
@@ -74,13 +74,13 @@ from src.internal.hooks import execute_hook
 from src.internal.hooks.lifecycle import LifecycleHooks, ToolCallContext, TurnContext
 from src.internal.memory.lifecycle import register_memory_hooks
 from src.internal.memory.service import maybe_build_encoder
-from src.internal.search.models import CandidateSet
-from src.internal.search.models import GeneratedAnswer
-from src.internal.search.models import RankedEvidence
-from src.internal.search.context import resolve_follow_up
-from src.internal.search.pipeline import SearchPipeline
-from src.internal.search.ranking import DefaultRankingStage
-from src.internal.search.stages import RerankHTTPRankingStage
+from src.internal.core.rag.session.models import CandidateSet
+from src.internal.core.rag.session.models import GeneratedAnswer
+from src.internal.core.rag.session.models import RankedEvidence
+from src.internal.core.rag.session.context import resolve_follow_up
+from src.internal.core.rag.session.pipeline import SearchPipeline
+from src.internal.core.rag.session.ranking import DefaultRankingStage
+from src.internal.core.rag.session.stages import RerankHTTPRankingStage
 from src.internal.servers.admin_surface.api import create_admin_surface_router
 from src.internal.servers.analytics.api import create_analytics_router
 from src.internal.servers.web import request_capture as _capture
@@ -819,7 +819,10 @@ async def _run_search_agent(
 ) -> tuple:
     """Run the multi-turn SearchAgentLoop. Assumes a local model is configured."""
     from src import get_registered_agent_loop, resolve_agent_name
-    from src.agents.search import SearchAgentLoopConfig, build_search_agent_instruction
+    from src.internal.core.agent.search import (
+        SearchAgentLoopConfig,
+        build_search_agent_instruction,
+    )
 
     history = list(history or [])
     summary = ""
@@ -2517,7 +2520,7 @@ def create_web_app(
         request: ToolApprovalDecisionRequest,
         http_request: Request,
     ) -> ToolApprovalDecisionResponse:
-        from src.agents.tool import ApprovalDecision
+        from src.internal.core.agent.tool import ApprovalDecision
 
         auth_user = _require_auth(http_request, db)
         try:
@@ -2547,7 +2550,7 @@ def create_web_app(
         request: ToolEscalationDecisionRequest,
         http_request: Request,
     ) -> ToolEscalationDecisionResponse:
-        from src.agents.tool import EscalationDecision
+        from src.internal.core.agent.tool import EscalationDecision
 
         auth_user = _require_auth(http_request, db)
         try:
@@ -2645,7 +2648,7 @@ def create_web_app(
 
         async def submit_approval(session: WsSession, message: dict) -> None:
             # Function-local, matching the HTTP approval endpoint above.
-            from src.agents.tool import ApprovalDecision
+            from src.internal.core.agent.tool import ApprovalDecision
 
             approval_id = message.get("approval_id")
             decision = message.get("decision")
@@ -2670,7 +2673,7 @@ def create_web_app(
                 await session.error("Approval expired", code=410)
 
         async def submit_escalation(session: WsSession, message: dict) -> None:
-            from src.agents.tool import EscalationDecision
+            from src.internal.core.agent.tool import EscalationDecision
 
             escalation_id = message.get("escalation_id")
             decision = message.get("decision")
@@ -2886,7 +2889,7 @@ _VALID_AGENT_MODES = {
 }
 
 # Modes where one caller-supplied query reaches a provider. Agent loops build
-# their own per-round queries inside src/agents, so a single entry-point hint
+# their own per-round queries inside src/internal/core/agent, so a single entry-point hint
 # cannot apply exactly once across rounds; chat_once does no retrieval.
 _DOMAIN_HONORING_MODES = {"search_tool", "hybrid_search"}
 

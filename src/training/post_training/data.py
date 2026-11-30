@@ -721,7 +721,7 @@ def _qa_messages_base(
     max_url_fetch: int = 3,
 ) -> list[dict[str, str]]:
     if system_prompt is None:
-        from src.agents.search import build_search_agent_instruction
+        from src.internal.core.agent.search import build_search_agent_instruction
 
         system_prompt = build_search_agent_instruction(
             max_search_limit=max_search_limit,

@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 from unittest.mock import AsyncMock, MagicMock
 
 import src.internal.servers.web.app as web_app
-from src.context.models import (
+from src.internal.core.rag.models import (
     AnswerGenerationResult,
     SearchContextBundle,
     PromptBundle,
@@ -24,7 +24,7 @@ from src.context.models import (
 )
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 from src.internal.servers.web.intent import RouteDecision, RouteStrategy
-from src.agents.core.base import AgentLoopOutput
+from src.internal.core.agent.core.base import AgentLoopOutput
 
 
 def _make_answer_result(answer: str = "ok") -> AnswerGenerationResult:
@@ -188,11 +188,11 @@ def test_search_empty_uses_no_results_message(monkeypatch, tmp_path):
 
 def test_tool_loop_failure_degrades_to_agentic_rag(monkeypatch, tmp_path):
     """TOOL with a model but the loop raises → degrade to CHAT."""
-    from src.agents.search import AgenticRAGResult
+    from src.internal.core.agent.search import AgenticRAGResult
 
     _force_route(monkeypatch, RouteStrategy.TOOL)
     monkeypatch.setattr(
-        "src.agents.tool.tool_calling.ToolAgentLoop.run",
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run",
         AsyncMock(side_effect=RuntimeError("OOM")),
     )
     monkeypatch.setattr(
@@ -221,11 +221,11 @@ def test_tool_loop_failure_degrades_to_agentic_rag(monkeypatch, tmp_path):
 
 def test_tool_loop_empty_output_degrades(monkeypatch, tmp_path):
     """TOOL loop returns an empty answer → degrade to CHAT."""
-    from src.agents.search import AgenticRAGResult
+    from src.internal.core.agent.search import AgenticRAGResult
 
     _force_route(monkeypatch, RouteStrategy.TOOL)
     monkeypatch.setattr(
-        "src.agents.tool.tool_calling.ToolAgentLoop.run",
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run",
         AsyncMock(
             return_value=AgentLoopOutput(
                 prompt_ids=[],

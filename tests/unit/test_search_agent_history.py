@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.context import ChatMessage
+from src.internal.core.rag import ChatMessage
 from src.internal.servers.web.app import (
     SEARCH_AGENT_HISTORY_MESSAGES,
     _build_search_agent_messages,

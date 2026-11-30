@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from src.agents.core.state import (
+from src.internal.core.agent.core.state import (
     AgentState,
     Citation,
     Retriever,
     UserRequest,
 )
-from src.context.search import SearchResult
+from src.internal.core.rag.search_state import SearchResult
 
 
 def _doc(doc_id: str, score: float = 1.0) -> SearchResult:
@@ -118,7 +118,7 @@ def test_retriever_enum_has_web_and_vector_db() -> None:
 
 
 def test_search_agent_state_is_not_exported() -> None:
-    import src.agents.core.state as state_module
+    import src.internal.core.agent.core.state as state_module
 
     assert not hasattr(state_module, "SearchAgentState")
     assert "SearchAgentState" not in state_module.__all__
@@ -131,7 +131,7 @@ def test_orchestration_vocabulary_stays_removed() -> None:
     they drifted from reality. Re-adding one is a claim that a loop writes it.
     """
     import src
-    import src.agents.core.state as state_module
+    import src.internal.core.agent.core.state as state_module
 
     removed = [
         "Plan",
@@ -153,19 +153,19 @@ def test_orchestration_vocabulary_stays_removed() -> None:
 def test_route_decision_cannot_resolve_to_the_unused_class() -> None:
     """`from src import RouteDecision` used to return the dead state.py class.
 
-    The live one is src.internal.routing.route.RouteDecision. Two classes shared
+    The live one is src.internal.core.routing.route.RouteDecision. Two classes shared
     the name and the package-level export resolved to the one nothing wrote to.
     """
     import src
-    from src.internal.routing.route import RouteDecision as LiveRouteDecision
+    from src.internal.core.routing.route import RouteDecision as LiveRouteDecision
 
     assert not hasattr(src, "RouteDecision")
-    assert LiveRouteDecision.__module__ == "src.internal.routing.route"
+    assert LiveRouteDecision.__module__ == "src.internal.core.routing.route"
 
 
 def test_task_status_has_only_terminal_outcomes() -> None:
     """PENDING/RUNNING/RETRYING implied a scheduler and a retry path; neither exists."""
-    from src.agents.core.state import TaskStatus
+    from src.internal.core.agent.core.state import TaskStatus
 
     assert {s.name for s in TaskStatus} == {"COMPLETED", "FAILED", "SKIPPED"}
 
@@ -174,7 +174,7 @@ def test_agent_state_has_no_unwritten_fields() -> None:
     """Every field must be one a loop or component actually writes."""
     import dataclasses
 
-    from src.agents.core.state import AgentState
+    from src.internal.core.agent.core.state import AgentState
 
     assert {f.name for f in dataclasses.fields(AgentState)} == {
         "request_id",

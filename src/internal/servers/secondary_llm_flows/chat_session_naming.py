@@ -2,14 +2,14 @@ from __future__ import annotations
 
 import logging
 
-from src.internal.chat.llm_step import translate_history_to_llm_format
-from src.internal.chat.models import ChatMessageSimple
+from src.internal.core.chat.llm_step import translate_history_to_llm_format
+from src.internal.core.chat.models import ChatMessageSimple
 from src.config.constants import MessageType
 from src.internal.core.language_model.interfaces import LLM
 from src.internal.core.language_model.models import ReasoningEffort
 from src.internal.core.language_model.utils import llm_response_to_string
-from src.internal.prompts.chat_prompts import CHAT_NAMING_REMINDER
-from src.internal.prompts.chat_prompts import CHAT_NAMING_SYSTEM_PROMPT
+from src.internal.core.prompts.chat_prompts import CHAT_NAMING_REMINDER
+from src.internal.core.prompts.chat_prompts import CHAT_NAMING_SYSTEM_PROMPT
 
 logger = logging.getLogger(__name__)
 

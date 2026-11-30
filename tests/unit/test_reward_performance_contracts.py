@@ -19,8 +19,8 @@ import pytest
 
 pytest.importorskip("torch")
 
-from src.agents.core.base import AgentLoopOutput  # noqa: E402
-from src.context.search import AgentContext, SearchResult  # noqa: E402
+from src.internal.core.agent.core.base import AgentLoopOutput  # noqa: E402
+from src.internal.core.rag.search_state import AgentContext, SearchResult  # noqa: E402
 from src.training.post_training.grpo.algorithms import (  # noqa: E402
     compute_grpo_outcome_advantage,
 )

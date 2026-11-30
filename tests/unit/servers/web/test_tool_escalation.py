@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from fastapi.testclient import TestClient
 
-from src.agents import EscalationDecision, ToolEscalationRequest
+from src.internal.core.agent import EscalationDecision, ToolEscalationRequest
 from src.internal.auth import generate_user_jwt_token
 from src.internal.db import AgenticSearchStore, UserRecord
 from src.internal.servers.redis import redis_pool
@@ -236,8 +236,8 @@ def fake_redis(monkeypatch: pytest.MonkeyPatch) -> FakeRedis:
 @pytest.fixture()
 def escalating_agent(monkeypatch: pytest.MonkeyPatch):
     """A tool run that parks on one escalation and reports the decision."""
-    from src.agents.core.base import AgentLoopOutput
-    from src.agents.tool import ToolAgentLoop
+    from src.internal.core.agent.core.base import AgentLoopOutput
+    from src.internal.core.agent.tool import ToolAgentLoop
 
     seen: dict[str, object] = {}
 

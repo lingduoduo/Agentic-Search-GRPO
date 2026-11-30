@@ -8,7 +8,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.context.models import ContextDocument, ModelUnavailableError
+from src.internal.core.rag.models import ContextDocument, ModelUnavailableError
 from src.config import load_app_settings
 from src.internal.db import AgenticSearchStore
 from src.internal.servers.query_and_chat import chat_backend
@@ -172,7 +172,7 @@ def test_tool_fallback_failure_keeps_error(monkeypatch, stream):
 
 def test_tool_degrade_acl_filters_private_document(monkeypatch):
     """Real fallback pipeline: a private row never reaches an anonymous caller."""
-    from src.context.search import SearchResult
+    from src.internal.core.rag.search_state import SearchResult
 
     rows = [
         ("Public", "ok", "http://r/pub", ["public"]),
@@ -193,7 +193,9 @@ def test_tool_degrade_acl_filters_private_document(monkeypatch):
             return None
 
     monkeypatch.setattr(TOOL_RUNNER, _unavailable)
-    monkeypatch.setattr("src.context.retrieval.search_runner.SearchClient", _Client)
+    monkeypatch.setattr(
+        "src.internal.core.rag.retrieval.search_runner.SearchClient", _Client
+    )
     app, _ = _tool_app()
 
     data = _send_tool(app, stream=False).json()
@@ -219,7 +221,9 @@ def test_tool_degrade_with_no_documents_says_so(monkeypatch):
             return None
 
     monkeypatch.setattr(TOOL_RUNNER, _unavailable)
-    monkeypatch.setattr("src.context.retrieval.search_runner.SearchClient", _Empty)
+    monkeypatch.setattr(
+        "src.internal.core.rag.retrieval.search_runner.SearchClient", _Empty
+    )
     app, _ = _tool_app()
 
     data = _send_tool(app, stream=False).json()

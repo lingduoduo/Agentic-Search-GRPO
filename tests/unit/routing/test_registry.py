@@ -1,7 +1,7 @@
 import json
 
-from src.internal.routing.registry import DEFAULT_ROUTES, RouteRegistry
-from src.internal.routing.route import RetrieverTarget
+from src.internal.core.routing.registry import DEFAULT_ROUTES, RouteRegistry
+from src.internal.core.routing.route import RetrieverTarget
 
 
 def test_default_registry_has_a_default_hybrid_route():

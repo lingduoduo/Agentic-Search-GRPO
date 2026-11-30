@@ -9,7 +9,7 @@ import argparse
 import json
 import time
 
-from src.context.query_transform import QueryTransformConfig, config_signature
+from src.internal.core.rag.query_transform import QueryTransformConfig, config_signature
 from src.internal.retrieval.eval_metrics import ndcg_at_k, recall_at_k
 
 

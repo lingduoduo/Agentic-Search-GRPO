@@ -21,7 +21,7 @@ import math
 from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass, replace
 
-from src.context.models import ChatMessage
+from src.internal.core.rag.models import ChatMessage
 from src.internal.cache.interface import CacheBackend, get_cache_backend
 from src.internal.db.models import ChatMessageRecord
 from src.internal.memory.service import curate_span

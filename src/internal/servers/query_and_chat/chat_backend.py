@@ -14,7 +14,7 @@ from fastapi import APIRouter
 from fastapi import HTTPException
 from fastapi import Request
 
-from src.context.models import ModelUnavailableError
+from src.internal.core.rag.models import ModelUnavailableError
 from src.internal.auth import AuthenticatedUser
 from src.internal.cache.interface import get_cache_backend
 from src.internal.memory.working import (

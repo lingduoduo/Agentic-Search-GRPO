@@ -7,8 +7,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 import requests
 
-from src.context.models import LLMResponse, LLMTimeoutError, ModelUnavailableError
-from src.context.structured_output import (
+from src.internal.core.rag.models import (
+    LLMResponse,
+    LLMTimeoutError,
+    ModelUnavailableError,
+)
+from src.internal.core.rag.structured_output import (
     SchemaUnsupportedError,
     StructuredOutputCapability,
     StructuredOutputRequest,

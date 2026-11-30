@@ -6,7 +6,7 @@ import json
 import logging
 import os
 
-from src.context.models import ChatMessage, LLMClient
+from src.internal.core.rag.models import ChatMessage, LLMClient
 
 logger = logging.getLogger(__name__)
 

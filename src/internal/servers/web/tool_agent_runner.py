@@ -10,7 +10,7 @@ import json as _json
 
 from pydantic import BaseModel
 
-from src.context.models import ContextDocument
+from src.internal.core.rag.models import ContextDocument
 from src.config.timeouts import get_timeout_policies
 
 NO_LOCAL_MODEL_MESSAGE = (
@@ -178,7 +178,7 @@ async def _run_tool_agent(
     apply their own policy. Callers must pop ``_assistant_fallback`` before it
     reaches the response/metadata.
     """
-    from src.agents.tool import ToolAgentLoop, ToolAgentLoopConfig
+    from src.internal.core.agent.tool import ToolAgentLoop, ToolAgentLoopConfig
     from src.internal.tools import tool_registry
     from src.internal.tools.routing_tools import build_search_routing_tool
 

@@ -10,7 +10,7 @@ from typing import cast
 from typing import TYPE_CHECKING
 from typing import Union
 
-from src.context.structured_output import (
+from src.internal.core.rag.structured_output import (
     StructuredOutputCapability,
     StructuredOutputRequest,
 )

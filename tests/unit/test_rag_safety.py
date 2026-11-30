@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from src.context.models import (
+from src.internal.core.rag.models import (
     AnswerClaim,
     AnswerDraft,
     ContextDocument,
@@ -14,7 +14,7 @@ from src.context.models import (
     SearchContextBundle,
     VerificationStatus,
 )
-from src.context.safety import (
+from src.internal.core.rag.safety import (
     CANONICAL_ABSTENTION,
     build_claim,
     evidence_from_context,

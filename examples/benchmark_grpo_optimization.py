@@ -32,8 +32,8 @@ from typing import Any, Callable
 
 import torch
 
-from src.agents.core.base import AgentLoopOutput
-from src.context.search import AgentContext, SearchResult
+from src.internal.core.agent.core.base import AgentLoopOutput
+from src.internal.core.rag.search_state import AgentContext, SearchResult
 from src.training.post_training.grpo.generation import _left_pad_rows
 from src.training.post_training.grpo.algorithms import (
     GRPOAdvantageConfig,

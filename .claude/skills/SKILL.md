@@ -92,7 +92,7 @@ python3 -m examples.run_grpo_training_pipeline
 ### SearchClient — async HTTP client
 
 ```python
-from src.context.retrieval.client import SearchClient, SearchClientConfig
+from src.internal.core.rag.retrieval.client import SearchClient, SearchClientConfig
 
 client = SearchClient(SearchClientConfig(url="http://localhost:8000/retrieve", topk=5))
 results = await client.retrieve_one("What is BM25?")
@@ -116,8 +116,8 @@ results = retriever.retrieve("machine learning for IR")
 ### SearchAgentLoop — multi-turn research loop
 
 ```python
-from src.agents.search import SearchAgentLoop
-from src.agents.base import AgentLoopConfig
+from src.internal.core.agent.search import SearchAgentLoop
+from src.internal.core.agent.base import AgentLoopConfig
 
 loop = SearchAgentLoop(AgentLoopConfig(
     model=server_manager,

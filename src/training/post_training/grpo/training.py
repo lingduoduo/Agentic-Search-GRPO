@@ -15,7 +15,7 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 
-from src.agents.core.base import AgentLoopBase
+from src.internal.core.agent.core.base import AgentLoopBase
 
 from src.training.post_training.log_probs import get_response_log_probs
 from src.training.post_training.reward import group_relative_advantages
@@ -580,7 +580,7 @@ class LLMGRPOTrainer:
             prompt_idx = flat_idx // G
             gt = ground_truths[prompt_idx]
             if self.reward_fn is not None:
-                from src.agents.core.base import AgentLoopOutput
+                from src.internal.core.agent.core.base import AgentLoopOutput
 
                 pseudo_output = AgentLoopOutput(
                     prompt_ids=[],
@@ -788,11 +788,11 @@ class SearchAgentGRPOTrainer(LLMGRPOTrainer):
 
     Inherits ``compute_loss()`` and ``step()`` from :class:`LLMGRPOTrainer`
     unchanged — only ``rollout()`` is replaced with an async agent-loop version
-    that produces real :class:`~src.agents.core.base.AgentLoopOutput` objects.
+    that produces real :class:`~src.internal.core.agent.core.base.AgentLoopOutput` objects.
 
     Args:
         loop_factory: Zero-argument callable that returns a fresh
-            :class:`~src.agents.core.base.AgentLoopBase` instance per rollout.
+            :class:`~src.internal.core.agent.core.base.AgentLoopBase` instance per rollout.
             Called ``num_rollouts`` times per prompt group concurrently.
         sampling_params: Default sampling parameters forwarded to
             ``AgentLoopBase.run()``.  Individual rollouts receive per-rollout
@@ -921,7 +921,7 @@ class SearchAgentGRPOTrainer(LLMGRPOTrainer):
         """Run live agent loops for each prompt and assemble an LLMRolloutResult.
 
         Each prompt spawns ``num_rollouts`` concurrent :class:`AgentLoopBase`
-        executions, each producing a real :class:`~src.agents.core.base.AgentLoopOutput`
+        executions, each producing a real :class:`~src.internal.core.agent.core.base.AgentLoopOutput`
         with populated ``metrics`` and ``context``.  These are scored by
         ``score_prompt_group`` using the full :class:`SearchRewardFunction`
         signal (citations, search quality, etc.).

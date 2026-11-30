@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 import pytest
-from src.agents.search import SearchAgentLoop, SearchAgentLoopConfig
-from src.agents.tool import ToolAgentLoop, ToolAgentLoopConfig
-from src.agents.tool.tool_calling import ApprovalDecision
-from src.agents.core.state import PerformanceMetrics, TaskStatus, ToolExecutionResult
-from src.context.search import SearchResult
+from src.internal.core.agent.search import SearchAgentLoop, SearchAgentLoopConfig
+from src.internal.core.agent.tool import ToolAgentLoop, ToolAgentLoopConfig
+from src.internal.core.agent.tool.tool_calling import ApprovalDecision
+from src.internal.core.agent.core.state import (
+    PerformanceMetrics,
+    TaskStatus,
+    ToolExecutionResult,
+)
+from src.internal.core.rag.search_state import SearchResult
 from src.internal.tools.parsers import FunctionCall
 
 

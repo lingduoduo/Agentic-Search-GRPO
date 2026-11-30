@@ -18,7 +18,7 @@ from dataclasses import field as dataclass_field
 from typing import TYPE_CHECKING, Any, Callable
 from uuid import uuid4
 
-from src.agents.core.base import AgentLoopBase, AgentLoopOutput
+from src.internal.core.agent.core.base import AgentLoopBase, AgentLoopOutput
 from src.training.post_training.reward import (
     BatchJudgeFn,
     JudgeFn,

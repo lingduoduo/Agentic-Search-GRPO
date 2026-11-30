@@ -6,7 +6,7 @@ it without importing app.py.
 
 from __future__ import annotations
 
-from src.agents.generation.plain import (
+from src.internal.core.agent.generation.plain import (
     PlainGenerationLoop,
     PlainGenerationLoopConfig,
 )

@@ -1,7 +1,7 @@
 import numpy as np
 
 import src.pkg.utils.embedding_gate as embedding_gate
-from src.context.models import ContextDocument
+from src.internal.core.rag.models import ContextDocument
 from src.internal.servers.web.app import _direct_gate_decision
 from src.pkg.utils.embedding_gate import (
     gate_embedder,

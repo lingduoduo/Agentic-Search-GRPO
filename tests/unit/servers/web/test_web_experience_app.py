@@ -6,12 +6,12 @@ import pytest
 
 from fastapi.testclient import TestClient
 
-from src.context.models import AnswerGenerationResult
-from src.context.models import ChatMessage
-from src.context.models import ContextDocument
-from src.context.models import PromptBundle
-from src.context.models import SearchContextBundle
-from src.context.models import SearchFilters
+from src.internal.core.rag.models import AnswerGenerationResult
+from src.internal.core.rag.models import ChatMessage
+from src.internal.core.rag.models import ContextDocument
+from src.internal.core.rag.models import PromptBundle
+from src.internal.core.rag.models import SearchContextBundle
+from src.internal.core.rag.models import SearchFilters
 from src.internal.db import AgenticSearchStore
 from src.internal.db import UserRecord
 from src.internal.hooks import HookConfig
@@ -622,8 +622,8 @@ def test_tool_agent_returns_400_when_not_configured(tmp_path):
 
 def test_web_registry_modes_map_to_classes():
     from src import get_registered_agent_loop, resolve_agent_name
-    from src.agents.search import SearchAgentLoop
-    from src.agents.tool import ToolAgentLoop
+    from src.internal.core.agent.search import SearchAgentLoop
+    from src.internal.core.agent.tool import ToolAgentLoop
 
     assert (
         get_registered_agent_loop(resolve_agent_name("search_agent")) is SearchAgentLoop
@@ -632,7 +632,7 @@ def test_web_registry_modes_map_to_classes():
 
 
 def test_run_agent_search_tool_mode_returns_documents(monkeypatch, tmp_path):
-    from src.context.models import ContextDocument
+    from src.internal.core.rag.models import ContextDocument
 
     docs = [
         ContextDocument(
@@ -849,8 +849,8 @@ def test_agent_endpoint_returns_intent_field(monkeypatch, tmp_path):
 def test_auto_route_agentic_rag_for_chat(monkeypatch, tmp_path):
     """CHAT route → AgenticRAGLoop (decompose + HyDE), intent='chat'."""
     from unittest.mock import AsyncMock, MagicMock
-    from src.agents.search import AgenticRAGResult
-    from src.context.models import SearchContextBundle
+    from src.internal.core.agent.search import AgenticRAGResult
+    from src.internal.core.rag.models import SearchContextBundle
     from src.internal.servers.web.intent import RouteDecision, RouteStrategy
 
     monkeypatch.setattr(
@@ -938,7 +938,7 @@ def test_auto_route_tool_agent_runs_tool_loop_when_model_available(
 ):
     """TOOL route with a local model → ToolAgentLoop runs with real tools."""
     from unittest.mock import AsyncMock, MagicMock
-    from src.agents.core.base import AgentLoopOutput
+    from src.internal.core.agent.core.base import AgentLoopOutput
     from src.internal.servers.web.intent import RouteDecision, RouteStrategy
     import json
 
@@ -960,7 +960,7 @@ def test_auto_route_tool_agent_runs_tool_loop_when_model_available(
     )
     run_mock = AsyncMock(return_value=fake_output)
     monkeypatch.setattr(
-        "src.agents.tool.tool_calling.ToolAgentLoop.run",
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run",
         run_mock,
     )
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "db.sqlite3"))
@@ -1423,7 +1423,9 @@ async def test_run_agentic_rag_populates_control_flow_trace():
     async def _fake_retrieve(queries, **kwargs):
         return [bundle for _ in queries]
 
-    with patch("src.agents.search.agentic_rag.retrieve_contexts", _fake_retrieve):
+    with patch(
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts", _fake_retrieve
+    ):
         _, _, _, intent, extra = await _run_agentic_rag(
             "what is faiss",
             llm=llm,
@@ -1441,7 +1443,10 @@ async def test_run_agentic_rag_populates_control_flow_trace():
 
 
 async def test_agentic_rag_retrieval_propagates_access_filters(monkeypatch):
-    from src.agents.search.agentic_rag import AgenticRAGConfig, AgenticRAGLoop
+    from src.internal.core.agent.search.agentic_rag import (
+        AgenticRAGConfig,
+        AgenticRAGLoop,
+    )
 
     filters = SearchFilters(access_acl=["user:alice"])
     observed = []
@@ -1451,7 +1456,7 @@ async def test_agentic_rag_retrieval_propagates_access_filters(monkeypatch):
         return [SearchContextBundle(query=q, documents=[]) for q in queries]
 
     monkeypatch.setattr(
-        "src.agents.search.agentic_rag.retrieve_contexts", fake_retrieve
+        "src.internal.core.agent.search.agentic_rag.retrieve_contexts", fake_retrieve
     )
     llm = __import__("unittest.mock").mock.MagicMock()
     llm.complete.side_effect = ["sub-q", "hyde", "broader", "yes", "answer"]

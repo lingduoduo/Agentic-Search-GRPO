@@ -30,10 +30,13 @@ from __future__ import annotations
 import argparse
 from collections.abc import Iterable, Sequence
 
-from src.context.models import ContextDocument, ContextSection, SearchFilters
-from src.context.preprocessing.access_filters import build_user_only_filters
-from src.context.search import SearchResult
-from src.context.utils import documents_from_search_results, merge_adjacent_documents
+from src.internal.core.rag.models import ContextDocument, ContextSection, SearchFilters
+from src.internal.core.rag.preprocessing.access_filters import build_user_only_filters
+from src.internal.core.rag.search_state import SearchResult
+from src.internal.core.rag.utils import (
+    documents_from_search_results,
+    merge_adjacent_documents,
+)
 from src.internal.servers.retrieval.demo import TfidfRetriever
 
 ADMIN_GROUP = "search-admins"

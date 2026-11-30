@@ -12,7 +12,7 @@ pytest.importorskip("torch")
 import torch
 import torch.nn as nn
 
-from src.agents.core.base import AgentLoopOutput
+from src.internal.core.agent.core.base import AgentLoopOutput
 from src.training.post_training.grpo.training import (
     LLMGRPOConfig,
     SearchAgentGRPOTrainer,

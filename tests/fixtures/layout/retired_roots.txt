@@ -9,3 +9,10 @@ src.internal.db.enums
 src.internal.db.constants
 src.model
 src.internal.llm
+src.agents
+src.context
+src.internal.search
+src.internal.chat
+src.internal.prompts
+src.internal.routing
+src.internal.core.rag.pipeline

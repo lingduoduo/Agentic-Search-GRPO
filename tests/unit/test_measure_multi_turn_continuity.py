@@ -25,7 +25,7 @@ from examples.measure_multi_turn_continuity import (
     score_retrieval,
     summarize,
 )
-from src.internal.search.context import _is_follow_up, resolve_follow_up
+from src.internal.core.rag.session.context import _is_follow_up, resolve_follow_up
 
 
 def _write(tmp_path: Path, conversations: list[dict]) -> Path:

@@ -1,14 +1,14 @@
 import asyncio
 import json
 
-from src.agents import (
+from src.internal.core.agent import (
     ApprovalDecision,
     EscalationDecision,
     ToolAgentLoop,
     ToolAgentLoopConfig,
 )
-from src.agents.core.state import TaskStatus
-from src.agents.tool.recovery import RecoveryPolicy
+from src.internal.core.agent.core.state import TaskStatus
+from src.internal.core.agent.tool.recovery import RecoveryPolicy
 from src.internal.tools import (
     FailureCategory,
     FunctionTool,

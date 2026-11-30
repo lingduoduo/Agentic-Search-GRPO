@@ -10,7 +10,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from src.context.retrieval.client import SearchClient, SearchClientConfig
+from src.internal.core.rag.retrieval.client import SearchClient, SearchClientConfig
 from src.internal.cache import serving
 from src.internal.core.language_model.interfaces import LLMConfig
 from src.internal.core.language_model.providers import OpenAICompatibleLLM
@@ -55,7 +55,7 @@ class _FakeSession:
 def posts(monkeypatch) -> list:
     posts: list = []
     monkeypatch.setattr(
-        "src.context.retrieval.client.aiohttp.ClientSession",
+        "src.internal.core.rag.retrieval.client.aiohttp.ClientSession",
         lambda *, timeout: _FakeSession(posts),
     )
     return posts
@@ -148,7 +148,7 @@ def test_openai_compatible_complete_inside_generate_answer_is_the_answer(
 
 
 def test_generate_answer_is_marked_as_the_answer():
-    from src.context.pipeline import generate_answer
+    from src.internal.core.rag.retrieval_pipeline import generate_answer
 
     # The decorator is what files `generate_answer`'s LLM call as the answer.
     assert getattr(generate_answer, "__wrapped__", None) is not None

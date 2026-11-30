@@ -2,14 +2,14 @@ from __future__ import annotations
 
 import asyncio
 
-from src.context import ChatMessage, ContextDocument
-from src.context.search import SearchResult
-from src.internal.search.models import (
+from src.internal.core.rag import ChatMessage, ContextDocument
+from src.internal.core.rag.search_state import SearchResult
+from src.internal.core.rag.session.models import (
     CandidateSet,
     GeneratedAnswer,
     RankedEvidence,
 )
-from src.internal.search.pipeline import SearchPipeline
+from src.internal.core.rag.session.pipeline import SearchPipeline
 
 
 class Retrieval:

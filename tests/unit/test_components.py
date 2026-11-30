@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import pytest
 
-from src.agents.core.state import AgentState, Retriever, UserRequest
-from src.context.search import AgentContext, SearchContext, SearchResult
+from src.internal.core.agent.core.state import AgentState, Retriever, UserRequest
+from src.internal.core.rag.search_state import AgentContext, SearchContext, SearchResult
 
 
 def _result(
@@ -31,7 +31,7 @@ def _state(question: str = "q") -> AgentState:
 
 
 def test_evidence_judge_empty_round_scores_zero_and_insufficient() -> None:
-    from src.agents.components.evidence_judge import EvidenceJudge
+    from src.internal.core.agent.components.evidence_judge import EvidenceJudge
 
     verdict = EvidenceJudge().judge([])
 
@@ -40,7 +40,7 @@ def test_evidence_judge_empty_round_scores_zero_and_insufficient() -> None:
 
 
 def test_evidence_judge_score_within_unit_interval() -> None:
-    from src.agents.components.evidence_judge import EvidenceJudge
+    from src.internal.core.agent.components.evidence_judge import EvidenceJudge
 
     ctx = SearchContext(query="q", results=[_result(score=10.0), _result(score=3.0)])
     verdict = EvidenceJudge().judge([ctx])
@@ -49,7 +49,7 @@ def test_evidence_judge_score_within_unit_interval() -> None:
 
 
 def test_evidence_judge_score_monotonic_with_result_scores() -> None:
-    from src.agents.components.evidence_judge import EvidenceJudge
+    from src.internal.core.agent.components.evidence_judge import EvidenceJudge
 
     judge = EvidenceJudge()
     weak = SearchContext(query="q", results=[_result(score=0.1)])
@@ -59,7 +59,7 @@ def test_evidence_judge_score_monotonic_with_result_scores() -> None:
 
 
 def test_evidence_judge_mirrors_evaluator_sufficiency() -> None:
-    from src.agents.components.evidence_judge import EvidenceJudge
+    from src.internal.core.agent.components.evidence_judge import EvidenceJudge
 
     # Two results with enough content clears the default min_total_results=2 gate.
     sufficient = SearchContext(query="q", results=[_result(), _result()])
@@ -69,7 +69,7 @@ def test_evidence_judge_mirrors_evaluator_sufficiency() -> None:
 
 
 def test_evidence_judge_update_state_writes_evidence_score() -> None:
-    from src.agents.components.evidence_judge import EvidenceJudge
+    from src.internal.core.agent.components.evidence_judge import EvidenceJudge
 
     state = _state()
     ctx = SearchContext(query="q", results=[_result(score=5.0), _result(score=5.0)])
@@ -81,21 +81,21 @@ def test_evidence_judge_update_state_writes_evidence_score() -> None:
 
 
 def test_evidence_judge_marginal_gain_is_delta() -> None:
-    from src.agents.components.evidence_judge import EvidenceJudge
+    from src.internal.core.agent.components.evidence_judge import EvidenceJudge
 
     assert EvidenceJudge.marginal_gain(0.4, 0.7) == pytest.approx(0.3)
     assert EvidenceJudge.marginal_gain(0.7, 0.7) == 0.0
 
 
 def test_evidence_judge_should_stop_on_plateau() -> None:
-    from src.agents.components.evidence_judge import EvidenceJudge
+    from src.internal.core.agent.components.evidence_judge import EvidenceJudge
 
     # gain 0.01 < min_gain 0.05 -> plateau -> stop
     assert EvidenceJudge.should_stop(0.70, 0.71, min_gain=0.05) is True
 
 
 def test_evidence_judge_should_not_stop_on_real_gain() -> None:
-    from src.agents.components.evidence_judge import EvidenceJudge
+    from src.internal.core.agent.components.evidence_judge import EvidenceJudge
 
     # gain 0.20 >= min_gain 0.05 -> keep searching
     assert EvidenceJudge.should_stop(0.50, 0.70, min_gain=0.05) is False
@@ -121,7 +121,7 @@ def _ctx_one_round() -> AgentContext:
 
 
 def test_answer_generator_builds_citation_for_referenced_key() -> None:
-    from src.agents.components.answer_generator import AnswerGenerator
+    from src.internal.core.agent.components.answer_generator import AnswerGenerator
 
     ctx = _ctx_one_round()
     result = AnswerGenerator().generate("The answer is grounded [R1Q1D2].", ctx)
@@ -132,7 +132,7 @@ def test_answer_generator_builds_citation_for_referenced_key() -> None:
 
 
 def test_answer_generator_ignores_unknown_citation_keys() -> None:
-    from src.agents.components.answer_generator import AnswerGenerator
+    from src.internal.core.agent.components.answer_generator import AnswerGenerator
 
     ctx = _ctx_one_round()
     result = AnswerGenerator().generate("Bogus cite [R9Q9D9].", ctx)
@@ -141,7 +141,7 @@ def test_answer_generator_ignores_unknown_citation_keys() -> None:
 
 
 def test_answer_generator_no_citations_when_none_referenced() -> None:
-    from src.agents.components.answer_generator import AnswerGenerator
+    from src.internal.core.agent.components.answer_generator import AnswerGenerator
 
     ctx = _ctx_one_round()
     result = AnswerGenerator().generate("Plain answer, no citations.", ctx)
@@ -151,7 +151,7 @@ def test_answer_generator_no_citations_when_none_referenced() -> None:
 
 
 def test_answer_generator_update_state_sets_citations() -> None:
-    from src.agents.components.answer_generator import AnswerGenerator
+    from src.internal.core.agent.components.answer_generator import AnswerGenerator
 
     state = _state()
     ctx = _ctx_one_round()
@@ -178,7 +178,7 @@ def _ctx_two_rounds_dup() -> AgentContext:
 
 
 def test_answer_generator_orders_citations_by_appearance() -> None:
-    from src.agents.components.answer_generator import AnswerGenerator
+    from src.internal.core.agent.components.answer_generator import AnswerGenerator
 
     ctx = _ctx_two_rounds_dup()
     # Reference the round-2 doc first, then the round-1 doc.
@@ -189,7 +189,7 @@ def test_answer_generator_orders_citations_by_appearance() -> None:
 
 
 def test_answer_generator_collapses_duplicate_doc_contents() -> None:
-    from src.agents.components.answer_generator import AnswerGenerator
+    from src.internal.core.agent.components.answer_generator import AnswerGenerator
 
     ctx = _ctx_two_rounds_dup()
     # Both R1Q1D1 and R2Q1D1 point at identical "alpha body".
@@ -207,7 +207,7 @@ def test_answer_generator_collapses_duplicate_doc_contents() -> None:
 
 
 async def test_search_tool_records_query_and_docs_into_state() -> None:
-    from src.agents.components.search_tool import SearchTool
+    from src.internal.core.agent.components.search_tool import SearchTool
 
     async def fake_retrieve(query: str) -> list[SearchResult]:
         return [_result(title="a"), _result(title="b")]
@@ -222,7 +222,7 @@ async def test_search_tool_records_query_and_docs_into_state() -> None:
 
 
 async def test_search_tool_records_parallel_queries_as_one_round() -> None:
-    from src.agents.components.search_tool import SearchTool
+    from src.internal.core.agent.components.search_tool import SearchTool
 
     async def fake_retrieve(query: str) -> list[SearchResult]:
         return [_result(title=query)]
@@ -236,7 +236,7 @@ async def test_search_tool_records_parallel_queries_as_one_round() -> None:
 
 
 async def test_search_tool_accumulates_across_rounds() -> None:
-    from src.agents.components.search_tool import SearchTool
+    from src.internal.core.agent.components.search_tool import SearchTool
 
     async def fake_retrieve(query: str) -> list[SearchResult]:
         return [_result(title=query)]
@@ -251,7 +251,7 @@ async def test_search_tool_accumulates_across_rounds() -> None:
 
 
 async def test_search_tool_routes_to_web_when_requested() -> None:
-    from src.agents.components.search_tool import SearchTool
+    from src.internal.core.agent.components.search_tool import SearchTool
 
     async def vdb(query: str) -> list[SearchResult]:
         return [_result(title="vdb")]
@@ -266,7 +266,7 @@ async def test_search_tool_routes_to_web_when_requested() -> None:
 
 
 async def test_search_tool_defaults_to_vector_db() -> None:
-    from src.agents.components.search_tool import SearchTool
+    from src.internal.core.agent.components.search_tool import SearchTool
 
     async def vdb(query: str) -> list[SearchResult]:
         return [_result(title="vdb")]
@@ -281,7 +281,7 @@ async def test_search_tool_defaults_to_vector_db() -> None:
 
 
 async def test_search_tool_degrades_to_vdb_when_web_unavailable() -> None:
-    from src.agents.components.search_tool import SearchTool
+    from src.internal.core.agent.components.search_tool import SearchTool
 
     async def vdb(query: str) -> list[SearchResult]:
         return [_result(title="vdb")]
@@ -295,7 +295,7 @@ async def test_search_tool_degrades_to_vdb_when_web_unavailable() -> None:
 
 
 async def test_search_tool_caches_repeated_query() -> None:
-    from src.agents.components.search_tool import SearchTool
+    from src.internal.core.agent.components.search_tool import SearchTool
 
     calls = {"n": 0}
 
@@ -312,7 +312,7 @@ async def test_search_tool_caches_repeated_query() -> None:
 
 
 async def test_search_tool_caches_per_backend() -> None:
-    from src.agents.components.search_tool import SearchTool
+    from src.internal.core.agent.components.search_tool import SearchTool
 
     vdb_calls = {"n": 0}
     web_calls = {"n": 0}
@@ -335,7 +335,7 @@ async def test_search_tool_caches_per_backend() -> None:
 
 
 async def test_search_tool_degrades_to_vdb_when_web_raises() -> None:
-    from src.agents.components.search_tool import SearchTool
+    from src.internal.core.agent.components.search_tool import SearchTool
 
     async def vdb(query: str) -> list[SearchResult]:
         return [_result(title="vdb")]
@@ -358,7 +358,7 @@ async def test_search_tool_degrades_to_vdb_when_web_raises() -> None:
 def test_planner_duplicate_match_ignores_whitespace_and_case() -> None:
     """Duplicate detection normalises before comparing, so a reformatted repeat
     of an earlier query is still refused rather than searched twice."""
-    from src.agents.components.planner import Planner
+    from src.internal.core.agent.components.planner import Planner
 
     state = _state()
     state.record_search_round(["what is faiss"], [])
@@ -372,7 +372,7 @@ def test_planner_duplicate_match_ignores_whitespace_and_case() -> None:
 
 
 def test_planner_parses_complete_mixed_turn() -> None:
-    from src.agents.components.planner import Planner
+    from src.internal.core.agent.components.planner import Planner
 
     text = (
         "<think>plan</think>"
@@ -397,7 +397,7 @@ def test_planner_parses_complete_mixed_turn() -> None:
 
 
 def test_planner_partitions_requests_from_agent_state() -> None:
-    from src.agents.components.planner import Planner
+    from src.internal.core.agent.components.planner import Planner
 
     state = _state()
     state.record_search_round(["seen"], [])
@@ -417,7 +417,7 @@ def test_planner_partitions_requests_from_agent_state() -> None:
 
 
 def test_reranker_tool_reorders_state_docs_without_counting_a_round() -> None:
-    from src.agents.components.reranker_tool import RerankerTool
+    from src.internal.core.agent.components.reranker_tool import RerankerTool
 
     def fake_rerank(query: str, docs: list[SearchResult]) -> list[SearchResult]:
         return sorted(docs, key=lambda d: d.score, reverse=True)
@@ -435,7 +435,7 @@ def test_reranker_tool_reorders_state_docs_without_counting_a_round() -> None:
 
 
 def test_reranker_tool_handles_empty_docs() -> None:
-    from src.agents.components.reranker_tool import RerankerTool
+    from src.internal.core.agent.components.reranker_tool import RerankerTool
 
     def fake_rerank(query: str, docs: list[SearchResult]) -> list[SearchResult]:
         return docs
@@ -445,7 +445,7 @@ def test_reranker_tool_handles_empty_docs() -> None:
 
 
 def test_reranker_tool_skips_when_single_doc() -> None:
-    from src.agents.components.reranker_tool import RerankerTool
+    from src.internal.core.agent.components.reranker_tool import RerankerTool
 
     called = {"n": 0}
 
@@ -463,7 +463,7 @@ def test_reranker_tool_skips_when_single_doc() -> None:
 
 
 def test_reranker_tool_limits_to_max_candidates() -> None:
-    from src.agents.components.reranker_tool import RerankerTool
+    from src.internal.core.agent.components.reranker_tool import RerankerTool
 
     seen_lengths: list[int] = []
 

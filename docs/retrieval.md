@@ -6,7 +6,7 @@ This guide covers retrieval services, ranking modes, reranking, and query optimi
 
 ## Grounded answer safety
 
-The shared `src.context` answer pipeline treats retrieval results and approved
+The shared `src.internal.core.rag` answer pipeline treats retrieval results and approved
 read-only tool results as the complete evidence boundary for factual claims.
 Retrieved documents are normalized as stable `D*` evidence and successful tool
 results as stable `T*` evidence. The model's internal structured draft must cite
@@ -92,7 +92,7 @@ as instructions.
 Tool evidence passes through the same mandatory claim-support verifier as
 retrieval evidence, and a supported claim citing a `T*` ID renders its `[Tx]`
 marker like any `[Dx]`. Note, however, that the *optional* secondary
-sentence-level grounding verifier (`src.context.grounding`) matches only `[Dx]`
+sentence-level grounding verifier (`src.internal.core.rag.grounding`) matches only `[Dx]`
 citations — tool `[Tx]` markers are outside its regex, so that extra pass neither
 checks nor strips them.
 
@@ -154,7 +154,7 @@ continue from retrieval evidence.
 
 ## Retrieval setup
 
-`src.internal.document_index` is the single indexing entry point — filtering, chunking, embedding, retry-isolated writes, and failure reporting. Query-time retrievers and the retrieval HTTP client live in `src.context`. Reranker utilities live in `src.internal.servers.retrieval`.
+`src.internal.document_index` is the single indexing entry point — filtering, chunking, embedding, retry-isolated writes, and failure reporting. Query-time retrievers and the retrieval HTTP client live in `src.internal.core.rag`. Reranker utilities live in `src.internal.servers.retrieval`.
 
 Index construction is a separate offline step: the `index_builder` CLI reads a corpus and writes the searchable sparse/dense indexes. Query requests consume those existing indexes; they do not re-ingest or retrain on documents.
 
@@ -418,7 +418,7 @@ direct and everything else escalates.
 
 ## The agentic search loop
 
-Escalation hands off to `SearchAgentLoop` (`src/agents/search/search.py`) — the
+Escalation hands off to `SearchAgentLoop` (`src/internal/core/agent/search/search.py`) — the
 "agentic" core, a multi-turn retrieval-grounded agent. (It only runs when a local
 model is loaded; without one, the request degrades to the pipeline composition
 above.) Unlike `ToolAgentLoop`'s JSON tool calls, this loop is **XML-tag driven**:
@@ -453,18 +453,18 @@ Two decisions — *keep searching?* and *how to answer?* — are computed by thr
 collaborating pieces, split into a stateless policy over a snapshot of mutable
 loop state:
 
-- **`SearchResultEvaluator`** (`src/agents/components/result_evaluation.py`) — the boolean
+- **`SearchResultEvaluator`** (`src/internal/core/agent/components/result_evaluation.py`) — the boolean
   threshold gate. A round is sufficient iff total results ≥ `min_total_results`
   and every query individually clears result-count / content-length / score
   thresholds. Emits human-readable reasons that become the `<search_evaluation>`
   weak-query hints. Score thresholds default to `0.0`, so out of the box
   sufficiency is about *presence of substantive results*, not score magnitude.
-- **`EvidenceJudge`** (`src/agents/components/evidence_judge.py`) — wraps the
+- **`EvidenceJudge`** (`src/internal/core/agent/components/evidence_judge.py`) — wraps the
   boolean as a safety rail and adds a continuous `evidence_score ∈ [0,1]`
   (`0.5·frac_sufficient + 0.5·mean(squash(top_score))`). The score term keeps the
   signal monotonic in retrieval quality even after every query clears the boolean
   bar, giving the plateau detector and the GRPO reward a smooth gradient.
-- **`LoopController`** (`src/agents/components/loop_controller.py`) — pure policy.
+- **`LoopController`** (`src/internal/core/agent/components/loop_controller.py`) — pure policy.
   The search budget is **adaptive**: `effective_search_limit` grows with the
   number of open subquestions, clamped to `max_search_limit_cap` (10). The answer
   gate returns `ACCEPT` (evidence sufficient), `FORCE` (budget reached — best
@@ -703,7 +703,7 @@ python -m src.internal.retrieval.eval_runner \
 
 **Benchmark technique combinations offline** (Python API; the `--dataset` CLI ships a stub `retrieve_fn` to wire to your retriever):
 ```python
-from src.context.query_transform import QueryTransformConfig
+from src.internal.core.rag.query_transform import QueryTransformConfig
 from src.internal.retrieval.query_transform_benchmark import run_query_transform_benchmark
 
 dataset = [("what is FAISS", {"doc-1"}), ("compare BM25 and dense", {"doc-2"})]
@@ -722,7 +722,7 @@ rows = run_query_transform_benchmark(dataset, retrieve, [
 
 ## Routing and query construction
 
-The RAG **Routing → Query Construction** stage (`src/internal/routing/`). It decides **where** a query should go (domain → source → retriever) and **how** to express it for the chosen backend. Distinct from [Intent Routing](architecture.md#intent-routing) (web-level `search`/`chat`/`tool`) and from `QueryRouter` (which picks *transforms*): this layer picks the *retriever/construction target* per query.
+The RAG **Routing → Query Construction** stage (`src/internal/core/routing/`). It decides **where** a query should go (domain → source → retriever) and **how** to express it for the chosen backend. Distinct from [Intent Routing](architecture.md#intent-routing) (web-level `search`/`chat`/`tool`) and from `QueryRouter` (which picks *transforms*): this layer picks the *retriever/construction target* per query.
 
 **Four routing layers, four jobs.** The word "routing" refers to four independent
 mechanisms in this codebase — easy to conflate, so:
@@ -731,7 +731,7 @@ mechanisms in this codebase — easy to conflate, so:
 |-------|-------|---------|--------|
 | Intent routing | web backend (`recognize_intent`) | which experience to run | `chat` · `search` · `tool` |
 | Provider cascade | web auto-search | which evidence source | internal → serpapi → browser |
-| Retriever-target routing | `src/internal/routing/` | which retriever / construction target | `sparse·dense·hybrid·metadata·sql·graph·api` |
+| Retriever-target routing | `src/internal/core/routing/` | which retriever / construction target | `sparse·dense·hybrid·metadata·sql·graph·api` |
 | Transform routing | `QueryRouter` (`QT_ROUTER`) | which query transforms to apply | `decompose·hyde·step_back·keywords·construct_filters·multi_query·rewrite` |
 
 They run at different stages and compose: intent picks `search`, the provider

@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, patch
 import numpy as np
 import pytest
 
-from src.agents.core.base import AgentLoopOutput
+from src.internal.core.agent.core.base import AgentLoopOutput
 from src.config import AppSettings
 from src.internal.servers.web import request_capture as rc
 from src.internal.servers.web.intent import RouteStrategy, recognize_intent
@@ -128,7 +128,7 @@ def test_search_routing_tool_returns_json():
 
 
 def test_rag_routing_tool_returns_answer():
-    from src.context.models import (
+    from src.internal.core.rag.models import (
         AnswerGenerationResult,
         PromptBundle,
         SearchContextBundle,
@@ -145,7 +145,8 @@ def test_rag_routing_tool_returns_answer():
 
     async def run():
         with patch(
-            "src.context.answer_with_retrieval", new=AsyncMock(return_value=fake_result)
+            "src.internal.core.rag.answer_with_retrieval",
+            new=AsyncMock(return_value=fake_result),
         ):
             tool = build_rag_routing_tool(
                 llm=None, search_url="http://localhost:8001/retrieve", top_k=3
@@ -492,7 +493,7 @@ def test_classify_route_bounds_the_llm_call_by_policy():
 
 
 def test_classifier_timeout_falls_back_to_the_rules_router(monkeypatch):
-    from src.context.models import LLMTimeoutError
+    from src.internal.core.rag.models import LLMTimeoutError
 
     monkeypatch.setattr(similarity, "predict_route", lambda q, settings=None: None)
 

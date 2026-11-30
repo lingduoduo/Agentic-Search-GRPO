@@ -25,8 +25,8 @@ from src import (
     list_registered_agent_loops,
     register,
 )
-from src.agents.components.loop_controller import LoopController
-from src.agents.core.base import (
+from src.internal.core.agent.components.loop_controller import LoopController
+from src.internal.core.agent.core.base import (
     AgentLoopOutput,
     resolve_agent_name,
     CANONICAL_AGENT_NAMES,
@@ -137,7 +137,7 @@ def test_resolve_rejects_non_registry_modes():
 
 
 def test_canonical_names_are_registered():
-    from src.agents.core.base import list_registered_agent_loops
+    from src.internal.core.agent.core.base import list_registered_agent_loops
 
     registered = set(list_registered_agent_loops())
     assert CANONICAL_AGENT_NAMES <= registered
@@ -2782,7 +2782,7 @@ def test_finalize_run_metrics_computes_derived_keys():
 
 
 def _gate_loop():
-    from src.agents.search import SearchAgentLoop, SearchAgentLoopConfig
+    from src.internal.core.agent.search import SearchAgentLoop, SearchAgentLoopConfig
 
     return SearchAgentLoop(
         tokenizer=DummyTokenizerWithEncode(),
@@ -2793,7 +2793,7 @@ def _gate_loop():
 
 def test_apply_answer_gate_rejects_insufficient_evidence():
     import asyncio
-    from src.agents.search import TurnControl
+    from src.internal.core.agent.search import TurnControl
 
     loop = _gate_loop()
     metrics = loop._initial_metrics()
@@ -2820,7 +2820,11 @@ def test_apply_answer_gate_rejects_insufficient_evidence():
 
 def test_apply_answer_gate_accepts_with_internal_knowledge():
     import asyncio
-    from src.agents.search import TurnControl, SearchAgentLoopConfig, SearchAgentLoop
+    from src.internal.core.agent.search import (
+        TurnControl,
+        SearchAgentLoopConfig,
+        SearchAgentLoop,
+    )
 
     loop = SearchAgentLoop(
         tokenizer=DummyTokenizerWithEncode(),
@@ -2849,12 +2853,12 @@ def test_apply_answer_gate_accepts_with_internal_knowledge():
 
 
 def test_handle_no_action_format_error_limit_breaks():
-    from src.agents.search import (
+    from src.internal.core.agent.search import (
         SearchAgentLoop,
         SearchAgentLoopConfig,
         TurnControl,
     )
-    from src.context.search import AgentContext
+    from src.internal.core.rag.search_state import AgentContext
 
     loop = SearchAgentLoop(
         tokenizer=DummyTokenizerWithEncode(),
@@ -2889,12 +2893,12 @@ def test_handle_no_action_format_error_limit_breaks():
 
 
 def test_handle_no_action_below_limit_reprompts_continue():
-    from src.agents.search import (
+    from src.internal.core.agent.search import (
         SearchAgentLoop,
         SearchAgentLoopConfig,
         TurnControl,
     )
-    from src.context.search import AgentContext
+    from src.internal.core.rag.search_state import AgentContext
 
     loop = SearchAgentLoop(
         tokenizer=DummyTokenizerWithEncode(),

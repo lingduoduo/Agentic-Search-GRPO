@@ -11,7 +11,7 @@ import types
 
 import pytest
 
-from src.agents.core.base import AgentLoopOutput
+from src.internal.core.agent.core.base import AgentLoopOutput
 
 
 def _manager(**kw):
@@ -67,7 +67,7 @@ def test_agent_loop_output_defaults_to_not_truncated():
 
 @pytest.mark.asyncio
 async def test_tool_agent_loop_reports_a_truncated_generation():
-    from src.agents.tool import ToolAgentLoop, ToolAgentLoopConfig
+    from src.internal.core.agent.tool import ToolAgentLoop, ToolAgentLoopConfig
 
     class _Manager:
         def __init__(self):
@@ -102,7 +102,7 @@ async def test_tool_agent_loop_reports_a_truncated_generation():
 
 @pytest.mark.asyncio
 async def test_untruncated_generation_reports_false():
-    from src.agents.tool import ToolAgentLoop, ToolAgentLoopConfig
+    from src.internal.core.agent.tool import ToolAgentLoop, ToolAgentLoopConfig
 
     class _Manager:
         async def generate(self, request_id, prompt_ids, sampling_params):
@@ -131,7 +131,7 @@ async def test_untruncated_generation_reports_false():
 @pytest.mark.asyncio
 async def test_a_manager_without_the_hook_is_tolerated():
     # OpenAI-compatible and test-double managers do not implement pop_truncated.
-    from src.agents.tool import ToolAgentLoop, ToolAgentLoopConfig
+    from src.internal.core.agent.tool import ToolAgentLoop, ToolAgentLoopConfig
 
     class _Manager:
         async def generate(self, request_id, prompt_ids, sampling_params):
@@ -175,7 +175,8 @@ async def test_run_tool_agent_surfaces_truncation_in_extra(monkeypatch):
         truncated=True,
     )
     monkeypatch.setattr(
-        "src.agents.tool.tool_calling.ToolAgentLoop.run", AsyncMock(return_value=output)
+        "src.internal.core.agent.tool.tool_calling.ToolAgentLoop.run",
+        AsyncMock(return_value=output),
     )
     _a, _c, _d, _i, extra = await web_app._run_tool_agent(
         "q",

@@ -9,7 +9,7 @@ import logging
 import os
 from typing import Any
 
-from src.context.query_transform import (
+from src.internal.core.rag.query_transform import (
     QueryTransformConfig,
     TransformedQueryBundle,
     config_signature,

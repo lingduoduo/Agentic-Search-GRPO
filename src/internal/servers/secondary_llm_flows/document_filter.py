@@ -11,10 +11,10 @@ from src.internal.document_index.models import InferenceChunk
 from src.internal.core.language_model.interfaces import LLM
 from src.internal.core.language_model.models import ReasoningEffort
 from src.internal.core.language_model.models import UserMessage
-from src.internal.prompts.search_prompts import DOCUMENT_CONTEXT_SELECTION_PROMPT
-from src.internal.prompts.search_prompts import DOCUMENT_SELECTION_PROMPT
-from src.internal.prompts.search_prompts import MAX_CHUNKS_FOR_RELEVANCE
-from src.internal.prompts.search_prompts import TRY_TO_FILL_TO_MAX_INSTRUCTIONS
+from src.internal.core.prompts.search_prompts import DOCUMENT_CONTEXT_SELECTION_PROMPT
+from src.internal.core.prompts.search_prompts import DOCUMENT_SELECTION_PROMPT
+from src.internal.core.prompts.search_prompts import MAX_CHUNKS_FOR_RELEVANCE
+from src.internal.core.prompts.search_prompts import TRY_TO_FILL_TO_MAX_INSTRUCTIONS
 
 logger = logging.getLogger(__name__)
 

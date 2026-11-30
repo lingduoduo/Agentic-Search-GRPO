@@ -12,7 +12,7 @@ from src.config import AppSettings
 from src.config import AuthSettings
 from src.internal.db import AgenticSearchStore
 from src.internal.db.models import UserRecord
-from src.context.search import SearchResult
+from src.internal.core.rag.search_state import SearchResult
 from src.internal.servers.query_and_chat.models import SearchDocWithContent
 from src.internal.servers.query_and_chat.models import SendSearchQueryRequest
 from src.internal.servers.query_and_chat.streaming_models import SearchErrorPacket
@@ -192,8 +192,8 @@ def test_search_flow_classification_long_query_is_chat(tmp_path):
 
 def test_send_search_message_non_streaming(tmp_path, monkeypatch):
     async def fake_run_expanded_search(query, **_):
-        from src.internal.search.process_search_query import SearchQueryResult
-        from src.context.search import SearchResult
+        from src.internal.core.rag.session.process_search_query import SearchQueryResult
+        from src.internal.core.rag.search_state import SearchResult
 
         return SearchQueryResult(
             original_query=query,
@@ -220,7 +220,7 @@ def test_send_search_message_non_streaming(tmp_path, monkeypatch):
 
 def test_send_search_message_streaming(tmp_path, monkeypatch):
     async def fake_run_expanded_search(query, **_):
-        from src.internal.search.process_search_query import SearchQueryResult
+        from src.internal.core.rag.session.process_search_query import SearchQueryResult
 
         return SearchQueryResult(
             original_query=query,

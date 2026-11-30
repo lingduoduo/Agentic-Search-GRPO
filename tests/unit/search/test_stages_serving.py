@@ -8,11 +8,11 @@ import asyncio
 
 import pytest
 
-from src.context import ChatMessage
-from src.context.search import SearchResult
+from src.internal.core.rag import ChatMessage
+from src.internal.core.rag.search_state import SearchResult
 from src.internal.cache import serving
-from src.internal.search.models import CandidateSet
-from src.internal.search.stages import (
+from src.internal.core.rag.session.models import CandidateSet
+from src.internal.core.rag.session.stages import (
     RerankHTTPRankingStage,
     SearchClientRetrievalStage,
 )
@@ -90,7 +90,9 @@ class _HTTPClient:
 @pytest.fixture
 def http(monkeypatch):
     _HTTPClient.calls = []
-    monkeypatch.setattr("src.internal.search.stages.httpx.AsyncClient", _HTTPClient)
+    monkeypatch.setattr(
+        "src.internal.core.rag.session.stages.httpx.AsyncClient", _HTTPClient
+    )
     return _HTTPClient
 
 

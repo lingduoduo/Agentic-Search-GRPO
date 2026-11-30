@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
-from src.agents.tool import (
+from src.internal.core.agent.tool import (
     ApprovalDecision,
     EscalationDecision,
     ToolApprovalRequest,

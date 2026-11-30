@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 
-from src.context.models import ChatMessage
+from src.internal.core.rag.models import ChatMessage
 from src.internal.servers.web import request_capture as rc
 from src.internal.servers.web.intent import recognize_intent
 from src.internal.servers.web.intent import recognizer as ir

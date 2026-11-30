@@ -244,7 +244,7 @@ async def _enter_and_exit(cm):
 
 
 def test_search_client_config_defaults_follow_policy():
-    from src.context.retrieval.client import SearchClientConfig
+    from src.internal.core.rag.retrieval.client import SearchClientConfig
 
     with overridden(
         {"retrieval": {"client": {"timeout_seconds": 7, "max_retries": 2}}}
@@ -255,9 +255,9 @@ def test_search_client_config_defaults_follow_policy():
 
 
 def test_search_runner_defaults_follow_policy(monkeypatch):
-    from src.context.enums import SearchType
-    from src.context.models import SearchRequest
-    from src.context.retrieval import search_runner
+    from src.internal.core.rag.enums import SearchType
+    from src.internal.core.rag.models import SearchRequest
+    from src.internal.core.rag.retrieval import search_runner
 
     configs = []
 
@@ -288,8 +288,8 @@ def test_search_runner_defaults_follow_policy(monkeypatch):
 
 
 def test_agent_search_configs_follow_client_policy():
-    from src.agents.generation.single_turn import SingleTurnAgentLoopConfig
-    from src.agents.search.search import SearchAgentLoopConfig
+    from src.internal.core.agent.generation.single_turn import SingleTurnAgentLoopConfig
+    from src.internal.core.agent.search.search import SearchAgentLoopConfig
 
     with overridden(
         {"retrieval": {"client": {"timeout_seconds": 7, "max_retries": 2}}}
@@ -299,7 +299,7 @@ def test_agent_search_configs_follow_client_policy():
 
 
 def test_rerank_stage_timeout_follows_policy():
-    from src.internal.search.stages import RerankHTTPRankingStage
+    from src.internal.core.rag.session.stages import RerankHTTPRankingStage
 
     with overridden({"rerank": {"timeout_seconds": 2}}):
         stage = RerankHTTPRankingStage("http://r", document_contents=lambda c: "")
@@ -382,8 +382,8 @@ def test_local_generation_timeout_policy_and_explicit_none():
 
 
 def test_sufficiency_and_grounded_retries_follow_policy():
-    from src.agents.search.agentic_rag import AgenticRAGConfig
-    from src.context.models import GroundedGenerationConfig
+    from src.internal.core.agent.search.agentic_rag import AgenticRAGConfig
+    from src.internal.core.rag.models import GroundedGenerationConfig
 
     with overridden(
         {"llm": {"sufficiency_timeout_seconds": 2, "grounded_max_retries": 0}}
@@ -393,7 +393,7 @@ def test_sufficiency_and_grounded_retries_follow_policy():
 
 
 def test_grounded_clamp_reads_policy():
-    from src.context import (
+    from src.internal.core.rag import (
         AnswerGenerationRequest,
         GroundedGenerationConfig,
         generate_answer,
@@ -417,8 +417,8 @@ def test_grounded_clamp_reads_policy():
 
 
 def test_tool_loop_config_and_recovery_follow_policy():
-    from src.agents.tool.recovery import RecoveryPolicy
-    from src.agents.tool.tool_calling import ToolAgentLoopConfig
+    from src.internal.core.agent.tool.recovery import RecoveryPolicy
+    from src.internal.core.agent.tool.tool_calling import ToolAgentLoopConfig
 
     with overridden(
         {
@@ -484,8 +484,12 @@ def test_escalation_timeout_is_overridable_end_to_end(tmp_path, monkeypatch):
 
 
 def test_tool_evidence_timeout_follows_policy(monkeypatch):
-    import src.context.tool_evidence as te
-    from src.context.tool_evidence import ToolDescriptor, ToolRequest, ToolSafety
+    import src.internal.core.rag.tool_evidence as te
+    from src.internal.core.rag.tool_evidence import (
+        ToolDescriptor,
+        ToolRequest,
+        ToolSafety,
+    )
 
     seen = []
     real_wait_for = asyncio.wait_for

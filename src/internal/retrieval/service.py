@@ -21,7 +21,7 @@ from src.internal.retrieval.result_cache import ResultCache
 
 if TYPE_CHECKING:
     from src.internal.retrieval.reranker import Reranker
-    from src.context.query_transform import QueryTransformPipeline
+    from src.internal.core.rag.query_transform import QueryTransformPipeline
 
 logger = logging.getLogger(__name__)
 
@@ -147,7 +147,7 @@ class RetrievalService:
             except Exception as exc:
                 logger.warning("Result cache disabled: %s", exc)
         from src.internal.retrieval.reranker_factory import build_reranker_from_env
-        from src.internal.routing.routing_factory import build_router_from_env
+        from src.internal.core.routing.routing_factory import build_router_from_env
 
         router = build_router_from_env()
         backend = (
@@ -231,7 +231,7 @@ class RetrievalService:
         """
         routed = ""
         if self._router is not None:
-            from src.internal.routing.route import RetrieverTarget
+            from src.internal.core.routing.route import RetrieverTarget
 
             decision = self._router.route(query)
             if decision.retriever in (

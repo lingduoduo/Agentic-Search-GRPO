@@ -10,45 +10,63 @@ from __future__ import annotations
 from importlib import import_module
 from typing import Any
 
-from src.agents.core.base import AgentLoopBase as AgentLoopBase
-from src.agents.core.base import AgentLoopConfig as AgentLoopConfig
-from src.agents.core.base import AgentLoopOutput as AgentLoopOutput
-from src.agents.core.base import RolloutStep as RolloutStep
-from src.agents.core.base import CANONICAL_AGENT_NAMES as CANONICAL_AGENT_NAMES
-from src.agents.core.base import get_registered_agent_loop as get_registered_agent_loop
-from src.agents.core.base import (
+from src.internal.core.agent.core.base import AgentLoopBase as AgentLoopBase
+from src.internal.core.agent.core.base import AgentLoopConfig as AgentLoopConfig
+from src.internal.core.agent.core.base import AgentLoopOutput as AgentLoopOutput
+from src.internal.core.agent.core.base import RolloutStep as RolloutStep
+from src.internal.core.agent.core.base import (
+    CANONICAL_AGENT_NAMES as CANONICAL_AGENT_NAMES,
+)
+from src.internal.core.agent.core.base import (
+    get_registered_agent_loop as get_registered_agent_loop,
+)
+from src.internal.core.agent.core.base import (
     list_registered_agent_loops as list_registered_agent_loops,
 )
-from src.agents.core.base import register as register
-from src.agents.core.base import resolve_agent_name as resolve_agent_name
-from src.agents.core.base import simple_timer as simple_timer
-from src.agents.generation import PlainGenerationLoop as PlainGenerationLoop
-from src.agents.generation import PlainGenerationLoopConfig as PlainGenerationLoopConfig
-from src.agents.search import SearchAgentLoop as SearchAgentLoop
-from src.agents.search import SearchAgentLoopConfig as SearchAgentLoopConfig
-from src.agents.search import SearchRoundResult as SearchRoundResult
-from src.agents.search import SearchToolCall as SearchToolCall
-from src.agents.search import (
+from src.internal.core.agent.core.base import register as register
+from src.internal.core.agent.core.base import resolve_agent_name as resolve_agent_name
+from src.internal.core.agent.core.base import simple_timer as simple_timer
+from src.internal.core.agent.generation import (
+    PlainGenerationLoop as PlainGenerationLoop,
+)
+from src.internal.core.agent.generation import (
+    PlainGenerationLoopConfig as PlainGenerationLoopConfig,
+)
+from src.internal.core.agent.search import SearchAgentLoop as SearchAgentLoop
+from src.internal.core.agent.search import (
+    SearchAgentLoopConfig as SearchAgentLoopConfig,
+)
+from src.internal.core.agent.search import SearchRoundResult as SearchRoundResult
+from src.internal.core.agent.search import SearchToolCall as SearchToolCall
+from src.internal.core.agent.search import (
     build_search_agent_instruction as build_search_agent_instruction,
 )
-from src.agents.generation import SingleTurnAgentLoop as SingleTurnAgentLoop
-from src.agents.generation import SingleTurnAgentLoopConfig as SingleTurnAgentLoopConfig
-from src.agents.core.state import AgentState as AgentState
-from src.agents.core.state import PerformanceMetrics as PerformanceMetrics
-from src.agents.core.state import TaskStatus as TaskStatus
-from src.agents.core.state import ToolExecutionResult as ToolExecutionResult
-from src.agents.core.state import UserRequest as UserRequest
-from src.agents.tool import ToolAgentLoop as ToolAgentLoop
-from src.agents.tool import ToolAgentLoopConfig as ToolAgentLoopConfig
+from src.internal.core.agent.generation import (
+    SingleTurnAgentLoop as SingleTurnAgentLoop,
+)
+from src.internal.core.agent.generation import (
+    SingleTurnAgentLoopConfig as SingleTurnAgentLoopConfig,
+)
+from src.internal.core.agent.core.state import AgentState as AgentState
+from src.internal.core.agent.core.state import PerformanceMetrics as PerformanceMetrics
+from src.internal.core.agent.core.state import TaskStatus as TaskStatus
+from src.internal.core.agent.core.state import (
+    ToolExecutionResult as ToolExecutionResult,
+)
+from src.internal.core.agent.core.state import UserRequest as UserRequest
+from src.internal.core.agent.tool import ToolAgentLoop as ToolAgentLoop
+from src.internal.core.agent.tool import ToolAgentLoopConfig as ToolAgentLoopConfig
 from src.internal.connectors import ConnectorFailure as ConnectorFailure
 from src.internal.connectors import Document as Document
 from src.internal.connectors import HierarchyNode as HierarchyNode
 from src.internal.connectors import SlimDocument as SlimDocument
-from src.context.retrieval.client import SearchClient as SearchClient
-from src.context.retrieval.client import SearchClientConfig as SearchClientConfig
-from src.context.search import AgentContext as AgentContext
-from src.context.search import SearchContext as SearchContext
-from src.context.search import SearchResult as SearchResult
+from src.internal.core.rag.retrieval.client import SearchClient as SearchClient
+from src.internal.core.rag.retrieval.client import (
+    SearchClientConfig as SearchClientConfig,
+)
+from src.internal.core.rag.search_state import AgentContext as AgentContext
+from src.internal.core.rag.search_state import SearchContext as SearchContext
+from src.internal.core.rag.search_state import SearchResult as SearchResult
 from src.internal.document_index.retrieval import SparseRetriever as SparseRetriever
 from src.internal.document_index.retrieval import (
     SparseRetrieverConfig as SparseRetrieverConfig,
@@ -65,17 +83,20 @@ from src.internal.tools.parsers import ToolParser as ToolParser
 # Torch-heavy modules — loaded on first access, never at import time.
 _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
     # agents.components.result_evaluation (pulls torch transitively — keep lazy)
-    "QueryEvaluation": ("src.agents.components.result_evaluation", "QueryEvaluation"),
+    "QueryEvaluation": (
+        "src.internal.core.agent.components.result_evaluation",
+        "QueryEvaluation",
+    ),
     "SearchEvaluationConfig": (
-        "src.agents.components.result_evaluation",
+        "src.internal.core.agent.components.result_evaluation",
         "SearchEvaluationConfig",
     ),
     "SearchResultEvaluator": (
-        "src.agents.components.result_evaluation",
+        "src.internal.core.agent.components.result_evaluation",
         "SearchResultEvaluator",
     ),
     "SearchRoundEvaluation": (
-        "src.agents.components.result_evaluation",
+        "src.internal.core.agent.components.result_evaluation",
         "SearchRoundEvaluation",
     ),
     # training.sft (imports torch at module level)
@@ -422,32 +443,32 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
     ),
     "extract_keywords": ("src.internal.document_index.text", "extract_keywords"),
     # context
-    "AgentBehavior": ("src.context", "AgentBehavior"),
-    "AgentBehaviorConfig": ("src.context", "AgentBehaviorConfig"),
-    "AnswerGenerationRequest": ("src.context", "AnswerGenerationRequest"),
-    "AnswerGenerationResult": ("src.context", "AnswerGenerationResult"),
-    "AnswerStyle": ("src.context", "AnswerStyle"),
-    "ChatMessage": ("src.context", "ChatMessage"),
-    "ContextDocument": ("src.context", "ContextDocument"),
-    "ContextSection": ("src.context", "ContextSection"),
-    "EvidenceSnippet": ("src.context", "EvidenceSnippet"),
-    "LLMResponse": ("src.context", "LLMResponse"),
-    "PromptBundle": ("src.context", "PromptBundle"),
-    "SearchContextBundle": ("src.context", "SearchContextBundle"),
-    "SearchFilters": ("src.context", "SearchFilters"),
-    "SearchRequest": ("src.context", "SearchRequest"),
-    "SearchType": ("src.context", "SearchType"),
-    "answer_with_retrieval": ("src.context", "answer_with_retrieval"),
-    "build_answer_prompt": ("src.context", "build_answer_prompt"),
-    "build_chat_prompt": ("src.context", "build_chat_prompt"),
-    "build_context_bundle": ("src.context", "build_context_bundle"),
-    "build_retrieval_prompt": ("src.context", "build_retrieval_prompt"),
-    "extract_citations": ("src.context", "extract_citations"),
-    "generate_answer": ("src.context", "generate_answer"),
-    "rank_evidence_snippets": ("src.context", "rank_evidence_snippets"),
-    "retrieve_context": ("src.context", "retrieve_context"),
+    "AgentBehavior": ("src.internal.core.rag", "AgentBehavior"),
+    "AgentBehaviorConfig": ("src.internal.core.rag", "AgentBehaviorConfig"),
+    "AnswerGenerationRequest": ("src.internal.core.rag", "AnswerGenerationRequest"),
+    "AnswerGenerationResult": ("src.internal.core.rag", "AnswerGenerationResult"),
+    "AnswerStyle": ("src.internal.core.rag", "AnswerStyle"),
+    "ChatMessage": ("src.internal.core.rag", "ChatMessage"),
+    "ContextDocument": ("src.internal.core.rag", "ContextDocument"),
+    "ContextSection": ("src.internal.core.rag", "ContextSection"),
+    "EvidenceSnippet": ("src.internal.core.rag", "EvidenceSnippet"),
+    "LLMResponse": ("src.internal.core.rag", "LLMResponse"),
+    "PromptBundle": ("src.internal.core.rag", "PromptBundle"),
+    "SearchContextBundle": ("src.internal.core.rag", "SearchContextBundle"),
+    "SearchFilters": ("src.internal.core.rag", "SearchFilters"),
+    "SearchRequest": ("src.internal.core.rag", "SearchRequest"),
+    "SearchType": ("src.internal.core.rag", "SearchType"),
+    "answer_with_retrieval": ("src.internal.core.rag", "answer_with_retrieval"),
+    "build_answer_prompt": ("src.internal.core.rag", "build_answer_prompt"),
+    "build_chat_prompt": ("src.internal.core.rag", "build_chat_prompt"),
+    "build_context_bundle": ("src.internal.core.rag", "build_context_bundle"),
+    "build_retrieval_prompt": ("src.internal.core.rag", "build_retrieval_prompt"),
+    "extract_citations": ("src.internal.core.rag", "extract_citations"),
+    "generate_answer": ("src.internal.core.rag", "generate_answer"),
+    "rank_evidence_snippets": ("src.internal.core.rag", "rank_evidence_snippets"),
+    "retrieve_context": ("src.internal.core.rag", "retrieve_context"),
     "synthesize_answer_from_context": (
-        "src.context",
+        "src.internal.core.rag",
         "synthesize_answer_from_context",
     ),
     # feature_flags

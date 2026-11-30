@@ -21,7 +21,7 @@ from src.training.post_training.eval.bamboogle import (
     _make_judge_fn,
     _to_loop_output,
 )
-from src.agents.core.base import AgentLoopOutput
+from src.internal.core.agent.core.base import AgentLoopOutput
 
 
 # ---------------------------------------------------------------------------
@@ -634,7 +634,7 @@ def test_search_loop_resolves_through_the_agent_registry(monkeypatch):
     swapped implementation behind the ``search`` alias) reached the CLI and
     skipped the benchmark.
     """
-    import src.agents.core.base as agent_base
+    import src.internal.core.agent.core.base as agent_base
     from examples.run_bamboogle_eval import build_search_loop
 
     resolved: list[str] = []

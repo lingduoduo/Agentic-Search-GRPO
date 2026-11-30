@@ -11,8 +11,8 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from fastapi.testclient import TestClient
 
-from src.agents.search import AgenticRAGResult
-from src.context.models import SearchContextBundle
+from src.internal.core.agent.search import AgenticRAGResult
+from src.internal.core.rag.models import SearchContextBundle
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
 from src.internal.servers.web.intent import RouteDecision, RouteStrategy
 from src.internal.auth import generate_user_jwt_token

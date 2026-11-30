@@ -16,7 +16,7 @@ import logging
 import time
 from typing import Any, Callable
 
-from src.context.retrieval.client import aiohttp
+from src.internal.core.rag.retrieval.client import aiohttp
 from src.config.timeouts import get_timeout_policies
 from src.internal.tools.base import (
     FailureCategory,
@@ -44,7 +44,7 @@ _RETRYABLE_STATUSES = frozenset({429, 502, 503, 504})
 #
 # This is bounded by the consumer, not just the rollout budget: ToolAgentLoop
 # caps a whole tool message at `ToolAgentLoopConfig.max_tool_response_length`
-# (src/agents/tool/tool_calling.py). When a JSON array of results exceeds that
+# (src/internal/core/agent/tool/tool_calling.py). When a JSON array of results exceeds that
 # cap, it is trimmed by whole items keeping the leading (best-ranked) ones
 # (via _fit_json_array), so raising this number must still fit under that cap.
 # Prose-format responses fall back to character slicing with the default

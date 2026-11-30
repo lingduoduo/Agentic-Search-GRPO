@@ -166,7 +166,7 @@ def _rerank_stage(monkeypatch, outcome):
     """Patch httpx.AsyncClient: post raises ``outcome`` or returns it."""
     import httpx
 
-    from src.internal.search import stages
+    from src.internal.core.rag.session import stages
 
     calls = []
 
@@ -190,8 +190,8 @@ def _rerank_stage(monkeypatch, outcome):
 
 
 def _candidates():
-    from src.context.search import SearchResult
-    from src.internal.search.models import CandidateSet
+    from src.internal.core.rag.search_state import SearchResult
+    from src.internal.core.rag.session.models import CandidateSet
 
     return CandidateSet(
         query="q",
@@ -233,7 +233,7 @@ def test_rerank_5xx_counts_and_4xx_does_not(monkeypatch):
 
 def test_rerank_cache_hit_never_touches_the_breaker(monkeypatch):
     from src.pkg.resilience.circuit_breaker import breaker_snapshots
-    from src.internal.search import stages
+    from src.internal.core.rag.session import stages
 
     class _Cache:
         def get(self, key):
@@ -252,7 +252,7 @@ def test_rerank_cache_hit_never_touches_the_breaker(monkeypatch):
 
 def test_default_ranking_reports_circuit_open():
     from src.pkg.resilience.circuit_breaker import CircuitOpenError
-    from src.internal.search.ranking import DefaultRankingStage
+    from src.internal.core.rag.session.ranking import DefaultRankingStage
 
     class _OpenReranker:
         async def rank(self, query, candidates, top_k):
@@ -434,7 +434,7 @@ def test_remote_llm_breaker_is_per_server(monkeypatch):
 def test_remote_llm_unavailable_paths_raise_model_unavailable(
     monkeypatch, stream, outcome
 ):
-    from src.context.models import ModelUnavailableError
+    from src.internal.core.rag.models import ModelUnavailableError
 
     m, _ = _llm(monkeypatch, outcome)
     with threshold(1):

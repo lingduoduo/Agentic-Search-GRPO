@@ -245,8 +245,8 @@ def test_eval_run_with_fake_search(tmp_path, monkeypatch):
     monkeypatch.setenv("AGENTIC_SEARCH_DATA_DIR", str(tmp_path))
 
     async def fake_run_expanded_search(query, **_):
-        from src.context.search import SearchResult
-        from src.internal.search.process_search_query import SearchQueryResult
+        from src.internal.core.rag.search_state import SearchResult
+        from src.internal.core.rag.session.process_search_query import SearchQueryResult
 
         return SearchQueryResult(
             original_query=query,

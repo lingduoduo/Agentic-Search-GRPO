@@ -2,7 +2,7 @@ import pytest
 
 pytest.importorskip("torch")
 
-from src.agents.core.base import AgentLoopOutput
+from src.internal.core.agent.core.base import AgentLoopOutput
 from src.training.post_training.grpo.algorithms import (
     GRPORolloutSample,
     SimulatedPreferenceJudge,
