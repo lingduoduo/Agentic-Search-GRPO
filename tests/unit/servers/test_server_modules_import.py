@@ -35,6 +35,15 @@ _OPTIONAL_DEPENDENCY = {
     "src.internal.core.language_model.litellm_singleton.config": "litellm",
     "src.internal.core.language_model.litellm_singleton.monkey_patches": "litellm",
     "src.internal.service.db_utils_service": "psycopg2",
+    "src.internal.core.retrievers.cohere_rerank": "cohere",
+    "src.internal.entity.pydantic_type_entity": "sqlalchemy",
+    "src.internal.extension.cache.postgres_backend": "sqlalchemy",
+    "src.internal.extension.database.async_sql_engine": "sqlalchemy",
+    "src.internal.extension.database.connection_warmup": "sqlalchemy",
+    "src.internal.extension.database.database_extension": "sqlalchemy",
+    "src.internal.extension.database.tenant_utils": "sqlalchemy",
+    "src.internal.extension.database.time_utils": "sqlalchemy",
+    "src.internal.service.dal_service": "sqlalchemy",
 }
 _TOLERATED = {
     f"{module}: ModuleNotFoundError: No module named '{dep}'"

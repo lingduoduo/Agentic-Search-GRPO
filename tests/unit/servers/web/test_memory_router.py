@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from src.internal.service.auth import generate_user_jwt_token
 from src.internal.service.store_service import AgenticSearchStore
-from src.internal.core.memory.router import create_memory_router
+from src.internal.handler.memory_handler import create_memory_router
 
 
 class _FakeLLM:

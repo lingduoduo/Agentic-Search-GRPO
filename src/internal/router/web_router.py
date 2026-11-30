@@ -131,7 +131,7 @@ def _register_routers(
     app.include_router(create_metrics_router(db, settings))
 
     # --- Memory ---
-    from src.internal.core.memory.router import create_memory_router
+    from src.internal.handler.memory_handler import create_memory_router
 
     app.include_router(create_memory_router(db, llm, require_auth=memory_require_auth))
 

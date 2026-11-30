@@ -123,3 +123,4 @@ src.internal.servers.web.ws_channel
 src.internal.servers.web.auth_check
 src.internal.servers.web.app
 src.internal.servers
+src.internal.core.memory.router

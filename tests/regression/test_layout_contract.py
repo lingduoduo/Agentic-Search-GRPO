@@ -68,7 +68,12 @@ LAZY_EXPORT_MAPS = {
     "src.training.post_training.grpo": "_LAZY_EXPORTS",
     "src.training.post_training.ppo": "_LAZY_EXPORTS",
 }
-TORCH_PACKAGES = {"src.training.post_training.grpo", "src.training.post_training.ppo"}
+# ``src`` serves lazy exports that reach torch-only modules, so it needs torch too.
+TORCH_PACKAGES = {
+    "src",
+    "src.training.post_training.grpo",
+    "src.training.post_training.ppo",
+}
 
 # Specs, plans and archives are historical records and keep the old paths; the
 # test file and the roots file name the roots on purpose.
@@ -225,6 +230,7 @@ def test_layer_file_naming():
     internal = REPO_ROOT / "src" / "internal"
     bad = []
     for layer in LAYER_SUFFIXES:
+        assert (internal / layer).is_dir(), f"layer directory missing: {layer}"
         for path in sorted((internal / layer).glob("*.py")):
             if path.name != "__init__.py" and not path.name.endswith(f"_{layer}.py"):
                 bad.append(str(path.relative_to(REPO_ROOT)))
