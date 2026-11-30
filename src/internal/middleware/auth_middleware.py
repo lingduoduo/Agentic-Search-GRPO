@@ -45,7 +45,7 @@ def make_require_admin(app_settings: AppSettings):
         # Standalone service routers can still use configured stateless tokens.
         store = getattr(request.app.state, "auth_store", None)
         if store is not None:
-            from src.internal.handler.users_handler import resolve_active_user
+            from src.internal.service.auth.user_resolution import resolve_active_user
 
             user = resolve_active_user(request, store)
         if user is None or user.is_anonymous:

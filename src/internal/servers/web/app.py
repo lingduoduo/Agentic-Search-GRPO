@@ -148,7 +148,7 @@ from src.internal.handler.token_rate_limits_handler import (
 from src.internal.handler.user_group_handler import create_user_group_router
 from src.internal.handler.users_handler import create_users_router
 from src.internal.handler.users_handler import _require_auth
-from src.internal.handler.users_handler import resolve_active_user
+from src.internal.service.auth.user_resolution import resolve_active_user
 from src.internal.core.tools import SearchPage
 from src.internal.core.tools import fetch_pages_concurrently
 from src.internal.core.tools import search_tool

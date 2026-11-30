@@ -128,7 +128,7 @@ def test_lifespan_refuses_unclassified_route(monkeypatch):
 
 
 def test_optional_identity_resolution_is_not_a_guard():
-    from src.internal.handler.users_handler import resolve_request_user
+    from src.internal.service.auth.user_resolution import resolve_request_user
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 

@@ -56,7 +56,7 @@ def test_expiry_boundary_is_rejected(monkeypatch):
 
 def test_invalid_bearer_does_not_fall_back_to_cookie(monkeypatch):
     from starlette.requests import Request
-    from src.internal.handler.users_handler import resolve_request_user
+    from src.internal.service.auth.user_resolution import resolve_request_user
 
     monkeypatch.setenv("AGENTIC_SEARCH_AUTH_SECRET", "malformed-test-secret")
     cookie = "fastapiusersauth=" + _token({"alg": "HS256"}, {"sub": "alice"})
@@ -77,7 +77,7 @@ def test_invalid_bearer_does_not_fall_back_to_cookie(monkeypatch):
 )
 def test_malformed_bearer_cannot_borrow_cookie_identity(monkeypatch, authorization):
     from starlette.requests import Request
-    from src.internal.handler.users_handler import resolve_request_user
+    from src.internal.service.auth.user_resolution import resolve_request_user
 
     monkeypatch.setenv("AGENTIC_SEARCH_AUTH_SECRET", "malformed-test-secret")
     cookie = "fastapiusersauth=" + _token({"alg": "HS256"}, {"sub": "alice"})

@@ -22,7 +22,7 @@ from fastapi import Request
 from fastapi import Response
 
 from src.internal.service.auth import AuthenticatedUser
-from src.internal.handler.users_handler import resolve_active_user
+from src.internal.service.auth.user_resolution import resolve_active_user
 from src.config import AppSettings
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import GroupRecord

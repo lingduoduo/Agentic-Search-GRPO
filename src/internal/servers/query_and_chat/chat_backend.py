@@ -37,7 +37,7 @@ from src.internal.schema.query_and_chat_schema import ChatSessionDetails
 from src.internal.schema.query_and_chat_schema import ChatSessionsResponse
 from src.internal.schema.query_and_chat_schema import RenameChatSessionResponse
 from src.internal.schema.query_and_chat_schema import SendChatMessageRequest
-from src.internal.handler.users_handler import resolve_active_user
+from src.internal.service.auth.user_resolution import resolve_active_user
 
 logger = logging.getLogger(__name__)
 

@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.middleware.auth_middleware import caller_may_use_session
-from src.internal.handler.users_handler import resolve_active_user
+from src.internal.service.auth.user_resolution import resolve_active_user
 
 
 FeedbackTarget = Literal["retrieval", "generation", "overall"]

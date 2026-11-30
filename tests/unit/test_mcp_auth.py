@@ -7,7 +7,7 @@ import pytest
 from starlette.requests import Request
 
 from src.internal.mcp_server.auth import AgenticSearchTokenVerifier
-from src.internal.handler.users_handler import resolve_request_user
+from src.internal.service.auth.user_resolution import resolve_request_user
 
 
 def _response(payload: object, status_code: int = 200) -> Mock:
