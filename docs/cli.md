@@ -209,7 +209,7 @@ pointed elsewhere.
 ### `cli/models/events.go` was reconstructed
 
 This file **was not in git history**. The bare `models/` rule in `.gitignore`
-(meant for the ML checkpoints in `src/training/models/`) matches *any* directory
+(meant for the ML checkpoints in `models/` checkpoint directories) matches *any* directory
 named `models` at any depth, so it silently excluded `cli/models/events.go`. The
 file existed in exactly one working copy and nowhere else — not on any branch,
 not in any worktree. Two consequences:

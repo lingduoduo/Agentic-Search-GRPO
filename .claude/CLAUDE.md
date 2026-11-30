@@ -191,6 +191,45 @@ Modes: `single` (PlainGenerationLoop), `search` (SearchAgentLoop), `tool` (ToolA
 
 ### Architecture
 
+**Folder rule: a folder is a role.** `src/` is laid out by what a module does, not by
+feature. Files in `handler/`, `service/`, `schema/`, `entity/`, `extension/` and `task/`
+are named `<topic>_<role>.py` (`scim_handler.py`, `scim_service.py`, `scim_schema.py`);
+`core/` keeps descriptive module names. `tests/regression/test_layout_contract.py`
+enforces the naming and the entry points.
+
+```
+src/
+  app/http/          process entry points: build the app, mount routers, run uvicorn
+                     (web_app, retrieval_*, web_search_*, mcp_app)
+  config/            all configuration (typed dataclasses, timeouts.toml)
+  internal/
+    handler/         HTTP/MCP endpoints only: parse request, call a service, shape response
+      mcp_tools/ mcp_resources/   MCP tool and resource registrations
+    service/         business logic called by handlers (auth, store, billing, SCIM, ...)
+    schema/          Pydantic request/response models
+    entity/          enums, constants, plain domain dataclasses and records
+    router/          registers every handler on the web app (web_router.py)
+    middleware/      ASGI/FastAPI middleware
+    extension/       external-system wiring: database, redis, cache, observability,
+                     file_store, mcp_extension.py (the FastMCP instance)
+    exception/       exception types + error handlers
+    task/            background tasks and lifecycle jobs
+    core/            the AI engine, no HTTP
+      agent/ rag/ retrievers/ indexing/ tools/ memory/ language_model/
+      prompts/ routing/ chat/
+  pkg/               generic helpers with no project knowledge (resilience, utils)
+  training/          offline pre_training/ and post_training/ (not part of serving)
+```
+
+`core/rag/` holds the two retrieve-prompt-answer pipelines side by side (merging them is
+a follow-up). Layers depend downward: `app` -> `router`/`handler` -> `service` -> `core`;
+`core` never imports a handler or service.
+
+**MCP**: the server app is `src/app/http/mcp_app.py`; tools and resources register from
+`src/internal/handler/mcp_tools/` and `mcp_resources/` onto the FastMCP instance in
+`src/internal/extension/mcp_extension.py`; runtime helpers live in
+`src/internal/service/mcp/`.
+
 The system has three layers that run as separate processes:
 
 **1. Retrieval servers**
@@ -243,7 +282,7 @@ React 19 + Vite + TypeScript. No component library — custom components only. P
 Low-level chunking, embedding, FAISS index building, sparse BM25, and hybrid retrieval. Used by the retrieval servers and the offline index-build CLI.
 
 **Indexing** (`src/internal/core/indexing/index_builder`)
-Index construction is an offline step: the `index_builder` CLI reads a corpus and writes the searchable sparse/dense indexes. (The former async worker fleet and `servers/indexing` pipeline were Onyx heritage and have been removed.) `src/internal/entity/connector_entity.py` holds the shared `Document`/`ConnectorFailure` data models.
+Index construction is an offline step: the `index_builder` CLI reads a corpus and writes the searchable sparse/dense indexes. (The former async worker fleet and indexing server pipeline were Onyx heritage and have been removed.) `src/internal/entity/connector_entity.py` holds the shared `Document`/`ConnectorFailure` data models.
 
 **Configuration** (`src/config/`)
 Typed dataclasses loaded from environment variables. Key env vars:

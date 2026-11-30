@@ -201,7 +201,7 @@ def test_license_status_response_defaults():
 
 
 # ---------------------------------------------------------------------------
-# license/api — file store helpers
+# license_handler — file store helpers
 # ---------------------------------------------------------------------------
 
 

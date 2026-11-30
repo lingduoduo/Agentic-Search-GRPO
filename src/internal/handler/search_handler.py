@@ -7,7 +7,7 @@ Provides three endpoints that mirror the search_backend:
 
 The previous versions depended on SQLAlchemy, Celery, Redis, and EE models.
 This implementation uses the repo's own types:
-  - classify_is_search_flow  (src/secondary_llm_flows/)
+  - classify_is_search_flow  (src/internal/service/secondary_llm_flows/)
   - run_expanded_search      (src/search/)
   - AgenticSearchStore       (src/db/)
 """

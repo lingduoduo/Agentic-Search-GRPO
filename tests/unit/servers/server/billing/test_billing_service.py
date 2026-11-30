@@ -1,4 +1,4 @@
-"""Tests for the billing service layer (src/servers/billing/service.py).
+"""Tests for the billing service layer (src/internal/service/billing_service.py).
 
 The service is a thin HTTP proxy — tests mock httpx to avoid real requests.
 """

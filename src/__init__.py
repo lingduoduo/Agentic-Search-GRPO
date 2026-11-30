@@ -404,7 +404,7 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
         "src.internal.core.retrievers.web_search.document_format",
         "format_document",
     ),
-    # backend.document_index.index_builder
+    # document_index.index_builder
     "IndexBuilder": ("src.internal.core.indexing.index_builder", "IndexBuilder"),
     "IndexBuilderConfig": (
         "src.internal.core.indexing.index_builder",
@@ -424,7 +424,7 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
         "src.internal.core.indexing.index_builder",
         "set_hnsw_ef_search",
     ),
-    # backend.document_index.retrieval
+    # document_index.retrieval
     "DenseRetriever": ("src.internal.core.indexing.retrieval", "DenseRetriever"),
     "DenseRetrieverConfig": (
         "src.internal.core.indexing.retrieval",
@@ -447,7 +447,7 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
         "src.internal.core.retrievers.sentence_transformer_reranker",
         "string_to_document",
     ),
-    # backend.document_index.text
+    # document_index.text
     "SOS_token": ("src.internal.core.indexing.text", "SOS_token"),
     "EOS_token": ("src.internal.core.indexing.text", "EOS_token"),
     "MAX_LENGTH": ("src.internal.core.indexing.text", "MAX_LENGTH"),

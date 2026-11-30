@@ -7,7 +7,7 @@ calls (httpx) before any hook is created or re-activated.
 The previous version used SQLAlchemy ORM models, SecretStr masked
 API keys, and an hooks registry spec system. This port:
   - Stores hooks in AgenticSearchStore (new hooks table)
-  - Uses HookPoint / HookFailStrategy enums from src/hooks/executor.py
+  - Uses HookPoint / HookFailStrategy enums from src/internal/service/hooks/executor.py
   - Implements SSRF protection via a lightweight URL validator
   - Uses plain string API keys (masked in responses by showing only last 4 chars)
 """

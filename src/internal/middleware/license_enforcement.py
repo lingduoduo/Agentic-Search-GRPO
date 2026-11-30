@@ -11,7 +11,7 @@ Behaviour (when license_enforcement_enabled=True in AppSettings):
      tier_gate middleware).
   3. Valid or grace-period license → pass.
 
-Replaces the minimal _LicenseMiddleware in src/servers/web/app.py.
+Replaces the minimal _LicenseMiddleware that lived in the web app.
 """
 
 from __future__ import annotations

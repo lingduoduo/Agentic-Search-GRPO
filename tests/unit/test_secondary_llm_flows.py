@@ -1,4 +1,4 @@
-"""Tests for src/secondary_llm_flows."""
+"""Tests for src/internal/service/secondary_llm_flows."""
 
 from __future__ import annotations
 

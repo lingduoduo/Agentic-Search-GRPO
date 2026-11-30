@@ -1,4 +1,4 @@
-"""Tests for src/servers/{auth_check,seeding,usage_limits,tenant_usage_limits}."""
+"""Tests for route_auth_check, seeding_service and service/limits/{usage_limits,tenant_usage_limits}."""
 
 from __future__ import annotations
 

@@ -216,3 +216,16 @@ def test_module_relative_resource_parent_dirs(module, attr):
     assert path.parent.resolve() == expected, (
         f"{module}.{attr} -> {path.parent}, expected {expected}"
     )
+
+
+LAYER_SUFFIXES = ("handler", "service", "schema", "entity", "extension", "task")
+
+
+def test_layer_file_naming():
+    internal = REPO_ROOT / "src" / "internal"
+    bad = []
+    for layer in LAYER_SUFFIXES:
+        for path in sorted((internal / layer).glob("*.py")):
+            if path.name != "__init__.py" and not path.name.endswith(f"_{layer}.py"):
+                bad.append(str(path.relative_to(REPO_ROOT)))
+    assert not bad, f"files not named <topic>_<layer>.py: {bad}"

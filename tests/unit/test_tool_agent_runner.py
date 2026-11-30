@@ -11,7 +11,7 @@ def test_symbols_importable_from_new_module():
 
 
 def test_app_reexports_same_objects():
-    # app.py must import (not redefine) the relocated symbols.
+    # web_app must import (not redefine) the relocated symbols.
     from src.app.http import web_app as app
     from src.internal.schema import web_schema
     from src.internal.service import tool_agent_service as tool_agent_runner
