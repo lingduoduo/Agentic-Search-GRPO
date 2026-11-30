@@ -22,8 +22,14 @@ class UsageReportMetadata(BaseModel):
     period_to: str | None
 
 
+class GenerateUsageReportParams(BaseModel):
+    period_from: str | None = None
+    period_to: str | None = None
+
+
 __all__ = [
     "ChatMessageSkeleton",
     "FlowType",
+    "GenerateUsageReportParams",
     "UsageReportMetadata",
 ]

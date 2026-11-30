@@ -82,7 +82,7 @@ def add_tier_gate_middleware(
 
         license_payload = None
         try:
-            from src.internal.servers.license.api import _load_license_data
+            from src.internal.service.license_service import _load_license_data
             from src.pkg.utils.license import verify_license_signature
 
             data = _load_license_data()

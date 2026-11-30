@@ -1,4 +1,4 @@
-"""Tests for src/servers/analytics and AgenticSearchStore analytics queries."""
+"""Tests for src/internal/handler/analytics_handler.py and AgenticSearchStore analytics queries."""
 
 from __future__ import annotations
 

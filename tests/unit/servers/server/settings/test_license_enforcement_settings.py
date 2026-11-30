@@ -1,4 +1,4 @@
-"""Tests for the settings API (src/servers/settings/api.py).
+"""Tests for the settings API (src/internal/handler/settings_handler.py).
 
 Our settings API is simpler than the sampled version: no Redis, no DB — it
 reads the license file directly via load_stored_license() and returns a
@@ -9,8 +9,8 @@ from __future__ import annotations
 
 
 from src.config import Tier
-from src.internal.servers.settings.api import Settings
-from src.internal.servers.settings.api import _load_license_status
+from src.internal.schema.settings_schema import Settings
+from src.internal.service.settings_service import _load_license_status
 from src.pkg.utils.license import ApplicationStatus
 
 

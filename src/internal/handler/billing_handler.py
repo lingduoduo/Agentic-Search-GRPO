@@ -14,13 +14,11 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import threading
 
 import httpx
 from fastapi import APIRouter
 from fastapi import Depends
 from fastapi import HTTPException
-from pydantic import BaseModel
 
 from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
@@ -31,6 +29,7 @@ from src.internal.schema.billing_schema import CreateCheckoutSessionResponse
 from src.internal.schema.billing_schema import CreateCustomerPortalSessionRequest
 from src.internal.schema.billing_schema import CreateCustomerPortalSessionResponse
 from src.internal.schema.billing_schema import EndTrialResponse
+from src.internal.schema.billing_schema import ResetConnectionResponse
 from src.internal.schema.billing_schema import SeatUpdateRequest
 from src.internal.schema.billing_schema import SeatUpdateResponse
 from src.internal.schema.billing_schema import StripePublishableKeyResponse
@@ -44,36 +43,12 @@ from src.internal.service.billing_service import (
 from src.internal.service.billing_service import end_trial as _end_trial
 from src.internal.service.billing_service import get_billing_information as _get_billing
 from src.internal.service.billing_service import update_seat_count as _update_seats
+from src.internal.service.billing_service import _close_billing_circuit
+from src.internal.service.billing_service import _is_billing_circuit_open
+from src.internal.service.billing_service import _open_billing_circuit
 from src.internal.middleware.auth_middleware import make_require_admin
 
 logger = logging.getLogger(__name__)
-
-# ---------------------------------------------------------------------------
-# In-memory circuit breaker (replaces Redis from sampled code)
-# ---------------------------------------------------------------------------
-
-_circuit_lock = threading.Lock()
-_circuit_open: bool = False
-
-
-def _is_billing_circuit_open() -> bool:
-    with _circuit_lock:
-        return _circuit_open
-
-
-def _open_billing_circuit() -> None:
-    global _circuit_open
-    with _circuit_lock:
-        _circuit_open = True
-    logger.warning("Billing circuit breaker opened. Stripe requests disabled.")
-
-
-def _close_billing_circuit() -> None:
-    global _circuit_open
-    with _circuit_lock:
-        _circuit_open = False
-    logger.info("Billing circuit breaker closed. Stripe requests re-enabled.")
-
 
 # ---------------------------------------------------------------------------
 # Stripe publishable key cache
@@ -252,11 +227,6 @@ def create_billing_router(app_settings: AppSettings) -> APIRouter:
         )
 
     return router
-
-
-class ResetConnectionResponse(BaseModel):
-    success: bool
-    message: str
 
 
 __all__ = ["create_billing_router"]

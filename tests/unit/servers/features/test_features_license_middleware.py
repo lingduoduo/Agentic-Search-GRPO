@@ -206,14 +206,14 @@ def test_license_status_response_defaults():
 
 
 def test_strip_pem_removes_delimiters():
-    from src.internal.servers.license.api import _strip_pem
+    from src.internal.handler.license_handler import _strip_pem
 
     content = "-----BEGIN AGENTIC SEARCH LICENSE-----\nabc123\n-----END AGENTIC SEARCH LICENSE-----"
     assert _strip_pem(content) == "abc123"
 
 
 def test_strip_pem_passthrough_for_plain():
-    from src.internal.servers.license.api import _strip_pem
+    from src.internal.handler.license_handler import _strip_pem
 
     assert _strip_pem("abc123") == "abc123"
 

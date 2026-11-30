@@ -2,7 +2,7 @@
 
 The previous version used Redis (get_cached_license_metadata),
 SQLAlchemy, and CACHE_TRANSIENT_ERRORS. This repo uses the file-backed
-license store from src/servers/license/api.py and the allowlist from
+license store from src/internal/service/license_service.py and the allowlist from
 src/config/license_enforcement_config.py.
 
 Behaviour (when license_enforcement_enabled=True in AppSettings):
@@ -40,7 +40,7 @@ logger = logging.getLogger(__name__)
 def _load_payload():
     """Load and verify the stored license, returning None if absent or invalid."""
     try:
-        from src.internal.servers.license.api import _load_license_data
+        from src.internal.service.license_service import _load_license_data
 
         data = _load_license_data()
         if not data:

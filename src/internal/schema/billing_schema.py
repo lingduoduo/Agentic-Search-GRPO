@@ -94,3 +94,8 @@ class EndTrialResponse(BaseModel):
     success: bool
     stripe_subscription_id: str
     status: str
+
+
+class ResetConnectionResponse(BaseModel):
+    success: bool
+    message: str

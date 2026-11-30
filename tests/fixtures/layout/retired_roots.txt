@@ -89,3 +89,8 @@ src.internal.servers.tenants
 src.internal.servers.token_rate_limits
 src.internal.servers.user_group
 src.internal.servers.manage
+src.internal.servers.analytics
+src.internal.servers.reporting
+src.internal.servers.settings
+src.internal.servers.billing
+src.internal.servers.license

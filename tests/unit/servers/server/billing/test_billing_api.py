@@ -1,4 +1,4 @@
-"""Tests for the billing API endpoints (src/servers/billing/api.py).
+"""Tests for the billing API endpoints (src/internal/handler/billing_handler.py).
 
 All tests use TestClient so the full FastAPI dependency injection stack runs.
 Stripe calls are mocked at the service layer to avoid real network requests.
@@ -22,13 +22,13 @@ from tests.unit.servers.server.billing.conftest import make_test_client
 
 
 def test_circuit_starts_closed() -> None:
-    from src.internal.servers.billing.api import _is_billing_circuit_open
+    from src.internal.service.billing_service import _is_billing_circuit_open
 
     assert _is_billing_circuit_open() is False
 
 
 def test_open_and_close_circuit() -> None:
-    from src.internal.servers.billing.api import (
+    from src.internal.service.billing_service import (
         _close_billing_circuit,
         _is_billing_circuit_open,
         _open_billing_circuit,
@@ -48,7 +48,7 @@ def test_open_and_close_circuit() -> None:
 def test_billing_info_returns_not_subscribed_without_license(tmp_path):
     client, store = make_test_client(tmp_path)
     with patch(
-        "src.internal.servers.billing.api.load_stored_license", return_value=None
+        "src.internal.handler.billing_handler.load_stored_license", return_value=None
     ):
         resp = client.get("/admin/billing/billing-information", headers=_bearer(_ADMIN))
     assert resp.status_code == 200
@@ -69,16 +69,16 @@ def test_billing_info_requires_admin(tmp_path):
 
 
 def test_billing_info_503_when_circuit_open(tmp_path):
-    from src.internal.servers.billing.api import _close_billing_circuit
+    from src.internal.service.billing_service import _close_billing_circuit
 
     client, store = make_test_client(tmp_path)
     with (
         patch(
-            "src.internal.servers.billing.api.load_stored_license",
+            "src.internal.handler.billing_handler.load_stored_license",
             return_value="license_blob",
         ),
         patch(
-            "src.internal.servers.billing.api._is_billing_circuit_open",
+            "src.internal.handler.billing_handler._is_billing_circuit_open",
             return_value=True,
         ),
     ):
@@ -113,7 +113,7 @@ def _make_cloud_client(tmp_path):
 def test_billing_info_opens_circuit_on_502(tmp_path):
     from fastapi import HTTPException
 
-    from src.internal.servers.billing.api import (
+    from src.internal.service.billing_service import (
         _close_billing_circuit,
         _is_billing_circuit_open,
     )
@@ -123,11 +123,11 @@ def test_billing_info_opens_circuit_on_502(tmp_path):
 
     with (
         patch(
-            "src.internal.servers.billing.api.load_stored_license",
+            "src.internal.handler.billing_handler.load_stored_license",
             return_value="license_blob",
         ),
         patch(
-            "src.internal.servers.billing.api._get_billing", new_callable=AsyncMock
+            "src.internal.handler.billing_handler._get_billing", new_callable=AsyncMock
         ) as mock_svc,
     ):
         mock_svc.side_effect = HTTPException(status_code=502, detail="upstream down")
@@ -142,7 +142,7 @@ def test_billing_info_opens_circuit_on_502(tmp_path):
 def test_billing_info_does_not_open_circuit_on_400(tmp_path):
     from fastapi import HTTPException
 
-    from src.internal.servers.billing.api import (
+    from src.internal.service.billing_service import (
         _close_billing_circuit,
         _is_billing_circuit_open,
     )
@@ -152,11 +152,11 @@ def test_billing_info_does_not_open_circuit_on_400(tmp_path):
 
     with (
         patch(
-            "src.internal.servers.billing.api.load_stored_license",
+            "src.internal.handler.billing_handler.load_stored_license",
             return_value="license_blob",
         ),
         patch(
-            "src.internal.servers.billing.api._get_billing", new_callable=AsyncMock
+            "src.internal.handler.billing_handler._get_billing", new_callable=AsyncMock
         ) as mock_svc,
     ):
         mock_svc.side_effect = HTTPException(status_code=400, detail="bad request")
@@ -175,7 +175,7 @@ def test_billing_info_does_not_open_circuit_on_400(tmp_path):
 def test_create_checkout_session_returns_501_without_cloud_url(tmp_path):
     client, store = make_test_client(tmp_path)
     with patch(
-        "src.internal.servers.billing.api.load_stored_license", return_value=None
+        "src.internal.handler.billing_handler.load_stored_license", return_value=None
     ):
         resp = client.post(
             "/admin/billing/create-checkout-session",
@@ -206,7 +206,7 @@ def test_create_portal_session_returns_501_without_cloud_url(tmp_path):
     # Without cloud_data_plane_url, _require_proxy_url() raises 501 first
     client, store = make_test_client(tmp_path)
     with patch(
-        "src.internal.servers.billing.api.load_stored_license", return_value=None
+        "src.internal.handler.billing_handler.load_stored_license", return_value=None
     ):
         resp = client.post(
             "/admin/billing/create-customer-portal-session",
@@ -239,7 +239,7 @@ def test_create_portal_session_returns_400_when_no_license_with_cloud_url(tmp_pa
     client = TestClient(app)
 
     with patch(
-        "src.internal.servers.billing.api.load_stored_license", return_value=None
+        "src.internal.handler.billing_handler.load_stored_license", return_value=None
     ):
         resp = client.post(
             "/admin/billing/create-customer-portal-session",
@@ -258,7 +258,7 @@ def test_create_portal_session_returns_400_when_no_license_with_cloud_url(tmp_pa
 def test_update_seats_returns_400_without_license(tmp_path):
     client, store = make_test_client(tmp_path)
     with patch(
-        "src.internal.servers.billing.api.load_stored_license", return_value=None
+        "src.internal.handler.billing_handler.load_stored_license", return_value=None
     ):
         resp = client.post(
             "/admin/billing/seats/update",
@@ -302,7 +302,7 @@ def test_stripe_key_from_override(tmp_path):
     )
     client = _TestClient(app)
     # Reset module-level cache before test
-    import src.internal.servers.billing.api as billing_mod
+    import src.internal.handler.billing_handler as billing_mod
 
     billing_mod._stripe_key_cache = None
 
@@ -314,7 +314,7 @@ def test_stripe_key_from_override(tmp_path):
 
 def test_stripe_key_returns_500_when_not_configured(tmp_path):
     client, store = make_test_client(tmp_path)
-    import src.internal.servers.billing.api as billing_mod
+    import src.internal.handler.billing_handler as billing_mod
 
     billing_mod._stripe_key_cache = None
 
@@ -330,7 +330,7 @@ def test_stripe_key_returns_500_when_not_configured(tmp_path):
 
 
 def test_reset_connection_closes_circuit(tmp_path):
-    from src.internal.servers.billing.api import (
+    from src.internal.service.billing_service import (
         _open_billing_circuit,
         _is_billing_circuit_open,
     )

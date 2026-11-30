@@ -14,6 +14,7 @@ Changes from the original:
 from __future__ import annotations
 
 import logging
+import threading
 from typing import Literal
 
 import httpx
@@ -179,6 +180,33 @@ async def end_trial() -> EndTrialResponse:
         status_code=501,
         detail="End-trial is only available for cloud deployments.",
     )
+
+
+# ---------------------------------------------------------------------------
+# In-memory circuit breaker (replaces Redis from sampled code)
+# ---------------------------------------------------------------------------
+
+_circuit_lock = threading.Lock()
+_circuit_open: bool = False
+
+
+def _is_billing_circuit_open() -> bool:
+    with _circuit_lock:
+        return _circuit_open
+
+
+def _open_billing_circuit() -> None:
+    global _circuit_open
+    with _circuit_lock:
+        _circuit_open = True
+    logger.warning("Billing circuit breaker opened. Stripe requests disabled.")
+
+
+def _close_billing_circuit() -> None:
+    global _circuit_open
+    with _circuit_lock:
+        _circuit_open = False
+    logger.info("Billing circuit breaker closed. Stripe requests re-enabled.")
 
 
 __all__ = [

@@ -86,11 +86,11 @@ from src.internal.core.rag.session.pipeline import SearchPipeline
 from src.internal.core.rag.session.ranking import DefaultRankingStage
 from src.internal.core.rag.session.stages import RerankHTTPRankingStage
 from src.internal.handler.admin_surface_handler import create_admin_surface_router
-from src.internal.servers.analytics.api import create_analytics_router
+from src.internal.handler.analytics_handler import create_analytics_router
 from src.internal.servers.web import request_capture as _capture
 from src.internal.servers.web.auth_check import PUBLIC_ENDPOINT_SPECS
 from src.internal.servers.web.auth_check import check_router_auth
-from src.internal.servers.billing.api import create_billing_router
+from src.internal.handler.billing_handler import create_billing_router
 from src.internal.servers.tools.api import create_tools_router
 from src.internal.servers.web.datasets import create_datasets_router
 from src.internal.handler.enterprise_settings_handler import (
@@ -98,7 +98,7 @@ from src.internal.handler.enterprise_settings_handler import (
 )
 from src.internal.servers.evals.api import create_evals_router
 from src.internal.servers.features.hooks.api import create_hooks_router
-from src.internal.servers.license.api import create_license_router
+from src.internal.handler.license_handler import create_license_router
 from src.internal.handler.standard_answer_handler import create_manage_router
 from src.internal.middleware.latency_logging import (
     add_latency_logging_middleware,
@@ -117,7 +117,7 @@ from src.internal.servers.query_and_chat.query_backend import (
 )
 from src.internal.servers.query_and_chat.search_backend import create_search_router
 from src.internal.handler.query_history_handler import create_query_history_router
-from src.internal.servers.reporting.api import create_reporting_router
+from src.internal.handler.reporting_handler import create_reporting_router
 from src.internal.servers.scim.api import create_scim_router
 from src.internal.servers.scim.api import register_scim_exception_handlers
 from src.internal.servers.web.seeding import seed_db
@@ -140,7 +140,7 @@ from src.internal.servers.web.tool_approval import (
     ToolApprovalBroker,
     ToolEscalationBroker,
 )
-from src.internal.servers.settings.api import create_settings_router
+from src.internal.handler.settings_handler import create_settings_router
 from src.internal.handler.tenants_handler import router as tenants_router
 from src.internal.handler.token_rate_limits_handler import (
     create_token_rate_limits_router,

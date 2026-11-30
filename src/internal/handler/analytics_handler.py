@@ -17,12 +17,15 @@ import datetime
 
 from fastapi import APIRouter
 from fastapi import Depends
-from pydantic import BaseModel
 
 from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.middleware.auth_middleware import make_require_admin
+from src.internal.schema.analytics_schema import BreakdownAnalyticsResponse
+from src.internal.schema.analytics_schema import BreakdownItem
+from src.internal.schema.analytics_schema import QueryAnalyticsResponse
+from src.internal.schema.analytics_schema import UserAnalyticsResponse
 
 _DEFAULT_LOOKBACK_DAYS = 30
 
@@ -35,41 +38,6 @@ def _default_window() -> tuple[datetime.datetime, datetime.datetime]:
     end = _utc_now()
     start = end - datetime.timedelta(days=_DEFAULT_LOOKBACK_DAYS)
     return start, end
-
-
-# ---------------------------------------------------------------------------
-# Response models
-# ---------------------------------------------------------------------------
-
-
-class QueryAnalyticsResponse(BaseModel):
-    """Daily session and message counts within the requested window."""
-
-    date: datetime.date
-    total_sessions: int
-    total_messages: int
-
-
-class UserAnalyticsResponse(BaseModel):
-    """Daily count of distinct active users within the requested window."""
-
-    date: datetime.date
-    total_active_users: int
-
-
-class BreakdownItem(BaseModel):
-    """Single dimension-value with its session count."""
-
-    label: str
-    session_count: int
-
-
-class BreakdownAnalyticsResponse(BaseModel):
-    """Session counts grouped by a single dimension (LLM, persona, or flow)."""
-
-    dimension: str
-    items: list[BreakdownItem]
-    total_sessions: int
 
 
 # ---------------------------------------------------------------------------
