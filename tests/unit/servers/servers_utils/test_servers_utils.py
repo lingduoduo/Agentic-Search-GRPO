@@ -10,8 +10,8 @@ from src.config import load_app_settings
 from src.internal.middleware.auth_middleware import make_require_admin
 
 from src.internal.service.store_service import AgenticSearchStore
-from src.internal.servers.web.auth_check import PUBLIC_ENDPOINT_SPECS
-from src.internal.servers.web.auth_check import check_router_auth
+from src.internal.router.route_auth_check import PUBLIC_ENDPOINT_SPECS
+from src.internal.router.route_auth_check import check_router_auth
 from src.internal.service.seeding_service import SeedConfiguration
 from src.internal.service.seeding_service import get_seed_config
 from src.internal.service.seeding_service import seed_db

@@ -9,7 +9,7 @@ from src.config import load_app_settings
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.middleware.auth_middleware import make_require_admin
 from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
-from src.internal.servers.web.auth_check import check_router_auth
+from src.internal.router.route_auth_check import check_router_auth
 
 
 def test_unguarded_route_fails_with_method_and_path():

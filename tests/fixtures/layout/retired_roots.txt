@@ -120,3 +120,4 @@ src.internal.servers.web.metrics_router
 src.internal.servers.web.debug_router
 src.internal.servers.web.datasets
 src.internal.servers.web.ws_channel
+src.internal.servers.web.auth_check

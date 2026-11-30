@@ -88,8 +88,8 @@ from src.internal.core.rag.session.stages import RerankHTTPRankingStage
 from src.internal.handler.admin_surface_handler import create_admin_surface_router
 from src.internal.handler.analytics_handler import create_analytics_router
 from src.internal.extension.observability import request_capture_extension as _capture
-from src.internal.servers.web.auth_check import PUBLIC_ENDPOINT_SPECS
-from src.internal.servers.web.auth_check import check_router_auth
+from src.internal.router.route_auth_check import PUBLIC_ENDPOINT_SPECS
+from src.internal.router.route_auth_check import check_router_auth
 from src.internal.handler.billing_handler import create_billing_router
 from src.internal.handler.tools_handler import create_tools_router
 from src.internal.handler.datasets_handler import create_datasets_router

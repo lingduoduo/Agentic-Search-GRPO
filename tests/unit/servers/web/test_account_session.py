@@ -5,7 +5,10 @@ from fastapi.testclient import TestClient
 
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.servers.web.app import create_web_app
-from src.internal.servers.web.auth_check import PUBLIC_ENDPOINT_SPECS, check_router_auth
+from src.internal.router.route_auth_check import (
+    PUBLIC_ENDPOINT_SPECS,
+    check_router_auth,
+)
 
 
 @pytest.fixture
