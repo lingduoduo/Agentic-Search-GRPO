@@ -1919,7 +1919,7 @@ def test_register_routers_passes_direct_memory_settings_to_chat_and_tool(
         "src.internal.servers.web.app.create_chat_router", fake_chat_router
     )
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.tool_backend.create_tool_router",
+        "src.internal.handler.tool_handler.create_tool_router",
         fake_tool_router,
     )
     sentinel = object()

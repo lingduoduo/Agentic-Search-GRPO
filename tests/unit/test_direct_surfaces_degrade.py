@@ -11,12 +11,12 @@ from fastapi.testclient import TestClient
 from src.internal.core.rag.models import ContextDocument, ModelUnavailableError
 from src.config import load_app_settings
 from src.internal.service.store_service import AgenticSearchStore
-from src.internal.servers.query_and_chat import chat_backend
-from src.internal.servers.query_and_chat.chat_backend import (
+from src.internal.handler import chat_handler as chat_backend
+from src.internal.handler.chat_handler import (
     CHAT_MODEL_UNAVAILABLE_MESSAGE,
     create_chat_router,
 )
-from src.internal.servers.query_and_chat.tool_backend import create_tool_router
+from src.internal.handler.tool_handler import create_tool_router
 
 APP = "src.internal.servers.web.app"
 TOOL_RUNNER = "src.internal.servers.web.tool_agent_runner._run_tool_agent"

@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from src.internal.service.store_service import AgenticSearchStore
 from src.config import load_app_settings
-from src.internal.servers.query_and_chat.tool_backend import create_tool_router
+from src.internal.handler.tool_handler import create_tool_router
 
 
 def _make_app(*, with_model: bool) -> FastAPI:
@@ -102,7 +102,7 @@ def test_tool_stream_sets_proxy_buffering_headers(monkeypatch):
 def test_send_tool_message_emits_approval_required(monkeypatch):
     from dataclasses import dataclass
 
-    from src.internal.servers.query_and_chat import tool_backend
+    from src.internal.handler import tool_handler as tool_backend
     from src.internal.servers.web.tool_agent_runner import ToolCallView
 
     @dataclass
@@ -291,7 +291,7 @@ def test_send_tool_flag_on_prepends_stored_summary(monkeypatch):
     cache = InMemoryCache()
     monkeypatch.setattr("src.internal.extension.cache.interface._default_cache", cache)
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.tool_backend.schedule_compression",
+        "src.internal.handler.tool_handler.schedule_compression",
         lambda wm, **kw: None,
     )
     app = _make_app_with_memory(llm=object(), memory_compression=True)
@@ -314,7 +314,7 @@ def test_send_tool_flag_on_prepends_stored_summary(monkeypatch):
 
 def test_send_tool_schedules_compression(monkeypatch):
     from src.internal.extension.cache.interface import InMemoryCache
-    from src.internal.servers.query_and_chat import tool_backend
+    from src.internal.handler import tool_handler as tool_backend
 
     monkeypatch.setattr(
         "src.internal.extension.cache.interface._default_cache", InMemoryCache()
@@ -350,7 +350,7 @@ def test_send_tool_schedules_compression(monkeypatch):
 
 def test_send_tool_schedules_compression_with_signed_in_user(monkeypatch):
     from src.internal.extension.cache.interface import InMemoryCache
-    from src.internal.servers.query_and_chat import tool_backend
+    from src.internal.handler import tool_handler as tool_backend
 
     monkeypatch.setattr(
         "src.internal.extension.cache.interface._default_cache", InMemoryCache()
@@ -431,7 +431,7 @@ def test_send_tool_compresses_only_when_direct_compression_is_on(
     monkeypatch, compression
 ):
     from src.internal.extension.cache.interface import InMemoryCache
-    from src.internal.servers.query_and_chat import tool_backend
+    from src.internal.handler import tool_handler as tool_backend
 
     monkeypatch.setattr(
         "src.internal.extension.cache.interface._default_cache", InMemoryCache()

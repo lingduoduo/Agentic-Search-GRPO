@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from src.config import load_app_settings
 from src.internal.service.store_service import AgenticSearchStore
-from src.internal.servers.evals.api import create_evals_router
+from src.internal.handler.evals_handler import create_evals_router
 
 
 def _no_op_admin():

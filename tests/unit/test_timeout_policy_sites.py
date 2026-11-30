@@ -517,7 +517,7 @@ def test_tool_evidence_timeout_follows_policy(monkeypatch):
 
 
 def test_sse_heartbeat_env_still_wins(monkeypatch):
-    from src.internal.servers import sse
+    from src.internal.service import sse_service as sse
 
     monkeypatch.setenv("AGENTIC_SEARCH_SSE_HEARTBEAT_SECONDS", "0")
     assert sse.heartbeat_seconds() == 0.0

@@ -33,9 +33,9 @@ src/
     ├── entity/                  # Dataclass records (record_entity, connector_entity) + shared enums
     ├── exception/               # Shared exception handlers and error codes
     ├── extension/               # Infrastructure: cache/, database/, file_store/, observability/, redis/
-    ├── handler/                 # Enterprise/admin route modules, <topic>_handler.py: admin_surface, analytics, billing, enterprise_settings, feature_hooks, license, oauth, query_history, reporting, scim, settings, standard_answer, tenants, token_rate_limits, user_group, users (route factories, auth guards, response shaping)
+    ├── handler/                 # Route modules, <topic>_handler.py: admin_surface, analytics, billing, chat, enterprise_settings, evals, feature_hooks, license, oauth, query, query_history, reporting, retrieval_{eval,feedback,optimize}, scim, search, settings, standard_answer, tenants, token_rate_limits, tool, tools, user_group, users, web_search; MCP protocol endpoints in mcp_tools/ and mcp_resources/ (route factories, auth guards, response shaping)
     ├── core/indexing/           # Document index (FAISS / BM25)
-    ├── service/                 # Route-free logic: auth/, access/, feature_flags/, hooks/, limits/, oauth/, scim/, secondary_llm_flows/, tenants/ and the *_service.py modules (the SQLite `AgenticSearchStore` is store_service.py; records live in entity/record_entity.py)
+    ├── service/                 # Route-free logic: auth/, access/, feature_flags/, hooks/, limits/, mcp/, oauth/, scim/, secondary_llm_flows/, tenants/ and the *_service.py modules (including sse_service.py, the one SSE framer) (the SQLite `AgenticSearchStore` is store_service.py; records live in entity/record_entity.py)
     ├── task/                    # Background jobs (hook_lifecycle_task.py)
     ├── core/language_model/     # LLM provider integrations + the model-serving backend (serving.py)
     ├── middleware/              # License enforcement, tier gate, tenant tracking, rate limiting, admin/loopback guards (auth_middleware.py)
@@ -48,10 +48,6 @@ src/
     ├── core/tools/              # Internal tool registry; search-source categories + auto selection (`search.py`, `category_selection.py`)
     ├── utils/                   # License, encryption, telemetry utilities
     └── servers/
-        ├── sse.py               # The one SSE framer: anti-buffering headers + idle keepalive
-        ├── evals/               # Evaluation endpoints
-        ├── query_and_chat/      # Search and chat endpoints
-        ├── tools/               # Tool-engine HTTP surface (/tool/*)
         └── web/                 # FastAPI app assembly
 bin/                             # Shell helpers (eval, training data generation)
 deploy/prometheus/               # Prometheus alert rules + promtool tests
@@ -218,7 +214,7 @@ There are three independent routing layers: the web request strategy (`chat` / `
 
 The `on_turn` callback (`OnTurnCallback` in `src/internal/core/agent/core/base.py`) is the hook that feeds per-turn events into the run's event queue from inside the agent loop. That queue belongs to `AgentRunDriver` (`src/internal/servers/web/run_driver.py`), which is transport-neutral: `/api/agent/stream` frames its events as SSE, and `/api/agent/ws` carries the same events over a WebSocket (authenticated with a single-use token from `POST /api/agent/ws-token`, one run per socket, every event tagged with `run_id`; the client sends `session.start`, `approval.submit`, `escalation.submit`, `session.cancel` or `ping`).
 
-Every SSE endpoint goes through `src/internal/servers/sse.py`, which sets `Cache-Control: no-cache` and `X-Accel-Buffering: no` so a buffering proxy passes events through, and sends a `: keepalive` comment frame when a stream is idle for `sse.heartbeat_seconds` (default `15`, `0` disables; see [timeouts](configuration/timeouts.md)). SSE readers ignore comment frames.
+Every SSE endpoint goes through `src/internal/service/sse_service.py`, which sets `Cache-Control: no-cache` and `X-Accel-Buffering: no` so a buffering proxy passes events through, and sends a `: keepalive` comment frame when a stream is idle for `sse.heartbeat_seconds` (default `15`, `0` disables; see [timeouts](configuration/timeouts.md)). SSE readers ignore comment frames.
 
 **`claim` is what makes the grounded answer feel live.** The Assist path does not
 stream tokens as the model emits them — its answer *is* the join of the claims it

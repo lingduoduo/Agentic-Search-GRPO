@@ -11,86 +11,29 @@ Admin access (AppSettings.auth.super_users) is required.
 
 from __future__ import annotations
 
-import asyncio
 import logging
 
 from fastapi import APIRouter
 from fastapi import Depends
-from pydantic import BaseModel
-from pydantic import Field
 
 from src.internal.service.auth import AuthenticatedUser
 from src.config import AppSettings
 from src.internal.service.store_service import AgenticSearchStore
-from src.internal.core.rag.models import SearchFilters
 from src.internal.core.rag.session.process_search_query import run_expanded_search
 from src.internal.middleware.auth_middleware import make_require_admin
+from src.internal.schema.evals_schema import EvalConfigurationOptions
+from src.internal.schema.evals_schema import EvalResultDoc
+from src.internal.schema.evals_schema import EvalRunAck
+from src.internal.schema.evals_schema import EvalRunResult
+from src.internal.schema.evals_schema import EvalsSummary
+from src.internal.service.evals_service import _run_detached
 
 logger = logging.getLogger(__name__)
-
-# `asyncio` holds only weak references to running tasks, so a fire-and-forget
-# background eval could be garbage-collected mid-flight -- silently, since the
-# log line it writes on completion is the route's only observable output. Hold
-# a strong reference for the task's lifetime and drop it when it finishes.
-_background_tasks: set[asyncio.Task] = set()
-
-
-def _run_detached(coro) -> asyncio.Task:
-    task = asyncio.ensure_future(coro)
-    _background_tasks.add(task)
-    task.add_done_callback(_background_tasks.discard)
-    return task
-
-
-# ---------------------------------------------------------------------------
-# Models
-# ---------------------------------------------------------------------------
-
-
-class EvalConfigurationOptions(BaseModel):
-    """Parameters for a single evaluation run."""
-
-    query: str = Field(..., min_length=1)
-    num_hits: int = Field(default=5, ge=1, le=50)
-    run_query_expansion: bool = False
-    filters: SearchFilters | None = None
-
-
-class EvalResultDoc(BaseModel):
-    title: str | None
-    url: str | None
-    score: float
-    content_preview: str
-
-
-class EvalRunResult(BaseModel):
-    success: bool
-    query: str
-    executed_queries: list[str]
-    num_results: int
-    results: list[EvalResultDoc]
-    error: str | None = None
-
-
-class EvalRunAck(BaseModel):
-    """Returned immediately when an eval is queued (Celery mode) or completed."""
-
-    success: bool
-    message: str | None = None
 
 
 # ---------------------------------------------------------------------------
 # Router factory
 # ---------------------------------------------------------------------------
-
-
-class EvalsSummary(BaseModel):
-    thumbs_up_rate: float
-    ctr: float
-    rated_queries: int
-    # Per feedback target (retrieval / generation / overall): rated count and
-    # thumbs-up rate, so retrieval complaints read apart from answer complaints.
-    by_target: dict[str, dict[str, float]] = Field(default_factory=dict)
 
 
 def create_evals_router(

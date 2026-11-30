@@ -12,7 +12,7 @@ import asyncio
 
 import pytest
 
-from src.internal.servers.sse import (
+from src.internal.service.sse_service import (
     SSE_COMMENT,
     _with_heartbeat,
     heartbeat_seconds,

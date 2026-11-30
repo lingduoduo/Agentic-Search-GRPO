@@ -223,7 +223,7 @@ def test_authorized_callers_can_continue_sessions(context, monkeypatch, path, ow
         return "continued answer", [], [], None, {}
 
     monkeypatch.setattr(
-        "src.internal.servers.query_and_chat.chat_backend._run_plain_chat", chat_answer
+        "src.internal.handler.chat_handler._run_plain_chat", chat_answer
     )
     monkeypatch.setattr(
         "src.internal.servers.web.tool_agent_runner._run_tool_agent", tool_answer

@@ -8,7 +8,7 @@ the defect stays invisible until production. Two of the three endpoints shipped
 without those headers for exactly that reason.
 
 So the invariant is structural rather than per-endpoint: build the response
-anywhere but ``sse.py`` and this fails, whether or not you remembered the
+anywhere but ``sse_service.py`` and this fails, whether or not you remembered the
 headers.
 """
 
@@ -17,14 +17,14 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-from src.internal.servers.sse import SSE_HEADERS, sse_frame, sse_response
+from src.internal.service.sse_service import SSE_HEADERS, sse_frame, sse_response
 
 SRC = Path("src")
-HELPER = "src/internal/servers/sse.py"
+HELPER = "src/internal/service/sse_service.py"
 SSE_ENDPOINT_MODULES = (
     "src/internal/servers/web/app.py",
-    "src/internal/servers/query_and_chat/chat_backend.py",
-    "src/internal/servers/query_and_chat/tool_backend.py",
+    "src/internal/handler/chat_handler.py",
+    "src/internal/handler/tool_handler.py",
 )
 
 

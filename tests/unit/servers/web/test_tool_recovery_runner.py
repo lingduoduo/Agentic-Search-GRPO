@@ -2,7 +2,7 @@
 
 Covers `_run_tool_agent`'s note-appending + `extra["tool_recovery"]`, threading
 `on_escalation` through `_run_tool_agent`, `_run_auto_routed`, `_run_agent_impl`
-and `tool_backend._run`, and the `/tool/send-tool-message` + `/api/agent`
+and `tool_handler._run`, and the `/tool/send-tool-message` + `/api/agent`
 response surfaces (JSON, streaming `done` event, explicit `tool_agent` mode).
 """
 

@@ -26,7 +26,7 @@ MIGRATED = [
     "src/internal/servers/web/tool_approval.py",
     "src/internal/core/rag/tool_evidence.py",
     "src/internal/core/rag/retrieval_pipeline.py",
-    "src/internal/servers/sse.py",
+    "src/internal/service/sse_service.py",
     "src/internal/servers/web/app.py",
     "src/internal/servers/web/tool_agent_runner.py",
     "src/internal/servers/web/readiness.py",

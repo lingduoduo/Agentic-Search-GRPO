@@ -1,4 +1,4 @@
-"""Tests for src/internal/handler/enterprise_settings_handler.py and src/servers/evals."""
+"""Tests for src/internal/handler/enterprise_settings_handler.py and src/internal/handler/evals_handler.py."""
 
 from __future__ import annotations
 
@@ -208,7 +208,7 @@ def test_scim_and_refresh_endpoints_return_501(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# evals/api.py
+# evals_handler.py
 # ---------------------------------------------------------------------------
 
 
@@ -257,7 +257,8 @@ def test_eval_run_with_fake_search(tmp_path, monkeypatch):
         )
 
     monkeypatch.setattr(
-        "src.internal.servers.evals.api.run_expanded_search", fake_run_expanded_search
+        "src.internal.handler.evals_handler.run_expanded_search",
+        fake_run_expanded_search,
     )
     client, store = _make_client(tmp_path)
     resp = client.post(

@@ -110,7 +110,7 @@ def test_the_guard_is_shared_between_both_session_surfaces(client_and_store):
     import it from there.
     """
     from src.internal.middleware.auth_middleware import caller_may_use_session
-    from src.internal.servers.query_and_chat import chat_backend
+    from src.internal.handler import chat_handler as chat_backend
     from src.internal.servers.web import app as web_app
 
     assert chat_backend.caller_may_use_session is caller_may_use_session

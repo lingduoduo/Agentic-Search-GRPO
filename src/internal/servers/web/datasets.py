@@ -48,7 +48,7 @@ from src.internal.entity.record_entity import (
 )
 from src.internal.middleware.auth_middleware import make_require_admin
 from src.internal.service import corpus_registry_service as corpus_registry
-from src.internal.servers.tools.api import Paginator
+from src.internal.schema.tools_schema import Paginator
 from src.internal.servers.web.dataset_files import (
     ALLOWED_EXTENSIONS,
     UploadError,

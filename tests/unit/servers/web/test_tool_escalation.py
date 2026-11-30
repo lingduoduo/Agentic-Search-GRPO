@@ -399,8 +399,8 @@ def test_tool_stream_emits_escalation_required(monkeypatch):
     from fastapi import FastAPI
 
     from src.config import load_app_settings
-    from src.internal.servers.query_and_chat import tool_backend
-    from src.internal.servers.query_and_chat.tool_backend import create_tool_router
+    from src.internal.handler import tool_handler as tool_backend
+    from src.internal.handler.tool_handler import create_tool_router
     from src.internal.servers.web import tool_agent_runner
 
     captured: dict[str, object] = {}

@@ -62,7 +62,7 @@ def caller_may_use_session(session, caller) -> bool:
 
     Shared because the same question is asked from two routers that cannot
     import each other: the `/api/sessions` surface in `servers/web/app.py` and
-    the `/chat/*` surface in `query_and_chat/chat_backend.py`. Each had its own
+    the `/chat/*` surface in `handler/chat_handler.py`. Each had its own
     copy of these endpoints, and each shipped them unguarded -- the second was
     still live after the first was fixed, precisely because the check lived in
     only one of them.

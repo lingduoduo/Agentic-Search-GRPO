@@ -20,8 +20,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.routing import APIRoute
 from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 
-from src.internal.servers.sse import sse_frame
-from src.internal.servers.sse import sse_response
+from src.internal.service.sse_service import sse_frame
+from src.internal.service.sse_service import sse_response
 from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field, ValidationError
@@ -91,12 +91,12 @@ from src.internal.servers.web import request_capture as _capture
 from src.internal.servers.web.auth_check import PUBLIC_ENDPOINT_SPECS
 from src.internal.servers.web.auth_check import check_router_auth
 from src.internal.handler.billing_handler import create_billing_router
-from src.internal.servers.tools.api import create_tools_router
+from src.internal.handler.tools_handler import create_tools_router
 from src.internal.servers.web.datasets import create_datasets_router
 from src.internal.handler.enterprise_settings_handler import (
     create_enterprise_settings_routers,
 )
-from src.internal.servers.evals.api import create_evals_router
+from src.internal.handler.evals_handler import create_evals_router
 from src.internal.handler.feature_hooks_handler import create_hooks_router
 from src.internal.handler.license_handler import create_license_router
 from src.internal.handler.standard_answer_handler import create_manage_router
@@ -111,11 +111,11 @@ from src.internal.middleware.tenant_tracking import (
 )
 from src.internal.middleware.tier_gate import add_tier_gate_middleware
 from src.internal.handler.oauth_handler import create_oauth_router
-from src.internal.servers.query_and_chat.chat_backend import create_chat_router
-from src.internal.servers.query_and_chat.query_backend import (
+from src.internal.handler.chat_handler import create_chat_router
+from src.internal.handler.query_handler import (
     basic_router as query_basic_router,
 )
-from src.internal.servers.query_and_chat.search_backend import create_search_router
+from src.internal.handler.search_handler import create_search_router
 from src.internal.handler.query_history_handler import create_query_history_router
 from src.internal.handler.reporting_handler import create_reporting_router
 from src.internal.handler.scim_handler import create_scim_router
@@ -569,7 +569,7 @@ def _register_routers(
     )
     app.include_router(create_search_router(db, search_url=search_url))
 
-    from src.internal.servers.query_and_chat.tool_backend import create_tool_router
+    from src.internal.handler.tool_handler import create_tool_router
 
     app.include_router(
         create_tool_router(

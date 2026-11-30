@@ -101,3 +101,7 @@ src.internal.servers.app
 src.internal.servers.web_search
 src.internal.servers.retrieval
 src.internal.mcp_server
+src.internal.servers.query_and_chat
+src.internal.servers.tools
+src.internal.servers.evals
+src.internal.servers.sse

@@ -23,8 +23,8 @@ from src.internal.core.memory.working import (
     schedule_compression,
 )
 from src.internal.middleware.auth_middleware import caller_may_use_session
-from src.internal.servers.sse import sse_frame
-from src.internal.servers.sse import sse_response
+from src.internal.service.sse_service import sse_frame
+from src.internal.service.sse_service import sse_response
 from src.internal.schema.query_and_chat_schema import (
     SendToolMessageRequest,
     ToolAgentMessageResponse,

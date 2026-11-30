@@ -24,8 +24,8 @@ from src.internal.core.memory.working import (
     schedule_compression,
 )
 from src.internal.middleware.auth_middleware import caller_may_use_session
-from src.internal.servers.sse import sse_frame
-from src.internal.servers.sse import sse_response
+from src.internal.service.sse_service import sse_frame
+from src.internal.service.sse_service import sse_response
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.schema.query_and_chat_schema import ChatFeedbackRequest
 from src.internal.schema.query_and_chat_schema import ChatMessageDetail
@@ -64,7 +64,7 @@ async def _run_plain_chat(
     module-level import here would deadlock that cycle when this module is
     the import entry point (e.g. in tests). Defined as a real function here
     (rather than imported directly into the endpoint) so tests can
-    monkeypatch chat_backend._run_plain_chat.
+    monkeypatch chat_handler._run_plain_chat.
     """
     from src.internal.servers.web.plain_chat_runner import (
         _run_plain_chat as _impl,

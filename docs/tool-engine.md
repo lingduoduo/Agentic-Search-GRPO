@@ -61,7 +61,7 @@ surface, parallel to `/search/*` and `/chat/*`:
 - `GET /tool/tool-history` — past sessions for the caller (session proxy, like
   `/search/search-history`).
 
-The router (`create_tool_router`, `src/internal/servers/query_and_chat/tool_backend.py`)
+The router (`create_tool_router`, `src/internal/handler/tool_handler.py`)
 reuses the shared loop runner in `src/internal/servers/web/tool_agent_runner.py`.
 In the web UI, the **Tool Agent** tab drives this endpoint and renders a running
 transcript: each turn interleaves its live tool-call trace, and gated tools show

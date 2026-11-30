@@ -133,11 +133,11 @@ _INLINE_GUARDS = _AUTH_DEPENDENCIES | {
     ("src.internal.handler.users_handler", "_require_admin_role"),
     ("src.internal.middleware.auth_middleware", "caller_may_use_session"),
     (
-        "src.internal.servers.query_and_chat.chat_backend",
+        "src.internal.handler.chat_handler",
         "create_chat_router.<locals>._session_or_404",
     ),
     (
-        "src.internal.servers.query_and_chat.search_backend",
+        "src.internal.handler.search_handler",
         "_authenticated_search_filters",
     ),
     ("src.internal.servers.web.ws_channel", "authenticate_ws"),
