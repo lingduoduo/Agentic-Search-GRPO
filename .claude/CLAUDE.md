@@ -286,8 +286,8 @@ with the shared building blocks at the top level:
   that reason — folding it into `algorithms.py` made the judges unimportable
   without torch and silently dropped 17 tests from the torch-free CI job),
   `generation.py` (the rollout/generation manager and
-  trajectory/tensor assembly, moved here out of the serving layer so it
-  no longer depends on training), and `training.py` (all three trainers — bandit,
+  trajectory/tensor assembly, moved here out of the serving layer so the
+  serving layer no longer depends on training), and `training.py` (all three trainers — bandit,
   HF causal-LM, live SearchAgentLoop — plus the local controller, checkpointing,
   and the durable train loop). The scalar group-relative advantage primitive
   shared by every trainer lives in `post_training/reward.py`, which is torch-free.
