@@ -182,7 +182,7 @@ def test_web_app_registers_the_latency_middleware(tmp_path):
     create_web_app; this one had zero call sites, so the backend measured no
     request latency at all.
     """
-    from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+    from src.app.http.web_app import SearchExperienceSettings, create_web_app
 
     app = create_web_app(SearchExperienceSettings(db_path=tmp_path / "latency.sqlite3"))
 

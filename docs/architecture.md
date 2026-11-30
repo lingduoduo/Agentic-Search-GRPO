@@ -56,7 +56,7 @@ tests/                           # Unit and integration test suites
 examples/                        # Runnable CLI examples
 ```
 
-The FastAPI app is assembled in `src/internal/servers/web/app.py`. Every feature area is a self-contained router factory. `AgenticSearchStore` (SQLite) is the single persistence layer — no Postgres, Redis, or Celery required locally.
+The FastAPI app is assembled in `src/app/http/web_app.py`. Every feature area is a self-contained router factory. `AgenticSearchStore` (SQLite) is the single persistence layer — no Postgres, Redis, or Celery required locally.
 
 **Every public method of `AgenticSearchStore` is serialized on a re-entrant lock.**
 A SQLite connection shared across concurrent sessions corrupted state without this;
@@ -162,7 +162,7 @@ The backend auto-classifies every query and dispatches to the right agent withou
 | `chat` | `AgenticRAGLoop` | Descriptive/conversational questions and generative asks — grounded synthesis |
 | `tool` | `ToolAgentLoop` | Explicit tool use (`search`, `web_search`, public-data and custom tools) |
 
-The router is `recognize_intent` (`src/internal/core/routing/intent/recognizer.py`), dispatched by `_run_auto_routed` in `src/internal/servers/web/app.py`. It returns strategy, clarification, and metadata together. Its precedence is explicit source, deterministic regex cues, optional margin-gated canonical similarity, deterministic LLM classifier, then rule-based fallback. `recognize_intent` runs off the event loop (`asyncio.to_thread`), and the LLM classifier gives up after `llm.route_classifier_timeout_seconds` (default `3.0`, see [timeouts](configuration/timeouts.md)) and hands over to the rules. Bare terms route to `search`; input with no signal at all triggers a clarification question instead of guessing (see [API request routing](request-routing.md#auto-router-decision-order)).
+The router is `recognize_intent` (`src/internal/core/routing/intent/recognizer.py`), dispatched by `_run_auto_routed` in `src/internal/service/web_search_flow_service.py`. It returns strategy, clarification, and metadata together. Its precedence is explicit source, deterministic regex cues, optional margin-gated canonical similarity, deterministic LLM classifier, then rule-based fallback. `recognize_intent` runs off the event loop (`asyncio.to_thread`), and the LLM classifier gives up after `llm.route_classifier_timeout_seconds` (default `3.0`, see [timeouts](configuration/timeouts.md)) and hands over to the rules. Bare terms route to `search`; input with no signal at all triggers a clarification question instead of guessing (see [API request routing](request-routing.md#auto-router-decision-order)).
 
 ### End-to-end request flow
 

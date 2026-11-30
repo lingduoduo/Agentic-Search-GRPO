@@ -69,7 +69,7 @@ SEARCH_AGENT_MODEL="$SEARCH_AGENT_MODEL" \
 SEARCH_AGENT_DEVICE="$SEARCH_AGENT_DEVICE" \
 TOOL_AGENT_PARSER="$TOOL_AGENT_PARSER" \
 AGENTIC_SEARCH_RETRIEVAL_URL="http://localhost:${SERP_PORT}/retrieve" \
-    uvicorn src.internal.servers.web.app:app \
+    uvicorn src.app.http.web_app:app \
         --host 127.0.0.1 --port "$WEB_PORT" &
 WEB_PID=$!
 

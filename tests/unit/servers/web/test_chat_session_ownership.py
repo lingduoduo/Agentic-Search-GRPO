@@ -26,7 +26,7 @@ from fastapi.testclient import TestClient
 
 from src.internal.entity.record_entity import UserRecord
 from src.internal.service.store_service import AgenticSearchStore
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 
 
 @pytest.fixture()
@@ -111,7 +111,7 @@ def test_the_guard_is_shared_between_both_session_surfaces(client_and_store):
     """
     from src.internal.middleware.auth_middleware import caller_may_use_session
     from src.internal.handler import chat_handler as chat_backend
-    from src.internal.servers.web import app as web_app
+    from src.app.http import web_app
 
     assert chat_backend.caller_may_use_session is caller_may_use_session
     assert web_app.caller_may_use_session is caller_may_use_session

@@ -221,7 +221,7 @@ serper restricts through that provider. Corpus
 (`retrieval`) legs get the raw query. Categories without a list, and every
 category when the setting is off, make the single suffix call they made before.
 The same behavior applies on the HTTP direct and hybrid paths
-(`_category_search_fns` in `src/internal/servers/web/app.py`), the multi-query
+(`_category_search_fns` in `src/internal/service/web_search_flow_service.py`), the multi-query
 `web_search` tool, `DomainSearch`, and the MCP `search_web` tool.
 
 `AGENTIC_SEARCH_CATEGORY_SITES` controls it. **It defaults to on.** Set it to `0`

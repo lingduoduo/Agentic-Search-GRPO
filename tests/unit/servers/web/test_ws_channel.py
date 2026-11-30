@@ -15,7 +15,7 @@ from src.internal.service.auth import generate_user_jwt_token
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import UserRecord
 from src.internal.extension.redis import redis_pool
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 from tests.unit.servers.web._ws_fakes import FakeRedis
 
 _USER = "user-1"
@@ -54,9 +54,7 @@ def stub_agent(monkeypatch: pytest.MonkeyPatch):
     async def fake_answer(question, *, llm=None, chat_history=None, **kw):
         return _answer_result(question)
 
-    monkeypatch.setattr(
-        "src.internal.servers.web.app.answer_with_retrieval", fake_answer
-    )
+    monkeypatch.setattr("src.app.http.web_app.answer_with_retrieval", fake_answer)
 
 
 def _auth() -> dict[str, str]:

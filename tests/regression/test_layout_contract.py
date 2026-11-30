@@ -25,7 +25,7 @@ RETIRED_ROOTS_FILE = FIXTURES / "retired_roots.txt"
 # name -> (module, attribute). The attribute is a FastAPI app or a callable
 # returning one; ``_factory_args`` supplies what a factory needs to be called.
 ENTRY_POINTS: dict[str, tuple[str, str]] = {
-    "web": ("src.internal.servers.web.app", "create_web_app"),
+    "web": ("src.app.http.web_app", "create_web_app"),
     "demo": ("src.app.http.retrieval_demo", "create_app"),
     "hybrid": ("src.app.http.retrieval_hybrid", "create_app"),
     "server": ("src.app.http.retrieval_server", "create_app"),
@@ -128,7 +128,7 @@ def _factory_args(name: str, monkeypatch) -> tuple[tuple, dict]:
 
 
 def test_web_routes_match_snapshot():
-    from src.internal.servers.web.app import create_web_app
+    from src.app.http.web_app import create_web_app
 
     expected = [
         tuple(pair) for pair in json.loads((FIXTURES / "web_routes.json").read_text())

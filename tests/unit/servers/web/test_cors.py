@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 
 ORIGIN = "http://127.0.0.1:5173"
 PREFLIGHT = {

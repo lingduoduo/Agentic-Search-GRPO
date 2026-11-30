@@ -13,7 +13,7 @@ from src.config.license_enforcement_config import (
 from src.config.timeouts import load_timeout_policies, use_timeout_policies
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.service import readiness_service as readiness
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 
 
 def _app(tmp_path, **settings):

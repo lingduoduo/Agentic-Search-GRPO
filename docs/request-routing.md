@@ -2,7 +2,7 @@
 
 [← Back to README](../README.md)
 
-This guide is the source of truth for how the web API turns an agent request into a chat, search, or tool execution. It covers `POST /api/agent`, `POST /api/agent/stream`, and the `WS /api/agent/ws` control channel; all three share the same dispatcher in `src/internal/servers/web/app.py`.
+This guide is the source of truth for how the web API turns an agent request into a chat, search, or tool execution. It covers `POST /api/agent`, `POST /api/agent/stream`, and the `WS /api/agent/ws` control channel; all three share the same dispatcher in `src/app/http/web_app.py`.
 
 The pipeline described here is query-time orchestration over indexes produced offline by the `index_builder`. It reuses the existing `/api/agent`, `/api/agent/stream`, `/retrieve`, `/search`, and `/rerank` contracts; no public endpoint or schema was added.
 
@@ -305,7 +305,9 @@ See [Configuration](configuration.md) for setup details.
 
 | Concern | Code |
 |---|---|
-| API models and shared dispatcher | `src/internal/servers/web/app.py` |
+| API routes | `src/app/http/web_app.py` |
+| API models | `src/internal/schema/web_schema.py` |
+| Shared dispatcher (auto router, search flow) | `src/internal/service/web_search_flow_service.py` |
 | Public intent recognition | `src/internal/core/routing/intent/__init__.py` (`recognize_intent`) |
 | Cascade, classifier, and routing metadata | `src/internal/core/routing/intent/recognizer.py` |
 | Shared vocabulary and scoring defaults | `src/config/intent.py` |

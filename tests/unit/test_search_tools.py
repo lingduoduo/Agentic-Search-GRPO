@@ -523,7 +523,9 @@ def test_search_page_preserves_score_from_result():
 
 
 def test_documents_from_search_pages_maps_score():
-    from src.internal.servers.web.app import _documents_from_search_pages
+    from src.internal.service.web_search_flow_service import (
+        _documents_from_search_pages,
+    )
     from src.internal.core.tools.search import SearchPage
 
     pages = [SearchPage(title="FAISS", summary="body", url="u", score=0.42)]

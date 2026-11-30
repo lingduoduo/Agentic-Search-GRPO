@@ -11,7 +11,8 @@ import asyncio
 
 import pytest
 
-import src.internal.servers.web.app as web_app
+import src.app.http.web_app as web_app
+from src.internal.service import web_search_flow_service
 import src.internal.core.tools.search as tools_search
 from src.internal.core.agent.search.search import (
     Retriever,
@@ -99,7 +100,7 @@ def test_run_direct_search_forwards_filters(monkeypatch):
         captured.update(kwargs)
         return []
 
-    monkeypatch.setattr(web_app, "search_tool", _fake_search_tool)
+    monkeypatch.setattr(web_search_flow_service, "search_tool", _fake_search_tool)
     asyncio.run(
         web_app._run_direct_search(
             "q",

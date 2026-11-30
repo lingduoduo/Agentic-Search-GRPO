@@ -2,7 +2,7 @@ import numpy as np
 
 import src.pkg.utils.embedding_gate as embedding_gate
 from src.internal.core.rag.models import ContextDocument
-from src.internal.servers.web.app import _direct_gate_decision
+from src.internal.service.web_search_flow_service import _direct_gate_decision
 from src.pkg.utils.embedding_gate import (
     gate_embedder,
     make_cosine_fn,

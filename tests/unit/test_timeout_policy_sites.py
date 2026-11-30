@@ -307,7 +307,7 @@ def test_rerank_stage_timeout_follows_policy():
 
 
 def test_web_hybrid_uses_policy(monkeypatch):
-    from src.internal.servers.web import app
+    from src.internal.service import web_search_flow_service as app
 
     seen = []
 
@@ -468,7 +468,7 @@ def test_escalation_timeout_is_overridable_end_to_end(tmp_path, monkeypatch):
 
     from src.config import AppSettings, AuthSettings
     from src.config.timeouts import TIMEOUTS_PATH_ENV
-    from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+    from src.app.http.web_app import SearchExperienceSettings, create_web_app
 
     f = tmp_path / "t.toml"
     f.write_text("[tool_loop]\nescalation_timeout_seconds = 42\n")

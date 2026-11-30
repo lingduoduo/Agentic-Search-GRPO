@@ -162,7 +162,7 @@ async def test_a_manager_without_the_hook_is_tolerated():
 @pytest.mark.asyncio
 async def test_run_tool_agent_surfaces_truncation_in_extra(monkeypatch):
     from unittest.mock import AsyncMock, MagicMock
-    from src.internal.servers.web import app as web_app
+    from src.app.http import web_app
 
     output = AgentLoopOutput(
         prompt_ids=[],

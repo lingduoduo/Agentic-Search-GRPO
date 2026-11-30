@@ -14,8 +14,8 @@ from src.internal.service.tenants.access import verify_data_plane_token
 from src.internal.schema.tenants_schema import AnonymousUserPath
 from src.internal.schema.tenants_schema import RequestInviteRequest
 from src.internal.schema.tenants_schema import TierUpdateRequest
-from src.internal.servers.web.app import SearchExperienceSettings
-from src.internal.servers.web.app import create_web_app
+from src.app.http.web_app import SearchExperienceSettings
+from src.app.http.web_app import create_web_app
 
 _ADMIN = "admin-user"
 _USER = "regular-user"

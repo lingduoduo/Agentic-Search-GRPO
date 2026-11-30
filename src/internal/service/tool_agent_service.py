@@ -1,7 +1,8 @@
 """Runner for the ToolAgentLoop, shared by the /api/agent path and /tool/* router.
 
-Relocated out of app.py so query_and_chat routers can reuse it without importing
-app.py (which imports those routers — that would be circular).
+Relocated out of the web app module so query_and_chat routers can reuse it
+without importing src/app/http/web_app.py (which mounts those routers — that
+would be circular).
 """
 
 from __future__ import annotations

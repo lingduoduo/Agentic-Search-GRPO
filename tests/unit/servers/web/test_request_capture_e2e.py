@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 
 from src.internal.core.agent.search import AgenticRAGResult
 from src.internal.core.rag.models import SearchContextBundle
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 from src.internal.service.auth import generate_user_jwt_token
 from src.internal.entity.record_entity import UserRecord
@@ -30,7 +30,7 @@ def _stub_agentic_rag_run(monkeypatch: pytest.MonkeyPatch) -> None:
         rounds_used=1,
     )
     monkeypatch.setattr(
-        "src.internal.servers.web.app.AgenticRAGLoop.run",
+        "src.internal.service.web_search_flow_service.AgenticRAGLoop.run",
         AsyncMock(return_value=fake_result),
     )
 
@@ -40,7 +40,7 @@ def _route_to_chat_with_fake_rag(monkeypatch: pytest.MonkeyPatch) -> None:
     completes with no local model and no network call (mirrors
     test_auto_route_agentic_rag_for_chat in test_web_experience_app.py)."""
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.CHAT),
     )
     _stub_agentic_rag_run(monkeypatch)

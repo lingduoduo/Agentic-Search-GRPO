@@ -1,9 +1,10 @@
 import asyncio
 
 from fastapi.testclient import TestClient
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 
-import src.internal.servers.web.app as web_app
+import src.app.http.web_app as web_app
+from src.internal.service import web_search_flow_service
 from src.config.intent import RouteStrategy
 
 RESOLVED = "What is FAISS?\nDoes it support GPUs?"
@@ -29,12 +30,22 @@ def _search_call(monkeypatch, **kwargs):
         return "pipeline answer", [], [], "search", kw.get("extra", {})
 
     monkeypatch.setattr(web_app, "_run_direct_search", fake_direct)
-    monkeypatch.setattr(web_app, "_direct_gate_decision", fake_gate)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_direct_search", web_app._run_direct_search
+    )
+    monkeypatch.setattr(web_search_flow_service, "_direct_gate_decision", fake_gate)
     monkeypatch.setattr(web_app, "_run_search_agent", fake_agent)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_search_agent", web_app._run_search_agent
+    )
     monkeypatch.setattr(web_app, "_auto_search_pipeline", fake_pipeline)
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
     monkeypatch.setattr(web_app, "gate_embedder", lambda: None)
+    monkeypatch.setattr(web_search_flow_service, "gate_embedder", web_app.gate_embedder)
     asyncio.run(
-        web_app._run_search_direct_or_escalate(
+        web_search_flow_service._run_search_direct_or_escalate(
             "Does it support GPUs?",
             manager=kwargs.get("manager", object()),
             tokenizer=kwargs.get("tokenizer", object()),
@@ -84,6 +95,9 @@ def test_auto_routed_chat_passes_retrieval_query_to_agentic_rag(monkeypatch):
         return "answer", [], [], "chat", {}
 
     monkeypatch.setattr(web_app, "_run_agentic_rag", fake_rag)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_agentic_rag", web_app._run_agentic_rag
+    )
     asyncio.run(
         web_app._run_auto_routed(
             "Does it support GPUs?",
@@ -111,7 +125,9 @@ def test_auto_routed_search_passes_retrieval_query(monkeypatch):
         seen["search"] = (query, kw.get("retrieval_query"))
         return "answer", [], [], "search", {}
 
-    monkeypatch.setattr(web_app, "_run_search_direct_or_escalate", fake_search)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_search_direct_or_escalate", fake_search
+    )
     asyncio.run(
         web_app._run_auto_routed(
             "Does it support GPUs?",
@@ -167,7 +183,11 @@ def _two_turns(
         return "an answer", [], [], "chat", {}
 
     monkeypatch.setattr(web_app, "_run_agentic_rag", fake_rag)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_agentic_rag", web_app._run_agentic_rag
+    )
     monkeypatch.setattr(web_app, "gate_embedder", lambda: None)
+    monkeypatch.setattr(web_search_flow_service, "gate_embedder", web_app.gate_embedder)
     app = create_web_app(
         SearchExperienceSettings(
             db_path=tmp_path / "db.sqlite3", follow_up_resolution=flag
@@ -239,6 +259,7 @@ def test_chat_once_mode_passes_retrieval_query(monkeypatch, tmp_path):
 
     monkeypatch.setattr(web_app, "answer_with_retrieval", fake_awr)
     monkeypatch.setattr(web_app, "gate_embedder", lambda: None)
+    monkeypatch.setattr(web_search_flow_service, "gate_embedder", web_app.gate_embedder)
     app = create_web_app(
         SearchExperienceSettings(
             db_path=tmp_path / "db.sqlite3", follow_up_resolution=True

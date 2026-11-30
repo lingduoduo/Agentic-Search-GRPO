@@ -8,7 +8,7 @@ def get_image_extraction_and_analysis_enabled() -> bool:
     code paths are disabled by default in environments without a settings store.
     """
     try:
-        from src.internal.servers.web.settings_store import load_settings
+        from src.internal.service.settings_store_service import load_settings
 
         settings = load_settings()
         if settings.image_extraction_and_analysis_enabled is not None:
@@ -22,7 +22,7 @@ def get_image_extraction_and_analysis_enabled() -> bool:
 def get_image_analysis_max_size_mb() -> int:
     """Get image analysis max size MB from workspace settings or env fallback."""
     try:
-        from src.internal.servers.web.settings_store import load_settings
+        from src.internal.service.settings_store_service import load_settings
 
         settings = load_settings()
         if settings.image_analysis_max_size_mb is not None:

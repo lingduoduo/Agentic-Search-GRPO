@@ -93,7 +93,7 @@ def _make_cloud_client(tmp_path):
     from src.config import AppSettings, AuthSettings
     from src.internal.service.store_service import AgenticSearchStore
     from src.internal.entity.record_entity import UserRecord
-    from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+    from src.app.http.web_app import SearchExperienceSettings, create_web_app
     from fastapi.testclient import TestClient as _TestClient
 
     store = AgenticSearchStore(tmp_path / "db.sqlite3")
@@ -222,7 +222,7 @@ def test_create_portal_session_returns_400_when_no_license_with_cloud_url(tmp_pa
     from src.config import AppSettings, AuthSettings
     from src.internal.service.store_service import AgenticSearchStore
     from src.internal.entity.record_entity import UserRecord
-    from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+    from src.app.http.web_app import SearchExperienceSettings, create_web_app
     from fastapi.testclient import TestClient
 
     store = AgenticSearchStore(tmp_path / "db.sqlite3")
@@ -289,7 +289,7 @@ def test_stripe_key_from_override(tmp_path):
     from fastapi.testclient import TestClient as _TestClient
 
     from src.config import AppSettings, AuthSettings
-    from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+    from src.app.http.web_app import SearchExperienceSettings, create_web_app
 
     store_path = tmp_path / "db.sqlite3"
     settings = AppSettings(

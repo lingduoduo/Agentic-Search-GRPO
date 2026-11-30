@@ -1,7 +1,7 @@
 """Runner for PlainGenerationLoop — pure LLM generation, no retrieval or tools.
 
 Neutral module (like tool_agent_service.py) so query_and_chat routers can reuse
-it without importing app.py.
+it without importing the web app module (src/app/http/web_app.py).
 """
 
 from __future__ import annotations

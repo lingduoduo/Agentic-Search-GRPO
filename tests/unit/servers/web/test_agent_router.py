@@ -18,6 +18,8 @@ from src.internal.core.routing.intent.rules import (
     _regex_route,
 )
 from src.internal.core.routing.intent.types import IntentModelDecision
+import src.app.http.web_app as web_app
+from src.internal.service import web_search_flow_service
 
 
 class _FakeLLM:
@@ -701,7 +703,7 @@ async def test_routing_classifier_does_not_block_the_event_loop(monkeypatch):
     import time
 
     from src.config import load_app_settings
-    from src.internal.servers.web.app import _run_auto_routed
+    from src.app.http.web_app import _run_auto_routed
     from src.internal.core.routing.intent import RouteDecision, RouteStrategy
 
     release = threading.Event()
@@ -713,8 +715,13 @@ async def test_routing_classifier_does_not_block_the_event_loop(monkeypatch):
     async def fake_rag(*args, **kwargs):
         return "ok", [], [], "chat", {}
 
-    monkeypatch.setattr("src.internal.servers.web.app.recognize_intent", slow_recognize)
-    monkeypatch.setattr("src.internal.servers.web.app._run_agentic_rag", fake_rag)
+    monkeypatch.setattr(
+        "src.internal.service.web_search_flow_service.recognize_intent", slow_recognize
+    )
+    monkeypatch.setattr("src.app.http.web_app._run_agentic_rag", fake_rag)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_agentic_rag", web_app._run_agentic_rag
+    )
 
     task = asyncio.create_task(
         _run_auto_routed(

@@ -130,7 +130,7 @@ jobs:
       - name: Import the ASGI app inside the image
         run: |
           docker run --rm agentic-search:ci \
-            python -c "import src.internal.servers.web.app as m; print('imported', m.__name__)"
+            python -c "import src.app.http.web_app as m; print('imported', m.__name__)"
       # Guards the CPU-only torch install in the Dockerfile: if a later
       # dependency change pulls the default linux wheel, the CUDA stack returns
       # and the image doubles. Cheap to assert, invisible otherwise.

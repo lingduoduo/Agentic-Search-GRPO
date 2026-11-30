@@ -1,12 +1,12 @@
-"""Every module under src/internal/servers/, src/internal/handler/ and src/app/ must import.
+"""Every module under src/internal/ and src/app/ must import.
 
 An un-importable module can sit in the tree indefinitely: nothing imports it, so
 nothing notices. That is how a 922-line eval cluster survived with a hard
 dependency on `braintrust`, an SDK in neither requirements.txt nor
 pyproject.toml, and a one-off script that called sys.exit(1) at import time.
 
-The check runs in a subprocess. Importing ~145 modules into the pytest process
-costs 164 MB that is never released, and registers routes and mutates global
+The check runs in a subprocess. Importing ~420 modules into the pytest process
+costs memory that is never released, and registers routes and mutates global
 registries for every test that follows -- a cost this file has no business
 imposing on the rest of the session.
 """
@@ -18,12 +18,28 @@ import sys
 from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
-_SERVERS_ROOT = _REPO_ROOT / "src/internal/servers"
-# Route modules split out of servers/ keep the same guard where they now live.
-_HANDLER_ROOT = _REPO_ROOT / "src/internal/handler"
-# Standalone process entry points moved out of servers/ likewise.
+# The former servers/ tree now lives across src/internal/ (handlers,
+# services, schemas, ...) and src/app/ (process entry points), so the guard
+# covers both whole trees.
+_INTERNAL_ROOT = _REPO_ROOT / "src/internal"
 _APP_ROOT = _REPO_ROOT / "src/app"
-_PROBED = ("src.internal.servers", "src.internal.handler", "src.app")
+_PROBED = ("src.internal", "src.app")
+# Close to the real count (422 when the tree was retargeted): a broken path or a
+# lost subtree must fail the floor, not slide under it.
+_MIN_MODULES = 400
+# Modules outside the old servers/ tree that import an SDK no requirements file
+# installs. They may fail with exactly this error and nothing else; any other
+# failure of theirs still counts.
+_OPTIONAL_DEPENDENCY = {
+    "src.internal.core.language_model.litellm_singleton": "litellm",
+    "src.internal.core.language_model.litellm_singleton.config": "litellm",
+    "src.internal.core.language_model.litellm_singleton.monkey_patches": "litellm",
+    "src.internal.service.db_utils_service": "psycopg2",
+}
+_TOLERATED = {
+    f"{module}: ModuleNotFoundError: No module named '{dep}'"
+    for module, dep in _OPTIONAL_DEPENDENCY.items()
+}
 
 # Runs in a fresh interpreter: import every module, report the ones that fail.
 # BaseException, not Exception -- a module that calls sys.exit() at import time
@@ -58,8 +74,7 @@ def _run_probe() -> tuple[int, list[str]]:
             "-c",
             _PROBE,
             str(_REPO_ROOT),
-            str(_SERVERS_ROOT),
-            str(_HANDLER_ROOT),
+            str(_INTERNAL_ROOT),
             str(_APP_ROOT),
         ],
         capture_output=True,
@@ -76,10 +91,10 @@ def test_every_server_module_imports():
     count, failures = _run_probe()
 
     # Guard the guard: a broken path would make the assertion below vacuous.
-    assert count > 50, (
-        f"only {count} modules discovered under "
-        f"{_SERVERS_ROOT}, {_HANDLER_ROOT}, {_APP_ROOT}"
+    assert count >= _MIN_MODULES, (
+        f"only {count} modules discovered under {_INTERNAL_ROOT}, {_APP_ROOT}"
     )
+    failures = [line for line in failures if line not in _TOLERATED]
     assert failures == [], "modules that do not import:\n  " + "\n  ".join(failures)
 
 

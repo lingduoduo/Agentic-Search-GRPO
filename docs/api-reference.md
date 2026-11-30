@@ -87,7 +87,7 @@ the service is built; unknown fields are rejected with 422.
 
 ## Web backend API
 
-The FastAPI web backend (`src/internal/servers/web/app.py`, `:7860`) drives the UI and agent loops.
+The FastAPI web backend (`src/app/http/web_app.py`, `:7860`) drives the UI and agent loops.
 
 **Run the intent-routed agent** (`POST /api/agent`) — auto-routes search / chat / tool; `response.intent` reflects the chosen path:
 ```bash

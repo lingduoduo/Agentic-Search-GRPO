@@ -50,7 +50,7 @@ The CLI talks to a **running backend** (it is a client, not a standalone tool):
 python3 -m src.app.http.retrieval_demo --corpus demo
 
 # terminal 2 — web backend on :7860 (the CLI's default target)
-PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 ## Build

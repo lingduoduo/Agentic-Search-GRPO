@@ -17,8 +17,8 @@ from src.internal.schema.enterprise_settings_schema import NavigationItem
 from src.internal.service.enterprise_settings_service import load_runtime_settings
 from src.internal.service.enterprise_settings_service import load_settings
 from src.internal.service.enterprise_settings_service import store_settings
-from src.internal.servers.web.app import SearchExperienceSettings
-from src.internal.servers.web.app import create_web_app
+from src.app.http.web_app import SearchExperienceSettings
+from src.app.http.web_app import create_web_app
 
 _ADMIN = "admin-user"
 _USER = "regular-user"

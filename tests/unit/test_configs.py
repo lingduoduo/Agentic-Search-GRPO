@@ -14,7 +14,7 @@ from src.config import load_app_settings
 from src.config import load_permission_sync_settings
 from src.config import required_tier_for_path
 from src.config.default_config import DEFAULT_CONFIG
-from src.internal.servers.web.app import SearchExperienceSettings
+from src.app.http.web_app import SearchExperienceSettings
 
 
 def test_load_app_settings_reads_typed_environment():

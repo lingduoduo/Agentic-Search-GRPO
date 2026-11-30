@@ -489,20 +489,20 @@ TwoStageReranker → CachedReranker → AsyncReranker → Reranker (leaf)
 **Enable local BGE reranking:**
 ```bash
 RERANKER_PROVIDER=local RERANKER_MODEL=BAAI/bge-reranker-v2-m3 \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 **Enable Cohere reranking:**
 ```bash
 RERANKER_PROVIDER=cohere RERANKER_MODEL=rerank-english-v3.0 COHERE_API_KEY=... \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 **Enable async + Redis cache wrapper:**
 ```bash
 RERANKER_PROVIDER=local RERANKER_ASYNC=true \
   RERANKER_TIMEOUT_MS=500 RERANKER_CACHE_REDIS_URL=redis://localhost:6379 \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 A rerank that times out or fails keeps the fused order and drops the
@@ -519,7 +519,7 @@ returned at once. This sheds load but adds no capacity: raise
 RERANKER_PROVIDER=local RERANKER_TWO_STAGE=true \
   RERANKER_FAST_MODEL=BAAI/bge-reranker-base \
   RERANKER_PRE_FILTER_TOP_N=50 RERANKER_OVER_FETCH_MULTIPLIER=2.0 \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 The fast stage keeps `max(RERANKER_PRE_FILTER_TOP_N, top_k)` candidates, so a
@@ -617,7 +617,7 @@ endpoint rejects them (and any other unknown field) with 422.
 ```bash
 QUERY_EXPANSION_ENABLED=true SPELL_CORRECTION_ENABLED=true EXPANSION_MAX_TERMS=3 \
   RESULT_CACHE_REDIS_URL=redis://localhost:6379 RESULT_CACHE_TTL=300 \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 Query expansion builds its acronym table from the corpus's own glosses when it
@@ -640,19 +640,19 @@ RoutedQueryTransformPipeline → CachedQueryTransformPipeline → AsyncQueryTran
 QT_DECOMPOSE=true QT_HYDE=true QT_STEP_BACK=true \
   QT_ASYNC=true QT_TRANSFORM_TIMEOUT_MS=400 \
   QT_CACHE_REDIS_URL=redis://localhost:6379 QT_CACHE_TTL_SECONDS=600 \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 **Enable Multi-Query + weighted RAG-Fusion:**
 ```bash
 QT_MULTI_QUERY=true QT_MULTI_QUERY_N=3 QT_FUSION_WEIGHTED=true \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 **Enable per-query learned routing** (heuristic until an artifact exists):
 ```bash
 QT_ROUTER=true QT_ROUTER_MODEL_PATH=data/query_router.joblib \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 `QT_ROUTER` and `QT_MULTI_QUERY` each activate the pipeline on their own — no other `QT_*` flag is required.
 
@@ -680,7 +680,7 @@ curl -s -X POST http://localhost:7860/api/agent \
 **Extract metadata filters from natural language** (numeric operators behind `QT_CONSTRUCT_OPERATORS`):
 ```bash
 QT_CONSTRUCT_FILTERS=true QT_CONSTRUCT_OPERATORS=true \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 # "arxiv papers after 2023 rated above 4" → filters {date_after: "2023-...", rating_gte: 4}
 curl -s -X POST http://localhost:7860/api/agent \
   -H "Content-Type: application/json" \
@@ -762,7 +762,7 @@ Every `route()` degrades to the default route rather than raising.
 **Enable per-query routing:**
 ```bash
 ROUTING_ENABLED=true \
-  PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+  PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 # Optional LLM strategies + a custom route registry:
 ROUTING_ENABLED=true ROUTING_LOGICAL=true ROUTING_SEMANTIC=true \
   ROUTING_REGISTRY_PATH=data/routes.json  uvicorn ...

@@ -21,7 +21,7 @@ from src.internal.core.rag.models import (
     SearchFilters,
 )
 from src.internal.core.rag.search_state import SearchResult
-from src.internal.servers.web import app as web_app
+from src.app.http import web_app
 from src.internal.core.tools import routing_tools as web_app_routing_tools
 
 
@@ -604,7 +604,7 @@ async def test_auto_routed_tool_strategy_defaults_to_no_user_scoped_tools(
     )
     monkeypatch.setattr("src.internal.core.tools.tool_registry", registry)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.TOOL),
     )
 
@@ -707,7 +707,7 @@ async def test_auto_routed_tool_strategy_gets_a_filtered_corpus_search(monkeypat
 
     monkeypatch.setattr(web_app_routing_tools, "build_search_routing_tool", _spy)
     monkeypatch.setattr(
-        "src.internal.servers.web.app.recognize_intent",
+        "src.internal.service.web_search_flow_service.recognize_intent",
         lambda *a, **k: RouteDecision(RouteStrategy.TOOL),
     )
 

@@ -19,8 +19,8 @@ from src.internal.schema.query_and_chat_streaming_schema import SearchErrorPacke
 from src.internal.schema.query_and_chat_streaming_schema import SearchQueriesPacket
 from src.internal.service.token_limit_service import check_message_rate_limit
 from src.internal.service.token_limit_service import reset_rate_limit
-from src.internal.servers.web.app import SearchExperienceSettings
-from src.internal.servers.web.app import create_web_app
+from src.app.http.web_app import SearchExperienceSettings
+from src.app.http.web_app import create_web_app
 
 _ADMIN_ID = "admin-user"
 _USER_ID = "regular-user"

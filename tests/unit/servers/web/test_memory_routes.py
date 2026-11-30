@@ -10,8 +10,8 @@ from src.internal.service.auth import generate_user_jwt_token
 from src.internal.entity.record_entity import UserRecord
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.task.hook_lifecycle_task import ToolCallContext
-from src.internal.servers.web import app as web_app
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.internal.service import web_search_flow_service
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 from src.internal.core.tools.base import Tool, ToolSchema
 
 MEMORY = "User is allergic to peanuts"
@@ -148,8 +148,10 @@ async def test_search_escalation_system_prompt_contains_memory(monkeypatch):
             )
 
     monkeypatch.setattr("src.get_registered_agent_loop", lambda name: FakeSearchLoop)
-    monkeypatch.setattr(web_app, "_search_agent_documents", lambda output: [])
-    await web_app._run_search_direct_or_escalate(
+    monkeypatch.setattr(
+        web_search_flow_service, "_search_agent_documents", lambda output: []
+    )
+    await web_search_flow_service._run_search_direct_or_escalate(
         "q",
         manager=object(),
         tokenizer=object(),

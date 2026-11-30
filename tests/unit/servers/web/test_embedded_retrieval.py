@@ -16,7 +16,7 @@ from starlette.requests import Request
 
 from src.config import load_app_settings
 from src.internal.middleware.auth_middleware import require_loopback_client
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 from src.internal.router.route_auth_check import (
     PUBLIC_ENDPOINT_SPECS,
     check_router_auth,

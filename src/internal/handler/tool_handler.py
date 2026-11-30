@@ -164,7 +164,9 @@ def create_tool_router(
 
         async def _search_only_answer() -> str:
             # Lazy for the same cycle as tool_agent_runner above.
-            from src.internal.servers.web.app import _auto_search_pipeline
+            from src.internal.service.web_search_flow_service import (
+                _auto_search_pipeline,
+            )
             from src.internal.service.tool_agent_service import (
                 _CORPUS_SEARCH_TOP_K,
             )
@@ -233,7 +235,9 @@ def create_tool_router(
             broker = getattr(http_request.app.state, "tool_approval_broker", None)
             on_approval = None
             if user is not None and not user.is_anonymous and broker is not None:
-                from src.internal.servers.web.app import _request_tool_approval
+                from src.internal.service.tool_approval_service import (
+                    _request_tool_approval,
+                )
 
                 async def on_approval(approval_request):
                     return await _request_tool_approval(
@@ -249,7 +253,9 @@ def create_tool_router(
                 and not user.is_anonymous
                 and escalation_broker is not None
             ):
-                from src.internal.servers.web.app import _request_tool_escalation
+                from src.internal.service.tool_approval_service import (
+                    _request_tool_escalation,
+                )
 
                 async def on_escalation(escalation_request):
                     return await _request_tool_escalation(

@@ -22,7 +22,7 @@ from src.internal.service.sse_service import SSE_HEADERS, sse_frame, sse_respons
 SRC = Path("src")
 HELPER = "src/internal/service/sse_service.py"
 SSE_ENDPOINT_MODULES = (
-    "src/internal/servers/web/app.py",
+    "src/app/http/web_app.py",
     "src/internal/handler/chat_handler.py",
     "src/internal/handler/tool_handler.py",
 )

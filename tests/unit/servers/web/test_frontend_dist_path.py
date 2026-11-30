@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from src.internal.servers.web import app as web_app
+from src.app.http import web_app
 
 
 def _fake_bundle(root: Path, *, with_assets: bool = True) -> Path:

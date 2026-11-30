@@ -21,7 +21,7 @@ from src.internal.service.auth import generate_user_jwt_token
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import UserRecord
 from src.internal.extension.redis import redis_pool
-from src.internal.servers.web.app import (
+from src.app.http.web_app import (
     SearchExperienceSettings,
     _request_tool_escalation,
     create_web_app,

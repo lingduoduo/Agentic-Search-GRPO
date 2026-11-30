@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from src.internal.core.rag import ChatMessage
-from src.internal.servers.web.app import (
+from src.internal.service.web_search_flow_service import (
     SEARCH_AGENT_HISTORY_MESSAGES,
     _build_search_agent_messages,
 )

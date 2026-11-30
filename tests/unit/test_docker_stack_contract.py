@@ -297,7 +297,7 @@ def test_the_in_process_state_that_makes_that_true_still_exists():
     model. A failure here is a prompt to re-check the worker constraint, not a
     defect in itself.
     """
-    app_source = (REPO / "src" / "internal" / "servers" / "web" / "app.py").read_text()
+    app_source = (REPO / "src" / "app" / "http" / "web_app.py").read_text()
     for attribute in ("tool_approval_broker", "request_captures"):
         assert f"app.state.{attribute}" in app_source, (
             f"app.state.{attribute} is gone -- re-evaluate the single-worker "

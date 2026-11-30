@@ -65,7 +65,7 @@ class TestSettingsEndpoint:
 
         from src.config import AppSettings, AuthSettings
         from src.internal.service.store_service import AgenticSearchStore
-        from src.internal.servers.web.app import (
+        from src.app.http.web_app import (
             SearchExperienceSettings,
             create_web_app,
         )

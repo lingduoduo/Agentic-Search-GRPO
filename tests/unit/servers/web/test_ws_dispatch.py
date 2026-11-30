@@ -191,9 +191,10 @@ def test_documented_server_events_are_exactly_the_ones_emitted():
 
     emitted: set[str] = set()
     for name in (
-        "src/internal/servers/web/app.py",
+        "src/app/http/web_app.py",
         "src/internal/task/run_driver_task.py",
         "src/internal/handler/ws_handler.py",
+        "src/internal/service/tool_approval_service.py",
     ):
         source = Path(name)
         emitted |= set(re.findall(r'"type": "([a-z_.]+)"', source.read_text()))

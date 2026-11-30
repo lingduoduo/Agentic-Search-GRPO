@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 
 
 def _debug_routes(app) -> list[str]:

@@ -69,4 +69,4 @@ EXPOSE 7860
 # Dev Console captures, and loads the model once per worker. Postgres and Redis
 # are already in the compose stack; moving the broker and the capture store
 # there is the prerequisite for running more than one worker.
-CMD ["uvicorn", "src.internal.servers.web.app:app", "--host", "0.0.0.0", "--port", "7860"]
+CMD ["uvicorn", "src.app.http.web_app:app", "--host", "0.0.0.0", "--port", "7860"]

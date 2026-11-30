@@ -17,8 +17,10 @@ from src.internal.handler.chat_handler import (
     create_chat_router,
 )
 from src.internal.handler.tool_handler import create_tool_router
+import src.app.http.web_app as web_app
+from src.internal.service import web_search_flow_service
 
-APP = "src.internal.servers.web.app"
+APP = "src.app.http.web_app"
 TOOL_RUNNER = "src.internal.service.tool_agent_service._run_tool_agent"
 
 
@@ -76,6 +78,9 @@ def _send_tool(app, *, stream: bool):
 def test_tool_degrades_to_search_only_answer(monkeypatch):
     monkeypatch.setattr(TOOL_RUNNER, _unavailable)
     monkeypatch.setattr(f"{APP}._auto_search_pipeline", _fake_pipeline([]))
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
     app, store = _tool_app()
 
     resp = _send_tool(app, stream=False)
@@ -96,6 +101,9 @@ def test_tool_degrade_is_corpus_only_with_caller_acl(monkeypatch):
     monkeypatch.setattr(TOOL_RUNNER, _unavailable)
     calls: list = []
     monkeypatch.setattr(f"{APP}._auto_search_pipeline", _fake_pipeline(calls))
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
     app, _ = _tool_app()
 
     assert _send_tool(app, stream=False).status_code == 200
@@ -113,6 +121,9 @@ def test_tool_degrade_is_corpus_only_with_caller_acl(monkeypatch):
 def test_tool_stream_degrades(monkeypatch):
     monkeypatch.setattr(TOOL_RUNNER, _unavailable)
     monkeypatch.setattr(f"{APP}._auto_search_pipeline", _fake_pipeline([]))
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
     app, store = _tool_app()
 
     resp = _send_tool(app, stream=True)
@@ -135,6 +146,9 @@ def test_tool_other_errors_keep_error(monkeypatch, stream):
     monkeypatch.setattr(TOOL_RUNNER, explode)
     calls: list = []
     monkeypatch.setattr(f"{APP}._auto_search_pipeline", _fake_pipeline(calls))
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
     app, _ = _tool_app()
 
     resp = _send_tool(app, stream=stream)
@@ -156,6 +170,9 @@ def test_tool_fallback_failure_keeps_error(monkeypatch, stream):
         raise RuntimeError("retrieval server unreachable")
 
     monkeypatch.setattr(f"{APP}._auto_search_pipeline", pipeline_down)
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
     app, store = _tool_app()
 
     resp = _send_tool(app, stream=stream)

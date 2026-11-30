@@ -12,10 +12,11 @@ def test_symbols_importable_from_new_module():
 
 def test_app_reexports_same_objects():
     # app.py must import (not redefine) the relocated symbols.
-    from src.internal.servers.web import app
+    from src.app.http import web_app as app
+    from src.internal.schema import web_schema
     from src.internal.service import tool_agent_service as tool_agent_runner
 
-    assert app.ToolCallView is tool_agent_runner.ToolCallView
+    assert web_schema.ToolCallView is tool_agent_runner.ToolCallView
     assert app._run_tool_agent is tool_agent_runner._run_tool_agent
 
 

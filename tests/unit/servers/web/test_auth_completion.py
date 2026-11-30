@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from src.internal.service.auth import generate_user_jwt_token
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import UserRecord
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 
 
 @pytest.fixture
@@ -67,7 +67,7 @@ def test_session_creation_uses_caller_not_body_identity(context, caller):
 
 
 def test_agent_session_attribution_cannot_be_forged(context):
-    from src.internal.servers.web.app import AgentExperienceRequest, _ensure_session
+    from src.app.http.web_app import AgentExperienceRequest, _ensure_session
 
     _, store = context
     session_id = _ensure_session(

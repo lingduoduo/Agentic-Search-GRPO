@@ -15,9 +15,9 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from fastapi.testclient import TestClient
 
-import src.internal.servers.web.app as web_app
+import src.app.http.web_app as web_app
 from src.internal.core.agent.core.base import AgentLoopOutput
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
 
 
 def _output(answer, recovery):

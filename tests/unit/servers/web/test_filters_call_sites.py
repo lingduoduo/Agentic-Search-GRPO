@@ -18,10 +18,11 @@ import types
 import pytest
 from fastapi.testclient import TestClient
 
-import src.internal.servers.web.app as web_app
+import src.app.http.web_app as web_app
 from src.internal.core.rag.models import SearchFilters
 from src.internal.service.access.access import PUBLIC_ACL
-from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+from src.app.http.web_app import SearchExperienceSettings, create_web_app
+from src.internal.service import web_search_flow_service
 
 
 @pytest.fixture
@@ -36,6 +37,9 @@ def patched_tool_agent(monkeypatch, seen):
         return ("tool answer", [], [], "tool", {})
 
     monkeypatch.setattr(web_app, "_run_tool_agent", _fake_tool_agent)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_tool_agent", web_app._run_tool_agent
+    )
     monkeypatch.setattr(
         "src.internal.service.tool_agent_service._run_tool_agent", _fake_tool_agent
     )

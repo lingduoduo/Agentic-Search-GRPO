@@ -6,7 +6,7 @@ import asyncio
 import logging
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from typing import Any
 
@@ -338,3 +338,84 @@ class ToolEscalationBroker(DecisionBroker):
             view,
             on_registered,
         )
+
+
+async def _request_tool_approval(
+    broker: ToolApprovalBroker,
+    owner_user_id: str,
+    approval_request,
+    queue: asyncio.Queue[dict],
+):
+    return await _request_human_decision(
+        broker,
+        owner_user_id,
+        approval_request,
+        queue,
+        event=lambda view: {"type": "approval_required", "approval": asdict(view)},
+    )
+
+
+async def _request_tool_escalation(
+    broker: ToolEscalationBroker,
+    owner_user_id: str,
+    escalation_request,
+    queue: asyncio.Queue[dict],
+):
+    return await _request_human_decision(
+        broker,
+        owner_user_id,
+        escalation_request,
+        queue,
+        event=lambda view: {"type": "escalation_required", "escalation": asdict(view)},
+    )
+
+
+async def _request_human_decision(
+    broker,
+    owner_user_id: str,
+    request,
+    queue: asyncio.Queue[dict],
+    *,
+    event: Callable[[object], dict],
+):
+    # `event` builds the whole payload, rather than taking a type string, so
+    # each event's literal "type" stays greppable -- the WebSocket vocabulary
+    # test pins SERVER_EVENTS against exactly those literals.
+    registered = asyncio.Event()
+    publish_task: asyncio.Task[None] | None = None
+
+    def publish(view) -> None:
+        nonlocal publish_task
+        publish_task = asyncio.create_task(queue.put(event(view)))
+        registered.set()
+
+    request_task = asyncio.create_task(
+        broker.request(owner_user_id, request, on_registered=publish)
+    )
+    registration_task = asyncio.create_task(registered.wait())
+    try:
+        done, _ = await asyncio.wait(
+            (request_task, registration_task),
+            return_when=asyncio.FIRST_COMPLETED,
+        )
+        if request_task in done and not registered.is_set():
+            return await request_task
+
+        await registration_task
+        assert publish_task is not None
+        done, _ = await asyncio.wait(
+            (request_task, publish_task),
+            return_when=asyncio.FIRST_COMPLETED,
+        )
+        if request_task in done and not publish_task.done():
+            return await request_task
+        await publish_task
+        return await request_task
+    finally:
+        tracked_tasks = [request_task, registration_task]
+        if publish_task is not None:
+            tracked_tasks.append(publish_task)
+        for task in tracked_tasks:
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(*tracked_tasks, return_exceptions=True)

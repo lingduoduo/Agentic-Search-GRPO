@@ -360,7 +360,7 @@ def test_openapi_admin_endpoint_maps_contract_violation_to_422(tmp_path):
     from src.internal.service.auth import generate_user_jwt_token
     from src.config import AppSettings, AuthSettings
     from src.internal.entity.record_entity import UserRecord
-    from src.internal.servers.web.app import SearchExperienceSettings, create_web_app
+    from src.app.http.web_app import SearchExperienceSettings, create_web_app
     from src.internal.core.tools.registry import tool_registry
 
     admin = "admin"

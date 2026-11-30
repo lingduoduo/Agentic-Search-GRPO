@@ -14,8 +14,8 @@ from src.internal.middleware.tenant_tracking import (
     add_api_server_tenant_id_middleware,
 )
 from src.internal.middleware.tier_gate import add_tier_gate_middleware
-from src.internal.servers.web.app import SearchExperienceSettings
-from src.internal.servers.web.app import create_web_app
+from src.app.http.web_app import SearchExperienceSettings
+from src.app.http.web_app import create_web_app
 
 _ADMIN = "admin-user"
 _USER = "regular-user"

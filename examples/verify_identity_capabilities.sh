@@ -42,7 +42,7 @@ PYTHONPATH=src:. python3 -m src.app.http.retrieval_demo \
 #   SEARCH_AGENT_MODEL=Qwen/Qwen2.5-1.5B-Instruct examples/verify_identity_capabilities.sh
 SEARCH_AGENT_MODEL="${SEARCH_AGENT_MODEL-}" PYTHONPATH=src:. \
   AGENTIC_SEARCH_WEB_DB_PATH="$WORK/web.db" \
-  python3 -m uvicorn src.internal.servers.web.app:app \
+  python3 -m uvicorn src.app.http.web_app:app \
   --host 127.0.0.1 --port 7860 >"$WORK/web.log" 2>&1 &
 
 for _ in $(seq 1 60); do

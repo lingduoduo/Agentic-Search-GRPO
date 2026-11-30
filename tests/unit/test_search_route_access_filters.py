@@ -16,7 +16,8 @@ from __future__ import annotations
 
 import asyncio
 
-import src.internal.servers.web.app as web_app
+import src.app.http.web_app as web_app
+from src.internal.service import web_search_flow_service
 
 FILTERS = {"access_acl": ["public", "user:userA"]}
 
@@ -47,11 +48,20 @@ def _harness(*, direct_documents=None):
 def _call(monkeypatch, *, filters, manager=object(), tokenizer=object(), **overrides):
     seen, fake_direct, fake_agent, fake_pipeline = _harness(**overrides)
     monkeypatch.setattr(web_app, "_run_direct_search", fake_direct)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_direct_search", web_app._run_direct_search
+    )
     monkeypatch.setattr(web_app, "_run_search_agent", fake_agent)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_search_agent", web_app._run_search_agent
+    )
     monkeypatch.setattr(web_app, "_auto_search_pipeline", fake_pipeline)
+    monkeypatch.setattr(
+        web_search_flow_service, "_auto_search_pipeline", web_app._auto_search_pipeline
+    )
 
     result = asyncio.run(
-        web_app._run_search_direct_or_escalate(
+        web_search_flow_service._run_search_direct_or_escalate(
             "FAISS",
             manager=manager,
             tokenizer=tokenizer,
@@ -174,10 +184,16 @@ def test_escalated_documents_are_enforced_too(monkeypatch):
         )
 
     monkeypatch.setattr(web_app, "_run_direct_search", _fake_direct)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_direct_search", web_app._run_direct_search
+    )
     monkeypatch.setattr(web_app, "_run_search_agent", _fake_agent)
+    monkeypatch.setattr(
+        web_search_flow_service, "_run_search_agent", web_app._run_search_agent
+    )
 
     _a, _c, documents, _i, _e = asyncio.run(
-        web_app._run_search_direct_or_escalate(
+        web_search_flow_service._run_search_direct_or_escalate(
             "FAISS",
             manager=object(),
             tokenizer=object(),

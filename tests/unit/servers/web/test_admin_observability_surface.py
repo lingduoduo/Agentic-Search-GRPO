@@ -10,8 +10,8 @@ from src.internal.entity.record_entity import GroupRecord
 from src.internal.entity.record_entity import UserRecord
 from src.internal.entity.record_entity import HookRecord
 from src.internal.extension.observability import build_admin_surface_summary
-from src.internal.servers.web.app import SearchExperienceSettings
-from src.internal.servers.web.app import create_web_app
+from src.app.http.web_app import SearchExperienceSettings
+from src.app.http.web_app import create_web_app
 
 _ADMIN = "admin"
 

@@ -138,10 +138,10 @@ python3 -m src.app.http.web_search_browser --port 8003
 # is the reranker above.
 
 # Terminal 2 — web backend (port 7860)
-PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 # Or skip Terminal 1: serve a static corpus in-process (TF-IDF, loopback-only
 # /retrieval/retrieve; same values as --corpus, or a .jsonl path)
-AGENTIC_SEARCH_EMBEDDED_RETRIEVAL=demo PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+AGENTIC_SEARCH_EMBEDDED_RETRIEVAL=demo PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 
 # Terminal 3 — frontend dev server (port 5173), from the separate
 # Agentic-Search-UI repo cloned next to this one
@@ -213,7 +213,7 @@ Web search (entry points `src/app/http/web_search_*.py`; the provider engines li
 - `web_search_serp.py` — SerpAPI proxy (requires `SERP_API_KEY`)
 - `web_search_browser.py` — playwright-cli browser automation; no API key needed, slower (~30–50s/query)
 
-**2. Web backend** (`src/internal/servers/web/app.py`)
+**2. Web backend** (`src/app/http/web_app.py`)
 FastAPI app that exposes `POST /api/agent`. On each request it:
 1. Calls `answer_with_retrieval` from `src/internal/core/rag/` which fetches from the retrieval server
 2. Runs the agent loop from `src/internal/core/agent/`

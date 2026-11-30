@@ -211,7 +211,7 @@ Start each service in a separate terminal from the repository root.
 **Simplest: skip this step.** The bundled corpora are static, so the API can serve one itself. Start the API in step 2 with `AGENTIC_SEARCH_EMBEDDED_RETRIEVAL` set:
 
 ```bash
-AGENTIC_SEARCH_EMBEDDED_RETRIEVAL=demo PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+AGENTIC_SEARCH_EMBEDDED_RETRIEVAL=demo PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 It takes the same corpus values as `--corpus` below, or a `.jsonl` path. It serves TF-IDF only, at `/retrieval/retrieve` on the API, and refuses callers from other hosts. If the API runs on a port other than 7860, set `AGENTIC_SEARCH_WEB_PORT` to match.
@@ -263,7 +263,7 @@ The browser search server needs no API key, but it is slow. It runs only on the 
 The FastAPI backend runs on port **7860**:
 
 ```bash
-PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 With optional services, set their variables on the same command:
@@ -271,7 +271,7 @@ With optional services, set their variables on the same command:
 ```bash
 AGENTIC_SEARCH_RERANK_URL=http://localhost:8002/rerank \
 AGENTIC_SEARCH_BROWSER_SEARCH_URL=http://localhost:8003/retrieve \
-PYTHONPATH=src:. uvicorn src.internal.servers.web.app:app --host 127.0.0.1 --port 7860
+PYTHONPATH=src:. uvicorn src.app.http.web_app:app --host 127.0.0.1 --port 7860
 ```
 
 ### 3. Web UI (optional)
