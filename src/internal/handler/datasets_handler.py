@@ -27,16 +27,20 @@ import threading
 import time
 from collections.abc import Callable
 
+from typing import Literal
+
 from fastapi import (
     APIRouter,
     BackgroundTasks,
     Depends,
     File,
+    Form,
     HTTPException,
     Query,
     Response,
     UploadFile,
 )
+from pydantic import ValidationError
 from src.config import AppSettings
 from src.internal.service.store_service import AgenticSearchStore
 from src.internal.entity.record_entity import (
@@ -57,6 +61,7 @@ from src.internal.schema.datasets_schema import (
     HitRequest,
     HitResponse,
     HitResult,
+    ProcessRuleRequest,
     UpdateDatasetRequest,
     UpdateDocumentRequest,
     UploadFileView,
@@ -64,9 +69,12 @@ from src.internal.schema.datasets_schema import (
 from src.internal.schema.tools_schema import Paginator
 from src.internal.service.dataset_files_service import (
     ALLOWED_EXTENSIONS,
+    AUTOMATIC,
+    ProcessRule,
     UploadError,
     extension,
-    parse_upload,
+    read_upload,
+    split_upload,
 )
 
 logger = logging.getLogger(__name__)
@@ -80,6 +88,36 @@ FILE_MISSING = "The dataset's file is missing on the server."
 MAX_UPLOAD_FILES = 20
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
+#: Passages stored per write while a file is indexed, so its progress shows.
+INDEX_BATCH = 100
+
+#: Metadata key a search test uses to trace a result back to its document.
+_ROW = "_row"
+
+
+def _custom_rule(rule: str | None) -> ProcessRule:
+    """A custom upload's ``rule`` form field, checked; 422 when it is unusable."""
+    if not rule:
+        raise HTTPException(status_code=422, detail="Custom processing needs a rule.")
+    try:
+        request = ProcessRuleRequest.model_validate_json(rule)
+    except ValidationError as exc:
+        first = exc.errors()[0]
+        where = ".".join(str(part) for part in first["loc"])
+        message = first["msg"].removeprefix("Value error, ")
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid rule: {where + ': ' if where else ''}{message}.",
+        ) from exc
+    enabled = {r.id for r in request.pre_process_rule if r.enabled}
+    return ProcessRule(
+        chunk_size=request.segment.chunk_size,
+        chunk_overlap=request.segment.chunk_overlap,
+        separators=tuple(request.segment.separators),
+        remove_extra_space="remove_extra_space" in enabled,
+        remove_url_and_email="remove_url_and_email" in enabled,
+    )
+
 
 def _batch_view(uploads: list[DatasetUploadRecord]) -> DocumentBatchView:
     return DocumentBatchView(
@@ -90,6 +128,14 @@ def _batch_view(uploads: list[DatasetUploadRecord]) -> DocumentBatchView:
                 status=u.status,
                 error=u.error,
                 document_count=u.document_count,
+                size=u.size,
+                segment_count=u.segment_count,
+                completed_segment_count=u.completed_segment_count,
+                processing_started_at=u.processing_started_at,
+                parsing_completed_at=u.parsing_completed_at,
+                splitting_completed_at=u.splitting_completed_at,
+                indexing_completed_at=u.indexing_completed_at,
+                completed_at=u.completed_at,
             )
             for u in uploads
         ],
@@ -168,8 +214,11 @@ def create_datasets_router(
         # An entry is a dict, or just a path in hand-written manifests.
         entry = entry if isinstance(entry, dict) else {"path": entry}
         path = entry.get("path") or (export_path(name) if record else None)
+        characters: int | None = None
+        hits: int | None = None
         if record is not None:
-            docs: int | None = store.count_dataset_documents(record.id)
+            docs: int | None
+            docs, characters, hits = store.dataset_document_stats(record.id)
             domain, source = record.domain, record.source
         else:
             docs = entry.get("docs")
@@ -185,6 +234,8 @@ def create_datasets_router(
             managed=record is not None,
             description=record.description if record else None,
             updated_at=record.updated_at if record else None,
+            character_count=characters,
+            hit_count=hits,
         )
 
     def datasets() -> list[DatasetView]:
@@ -237,6 +288,9 @@ def create_datasets_router(
             acl=list(meta.get("acl") or []),
             enabled=doc.enabled,
             updated_at=doc.updated_at,
+            position=doc.position,
+            character_count=len(doc.contents or ""),
+            hit_count=doc.hit_count,
         )
 
     def refresh_search(name: str) -> None:
@@ -406,7 +460,7 @@ def create_datasets_router(
             raise HTTPException(status_code=409, detail=FILE_MISSING)
         word = search_word.strip().lower()
         documents = []
-        for doc in _read_jsonl(current.path):
+        for position, doc in enumerate(_read_jsonl(current.path)):
             meta = doc.get("metadata") or {}
             title = doc.get("title")
             contents = doc.get("contents")
@@ -424,32 +478,66 @@ def create_datasets_router(
                     acl=list(meta.get("acl") or []),
                     enabled=True,
                     updated_at=None,
+                    position=position,
+                    character_count=len(contents or ""),
+                    hit_count=None,
                 )
             )
         items, paginator = _page(documents, current_page, page_size)
         return DatasetDocumentPage(list=items, paginator=paginator)
 
     def process_uploads(
-        dataset_id: str, name: str, files: list[tuple[str, str, bytes]]
+        dataset_id: str,
+        name: str,
+        rule: ProcessRule,
+        files: list[tuple[str, str, bytes]],
     ) -> None:
-        """Parse each file into documents, then publish the dataset once."""
+        """Read, split and store each file, recording each stage, then publish
+        the dataset once. A file that fails leaves none of its documents."""
         added = 0
         for upload_id, filename, data in files:
-            store.set_dataset_upload_status(upload_id, "parsing")
+            stored: list[str] = []
             try:
-                documents = parse_upload(filename, data)
-                store.add_dataset_documents(dataset_id, documents)
-            except UploadError as exc:
-                store.set_dataset_upload_status(upload_id, "error", error=str(exc))
-                continue
-            except Exception:
-                logger.exception("Processing upload %r for %r failed", filename, name)
-                store.set_dataset_upload_status(
-                    upload_id, "error", error="The file could not be processed."
+                store.update_dataset_upload(
+                    upload_id, status="parsing", stamp=["processing_started_at"]
+                )
+                text = read_upload(filename, data)
+                store.update_dataset_upload(
+                    upload_id, status="splitting", stamp=["parsing_completed_at"]
+                )
+                documents = split_upload(filename, text, rule)
+                store.update_dataset_upload(
+                    upload_id,
+                    status="indexing",
+                    segment_count=len(documents),
+                    stamp=["splitting_completed_at"],
+                )
+                for start in range(0, len(documents), INDEX_BATCH):
+                    stored += store.add_dataset_documents(
+                        dataset_id, documents[start : start + INDEX_BATCH]
+                    )
+                    store.update_dataset_upload(
+                        upload_id, completed_segment_count=len(stored)
+                    )
+            except Exception as exc:
+                if isinstance(exc, UploadError):
+                    error = str(exc)
+                else:
+                    logger.exception(
+                        "Processing upload %r for %r failed", filename, name
+                    )
+                    error = "The file could not be processed."
+                if stored:
+                    store.delete_dataset_documents(dataset_id, stored)
+                store.update_dataset_upload(
+                    upload_id, status="error", error=error, completed_segment_count=0
                 )
                 continue
-            store.set_dataset_upload_status(
-                upload_id, "completed", document_count=len(documents)
+            store.update_dataset_upload(
+                upload_id,
+                status="completed",
+                document_count=len(documents),
+                stamp=["indexing_completed_at", "completed_at"],
             )
             added += len(documents)
         record = store.get_dataset_by_name(name)
@@ -462,9 +550,16 @@ def create_datasets_router(
         name: str,
         background: BackgroundTasks,
         files: list[UploadFile] = File(...),
+        process_type: Literal["automatic", "custom"] = Form("automatic"),
+        rule: str | None = Form(None),
     ) -> DocumentBatchView:
-        """Accept files and process them in the background; poll the batch."""
+        """Accept files and process them in the background; poll the batch.
+
+        ``process_type`` "custom" takes ``rule``, a :class:`ProcessRuleRequest`
+        as JSON, for the .txt and .md files; "automatic" ignores it.
+        """
         record = managed(name)
+        process_rule = AUTOMATIC if process_type == "automatic" else _custom_rule(rule)
         if len(files) > MAX_UPLOAD_FILES:
             raise HTTPException(
                 status_code=422,
@@ -486,12 +581,13 @@ def create_datasets_router(
                 )
             received.append((filename, data))
         uploads = store.create_dataset_upload_batch(
-            record.id, [filename for filename, _ in received]
+            record.id, [(filename, len(data)) for filename, data in received]
         )
         background.add_task(
             process_uploads,
             record.id,
             name,
+            process_rule,
             [(u.id, f, d) for u, (f, d) in zip(uploads, received, strict=True)],
         )
         return _batch_view(uploads)
@@ -504,24 +600,34 @@ def create_datasets_router(
             raise HTTPException(status_code=404, detail="Upload batch not found.")
         return _batch_view(uploads)
 
-    def searchable_documents(name: str) -> tuple[list[dict], str]:
-        """The documents search would see, in corpus form, and the label."""
+    def searchable_documents(
+        name: str,
+    ) -> tuple[list[dict], str, DatasetRecord | None, list[DatasetDocumentRecord]]:
+        """The documents search would see, in corpus form, and the label; for a
+        managed dataset also its record and the document records, in order.
+        Each document's metadata carries its index under ``_ROW`` so a result
+        can be traced back."""
         record = store.get_dataset_by_name(name)
         if record is not None:
+            records = store.enabled_dataset_documents(record.id)
             documents = [
                 {
                     "id": doc.doc_id or doc.id,
                     "title": doc.title,
                     "contents": doc.contents,
-                    "metadata": doc.metadata,
+                    "metadata": {**(doc.metadata or {}), _ROW: i},
                 }
-                for doc in store.enabled_dataset_documents(record.id)
+                for i, doc in enumerate(records)
             ]
-            return documents, record.source or name
+            return documents, record.source or name, record, records
         current = dataset(name)
         if not current.available or current.path is None:
             raise HTTPException(status_code=409, detail=FILE_MISSING)
-        return _read_jsonl(current.path), current.source
+        documents = [
+            {**doc, "metadata": {**(doc.get("metadata") or {}), _ROW: i}}
+            for i, doc in enumerate(_read_jsonl(current.path))
+        ]
+        return documents, current.source, None, []
 
     @router.post("/{name}/hit", response_model=HitResponse)
     def hit(name: str, body: HitRequest) -> HitResponse:
@@ -533,12 +639,14 @@ def create_datasets_router(
         query = body.query.strip()
         if not query:
             raise HTTPException(status_code=422, detail="Enter a query.")
-        documents, label = searchable_documents(name)
+        documents, label, record, records = searchable_documents(name)
         if not documents:
             raise HTTPException(
                 status_code=409, detail="This dataset has no enabled documents."
             )
         # Imported here so the web app does not load scikit-learn until used.
+        from sklearn.feature_extraction.text import TfidfVectorizer
+
         from src.internal.core.retrievers.tfidf import TfidfRetriever
 
         started = time.perf_counter()
@@ -552,17 +660,38 @@ def create_datasets_router(
                 status_code=409, detail="Nothing in this dataset can be searched."
             ) from exc
         latency_ms = (time.perf_counter() - started) * 1000
+        # The retriever's own analyzer settings, so keywords are the terms that
+        # matched.
+        analyze = TfidfVectorizer(stop_words="english").build_analyzer()
+        query_terms = list(dict.fromkeys(analyze(query)))
+        hits = (
+            [records[row["document"]["metadata"][_ROW]] for row in rows]
+            if records
+            else []
+        )
+        if record is not None and hits:
+            store.add_dataset_document_hits(record.id, [doc.id for doc in hits])
         results = []
-        for row in rows:
+        for i, row in enumerate(rows):
             doc = row["document"]
-            meta = doc.get("metadata") or {}
+            meta = dict(doc.get("metadata") or {})
+            position = meta.pop(_ROW)
+            contents = doc.get("text")
+            terms = set(analyze(f"{doc.get('title') or ''} {contents or ''}"))
+            stored = hits[i] if hits else None
             results.append(
                 HitResult(
                     id=None if doc.get("id") is None else str(doc["id"]),
                     title=doc.get("title") or None,
-                    contents=doc.get("text"),
+                    contents=contents,
                     source=meta.get("source") or label,
                     score=round(float(row["score"]), 4),
+                    document_id=stored.id if stored else None,
+                    position=stored.position if stored else position,
+                    character_count=len(contents or ""),
+                    hit_count=stored.hit_count + 1 if stored else None,
+                    filename=meta.get("filename"),
+                    keywords=[t for t in query_terms if t in terms],
                 )
             )
         store.add_dataset_query(

@@ -566,9 +566,15 @@ def _merge_recursive_pieces(
     return [c for c in chunks if c]
 
 
-def _split_text_recursive(text: str, chunk_size: int, chunk_overlap: int) -> list[str]:
+def _split_text_recursive(
+    text: str,
+    chunk_size: int,
+    chunk_overlap: int,
+    separators: list[str] = _RECURSIVE_SEPARATORS,
+) -> list[str]:
     """Structure-aware recursive chunking: keep code blocks/tables intact, split
-    prose along a coarse->fine Markdown separator hierarchy, then merge + overlap."""
+    prose along a coarse->fine separator hierarchy (Markdown's by default), then
+    merge + overlap."""
     pieces: list[tuple[bool, str]] = []
     for kind, seg in _segment_blocks(text):
         if kind == "atomic":
@@ -576,9 +582,7 @@ def _split_text_recursive(text: str, chunk_size: int, chunk_overlap: int) -> lis
             # when they exceed chunk_size — that's what keeps them intact.
             pieces.append((True, seg))
         else:
-            for p in _recursive_split(
-                seg, _RECURSIVE_SEPARATORS, chunk_size, chunk_overlap
-            ):
+            for p in _recursive_split(seg, separators, chunk_size, chunk_overlap):
                 pieces.append((False, p))
     return _merge_recursive_pieces(pieces, chunk_size, chunk_overlap)
 
