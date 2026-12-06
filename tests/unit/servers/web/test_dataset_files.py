@@ -6,7 +6,11 @@ import json
 
 import pytest
 
-from src.internal.service.dataset_files_service import UploadError, parse_upload
+from src.internal.service.dataset_files_service import (
+    ProcessRule,
+    UploadError,
+    parse_upload,
+)
 
 
 def _jsonl(*rows):
@@ -103,3 +107,14 @@ def test_a_later_heading_stays_in_the_text():
     [doc] = parse_upload("a.md", b"Intro.\n\n## Details\n\nMore.")
     assert doc["title"] == "Details"
     assert "## Details" in doc["contents"]
+
+
+def test_a_custom_separator_that_is_not_whitespace_stays_in_the_text():
+    sentence = " ".join(["word"] * 40)
+    rule = ProcessRule(chunk_size=50, chunk_overlap=0, separators=(";",))
+    text = "; ".join(f"{sentence} {i}" for i in range(4)) + ";"
+
+    docs = parse_upload("notes.txt", text.encode(), rule)
+
+    assert len(docs) == 4  # two clauses of 41 words never fit in 50
+    assert [d["contents"] for d in docs] == [f"{sentence} {i};" for i in range(4)]

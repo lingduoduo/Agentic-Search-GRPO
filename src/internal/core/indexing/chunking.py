@@ -485,7 +485,11 @@ def _split_on_separator(text: str, sep: str) -> list[str]:
         return re.split(rf"\n(?={re.escape(marker)})", text)
     if sep == ". ":
         return re.split(r"(?<=[.!?。！？])\s+", text)
-    return text.split(sep)
+    parts = text.split(sep)
+    if not sep.strip():
+        return parts
+    # Visible separators (";", "。") are text: keep each on the piece it ends.
+    return [part + sep for part in parts[:-1]] + parts[-1:]
 
 
 def _recursive_split(
