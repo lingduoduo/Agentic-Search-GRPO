@@ -136,6 +136,8 @@ class DatasetDocumentRecord:
     contents: str | None = None
     metadata: JsonObject = field(default_factory=dict)
     enabled: bool = True
+    # How many search tests have returned it.
+    hit_count: int = 0
     created_at: str | None = None
     updated_at: str | None = None
 
@@ -149,10 +151,21 @@ class DatasetUploadRecord:
     batch: str
     position: int
     filename: str
-    # waiting -> parsing -> completed | error
+    # waiting -> parsing -> splitting -> indexing -> completed | error
     status: str = "waiting"
     error: str | None = None
     document_count: int = 0
+    # Bytes uploaded.
+    size: int = 0
+    # Passages the file was split into, and how many are stored so far.
+    segment_count: int = 0
+    completed_segment_count: int = 0
+    # When each stage finished; None until it has.
+    processing_started_at: str | None = None
+    parsing_completed_at: str | None = None
+    splitting_completed_at: str | None = None
+    indexing_completed_at: str | None = None
+    completed_at: str | None = None
     created_at: str | None = None
     updated_at: str | None = None
 

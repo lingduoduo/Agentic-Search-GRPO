@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from src.internal.schema.tools_schema import Paginator
 
@@ -27,6 +29,10 @@ class DatasetView(BaseModel):
     managed: bool
     description: str | None
     updated_at: str | None
+    # Managed datasets only: characters across its documents, and how many
+    # times search tests have returned them.
+    character_count: int | None
+    hit_count: int | None
 
 
 class DatasetPage(BaseModel):
@@ -46,6 +52,12 @@ class DatasetDocumentView(BaseModel):
     # Disabled documents stay in the store but are not exported to search.
     enabled: bool
     updated_at: str | None
+    # Its order in the dataset, from 0 (the line of an unmanaged corpus's
+    # file); deleting documents leaves gaps.
+    position: int
+    character_count: int
+    # Search tests that returned it; None for an unmanaged corpus.
+    hit_count: int | None
 
 
 class DatasetDocumentPage(BaseModel):
@@ -73,12 +85,57 @@ class UpdateDocumentRequest(BaseModel):
     enabled: bool | None = None
 
 
+class PreProcessRule(BaseModel):
+    id: Literal["remove_extra_space", "remove_url_and_email"]
+    enabled: bool
+
+
+class SegmentRule(BaseModel):
+    """How text is cut into passages; sizes count words."""
+
+    # Split on these, coarsest first, e.g. ["\n\n", "\n", ". "].
+    separators: list[str] = Field(min_length=1, max_length=20)
+    chunk_size: int = Field(ge=50, le=2000)
+    chunk_overlap: int = Field(default=0, ge=0)
+
+    @field_validator("separators")
+    @classmethod
+    def _separators_are_short_text(cls, separators: list[str]) -> list[str]:
+        if any(not 0 < len(sep) <= 20 for sep in separators):
+            raise ValueError("each separator must be 1-20 characters")
+        return separators
+
+    @model_validator(mode="after")
+    def _overlap_is_under_half(self) -> SegmentRule:
+        if self.chunk_overlap * 2 >= self.chunk_size:
+            raise ValueError("chunk_overlap must be under half of chunk_size")
+        return self
+
+
+class ProcessRuleRequest(BaseModel):
+    """The ``rule`` form field of a custom upload, as JSON."""
+
+    pre_process_rule: list[PreProcessRule] = Field(default_factory=list)
+    segment: SegmentRule
+
+
 class UploadFileView(BaseModel):
     filename: str
-    # waiting -> parsing -> completed | error
+    # waiting -> parsing -> splitting -> indexing -> completed | error
     status: str
     error: str | None
     document_count: int
+    # Bytes uploaded.
+    size: int
+    # Passages the file was split into, and how many are stored so far.
+    segment_count: int
+    completed_segment_count: int
+    # When each stage finished; None until it has.
+    processing_started_at: str | None
+    parsing_completed_at: str | None
+    splitting_completed_at: str | None
+    indexing_completed_at: str | None
+    completed_at: str | None
 
 
 class DocumentBatchView(BaseModel):
@@ -99,6 +156,19 @@ class HitResult(BaseModel):
     contents: str | None
     source: str | None
     score: float
+    # The store's id; None for an unmanaged corpus.
+    document_id: str | None
+    # Its order in the dataset, from 0 (the line of an unmanaged corpus's
+    # file); deleting documents leaves gaps.
+    position: int
+    character_count: int
+    # Search tests that returned it, this one included; None for an unmanaged
+    # corpus.
+    hit_count: int | None
+    # The uploaded file it came from, when it was uploaded.
+    filename: str | None
+    # The query's terms that occur in it (lowercase, stop words left out).
+    keywords: list[str]
 
 
 class HitResponse(BaseModel):

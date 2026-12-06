@@ -224,7 +224,7 @@ class AgenticSearchStore:
 
     #: The schema this build writes. Version 1 is everything _init_schema
     #: produces; later versions come from _MIGRATIONS. See _ensure_schema.
-    SCHEMA_VERSION = 4
+    SCHEMA_VERSION = 5
     _MIGRATIONS: dict[int, Migration] = {
         # Managed knowledge-base datasets and their documents.
         2: Migration(
@@ -302,6 +302,25 @@ class AgenticSearchStore:
             ),
             breaks_older_readers=False,
         ),
+        # Document hit counts, and each upload's size, passage progress and
+        # stage times.
+        5: Migration(
+            statements=(
+                "ALTER TABLE dataset_documents "
+                "ADD COLUMN hit_count INTEGER NOT NULL DEFAULT 0",
+                "ALTER TABLE dataset_uploads ADD COLUMN size INTEGER NOT NULL DEFAULT 0",
+                "ALTER TABLE dataset_uploads "
+                "ADD COLUMN segment_count INTEGER NOT NULL DEFAULT 0",
+                "ALTER TABLE dataset_uploads "
+                "ADD COLUMN completed_segment_count INTEGER NOT NULL DEFAULT 0",
+                "ALTER TABLE dataset_uploads ADD COLUMN processing_started_at TEXT",
+                "ALTER TABLE dataset_uploads ADD COLUMN parsing_completed_at TEXT",
+                "ALTER TABLE dataset_uploads ADD COLUMN splitting_completed_at TEXT",
+                "ALTER TABLE dataset_uploads ADD COLUMN indexing_completed_at TEXT",
+                "ALTER TABLE dataset_uploads ADD COLUMN completed_at TEXT",
+            ),
+            breaks_older_readers=False,
+        ),
     }
 
     def _ensure_schema(self) -> None:
@@ -363,7 +382,13 @@ class AgenticSearchStore:
         self._conn.execute("BEGIN")
         try:
             for statement in statements:
-                self._conn.execute(statement)
+                try:
+                    self._conn.execute(statement)
+                except sqlite3.OperationalError as exc:
+                    # ADD COLUMN has no IF NOT EXISTS; a column already there
+                    # (a pre-versioning database re-running steps) is done.
+                    if "duplicate column name" not in str(exc):
+                        raise
             self._conn.execute(
                 "CREATE TABLE IF NOT EXISTS schema_meta "
                 "(key TEXT PRIMARY KEY, value INTEGER NOT NULL)"
@@ -1313,8 +1338,9 @@ class AgenticSearchStore:
 
     def add_dataset_documents(
         self, dataset_id: str, documents: Iterable[dict[str, Any]]
-    ) -> int:
-        """Append corpus-format documents ({id, title, contents, metadata})."""
+    ) -> list[str]:
+        """Append corpus-format documents ({id, title, contents, metadata});
+        returns their store ids in order."""
         now = _now()
         row = self._conn.execute(
             "SELECT COALESCE(MAX(position), -1) FROM dataset_documents "
@@ -1350,14 +1376,38 @@ class AgenticSearchStore:
         )
         self._touch_dataset(dataset_id, now)
         self._conn.commit()
-        return len(rows)
+        return [row[0] for row in rows]
 
-    def count_dataset_documents(self, dataset_id: str) -> int:
+    def delete_dataset_documents(
+        self, dataset_id: str, document_ids: list[str]
+    ) -> None:
+        """Remove these documents, e.g. what a failed upload had added."""
+        self._conn.executemany(
+            "DELETE FROM dataset_documents WHERE dataset_id = ? AND id = ?",
+            [(dataset_id, document_id) for document_id in document_ids],
+        )
+        self._touch_dataset(dataset_id, _now())
+        self._conn.commit()
+
+    def dataset_document_stats(self, dataset_id: str) -> tuple[int, int, int]:
+        """Documents, characters of their contents, and search-test hits."""
         row = self._conn.execute(
-            "SELECT COUNT(*) FROM dataset_documents WHERE dataset_id = ?",
+            "SELECT COUNT(*), COALESCE(SUM(LENGTH(contents)), 0), "
+            "COALESCE(SUM(hit_count), 0) FROM dataset_documents WHERE dataset_id = ?",
             (dataset_id,),
         ).fetchone()
-        return int(row[0])
+        return int(row[0]), int(row[1]), int(row[2])
+
+    def add_dataset_document_hits(
+        self, dataset_id: str, document_ids: list[str]
+    ) -> None:
+        """One more hit for each document a search test returned."""
+        self._conn.executemany(
+            "UPDATE dataset_documents SET hit_count = hit_count + 1 "
+            "WHERE dataset_id = ? AND id = ?",
+            [(dataset_id, document_id) for document_id in document_ids],
+        )
+        self._conn.commit()
 
     def list_dataset_documents(
         self,
@@ -1444,39 +1494,61 @@ class AgenticSearchStore:
         return cursor.rowcount > 0
 
     def create_dataset_upload_batch(
-        self, dataset_id: str, filenames: list[str]
+        self, dataset_id: str, files: list[tuple[str, int]]
     ) -> list[DatasetUploadRecord]:
-        """One waiting row per file, sharing a new batch id."""
+        """One waiting row per (filename, size in bytes), sharing a new batch id."""
         now = _now()
         batch = _new_id("batch")
         rows = [
-            (_new_id("upl"), dataset_id, batch, i, filename, "waiting", now, now)
-            for i, filename in enumerate(filenames)
+            (_new_id("upl"), dataset_id, batch, i, filename, size, "waiting", now, now)
+            for i, (filename, size) in enumerate(files)
         ]
         self._conn.executemany(
             """
             INSERT INTO dataset_uploads
-                (id, dataset_id, batch, position, filename, status,
+                (id, dataset_id, batch, position, filename, size, status,
                  created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             rows,
         )
         self._conn.commit()
         return self.list_dataset_upload_batch(dataset_id, batch)
 
-    def set_dataset_upload_status(
-        self,
-        upload_id: str,
-        status: str,
-        *,
-        error: str | None = None,
-        document_count: int = 0,
+    #: What update_dataset_upload may set, and the stage times it may stamp.
+    _UPLOAD_FIELDS = frozenset(
+        {
+            "status",
+            "error",
+            "document_count",
+            "segment_count",
+            "completed_segment_count",
+        }
+    )
+    _UPLOAD_STAMPS = frozenset(
+        {
+            "processing_started_at",
+            "parsing_completed_at",
+            "splitting_completed_at",
+            "indexing_completed_at",
+            "completed_at",
+        }
+    )
+
+    def update_dataset_upload(
+        self, upload_id: str, *, stamp: Iterable[str] = (), **fields: Any
     ) -> None:
+        """Set ``fields`` on an upload, and each stage time in ``stamp`` to now."""
+        stamps = set(stamp)
+        unknown = (set(fields) - self._UPLOAD_FIELDS) | (stamps - self._UPLOAD_STAMPS)
+        if unknown:
+            raise ValueError(f"Not an upload field: {', '.join(sorted(unknown))}")
+        now = _now()
+        changes = {**fields, **dict.fromkeys(stamps, now), "updated_at": now}
+        assignments = ", ".join(f"{column} = ?" for column in changes)
         self._conn.execute(
-            "UPDATE dataset_uploads SET status = ?, error = ?, document_count = ?, "
-            "updated_at = ? WHERE id = ?",
-            (status, error, document_count, _now(), upload_id),
+            f"UPDATE dataset_uploads SET {assignments} WHERE id = ?",
+            (*changes.values(), upload_id),
         )
         self._conn.commit()
 
@@ -1498,6 +1570,14 @@ class AgenticSearchStore:
                 status=row["status"],
                 error=row["error"],
                 document_count=int(row["document_count"]),
+                size=int(row["size"]),
+                segment_count=int(row["segment_count"]),
+                completed_segment_count=int(row["completed_segment_count"]),
+                processing_started_at=row["processing_started_at"],
+                parsing_completed_at=row["parsing_completed_at"],
+                splitting_completed_at=row["splitting_completed_at"],
+                indexing_completed_at=row["indexing_completed_at"],
+                completed_at=row["completed_at"],
                 created_at=row["created_at"],
                 updated_at=row["updated_at"],
             )
@@ -1587,6 +1667,7 @@ class AgenticSearchStore:
             contents=row["contents"],
             metadata=json.loads(row["metadata_json"] or "{}"),
             enabled=bool(row["enabled"]),
+            hit_count=int(row["hit_count"]),
             created_at=row["created_at"],
             updated_at=row["updated_at"],
         )

@@ -92,6 +92,8 @@ def test_pages_registered_corpora_for_an_admin(monkeypatch, manifest):
                 "managed": False,
                 "description": None,
                 "updated_at": None,
+                "character_count": None,  # managed datasets only
+                "hit_count": None,
             },
             {
                 "name": "scifact",
@@ -104,6 +106,8 @@ def test_pages_registered_corpora_for_an_admin(monkeypatch, manifest):
                 "managed": False,
                 "description": None,
                 "updated_at": None,
+                "character_count": None,  # managed datasets only
+                "hit_count": None,
             },
         ],
         "paginator": {
@@ -192,6 +196,9 @@ def test_pages_a_corpus_documents(monkeypatch, manifest):
                 "acl": ["public"],
                 "enabled": True,
                 "updated_at": None,
+                "position": 0,  # its line in the corpus file
+                "character_count": 43,
+                "hit_count": None,  # hits are counted for managed datasets only
             },
             {
                 "id": "2",  # ids are strings in the response
@@ -202,6 +209,9 @@ def test_pages_a_corpus_documents(monkeypatch, manifest):
                 "acl": [],
                 "enabled": True,
                 "updated_at": None,
+                "position": 1,
+                "character_count": 23,
+                "hit_count": None,
             },
         ],
         "paginator": {

@@ -369,6 +369,200 @@ def test_uploads_files_in_a_batch_and_publishes_them(admin, files):
     assert _manifest(files)["kb"]["docs"] == 2
 
 
+def test_an_upload_reports_size_passages_and_stage_times(admin, monkeypatch):
+    monkeypatch.setattr(datasets_api, "INDEX_BATCH", 2)  # several writes
+    admin.post("/api/datasets", json={"name": "kb"})
+    body = " ".join(f"word{i}" for i in range(700)).encode()
+
+    accepted = _upload(admin, "kb", ("long.txt", body), ("bad.jsonl", b"{x")).json()
+
+    assert [f["size"] for f in accepted["files"]] == [len(body), 2]
+    assert accepted["files"][0]["processing_started_at"] is None
+    batch = admin.get(f"/api/datasets/kb/documents/batch/{accepted['batch']}").json()
+    done, failed = batch["files"]
+    assert done["status"] == "completed"
+    assert (done["segment_count"], done["completed_segment_count"]) == (3, 3)
+    assert done["document_count"] == 3
+    stages = [
+        done[key]
+        for key in (
+            "processing_started_at",
+            "parsing_completed_at",
+            "splitting_completed_at",
+            "indexing_completed_at",
+            "completed_at",
+        )
+    ]
+    assert None not in stages
+    assert stages == sorted(stages)
+    assert failed["status"] == "error"
+    assert failed["processing_started_at"] is not None
+    assert failed["parsing_completed_at"] is not None  # it was text; the lines failed
+    assert failed["splitting_completed_at"] is None
+    assert failed["completed_at"] is None
+
+
+def test_a_file_that_fails_while_indexing_leaves_none_of_its_documents(
+    admin, monkeypatch
+):
+    monkeypatch.setattr(datasets_api, "INDEX_BATCH", 1)
+    admin.post("/api/datasets", json={"name": "kb"})
+    original = AgenticSearchStore.add_dataset_documents
+    calls = []
+
+    def fail_on_second_write(self, dataset_id, documents):
+        calls.append(len(documents))
+        if len(calls) == 2:
+            raise RuntimeError("disk full")
+        return original(self, dataset_id, documents)
+
+    monkeypatch.setattr(
+        AgenticSearchStore, "add_dataset_documents", fail_on_second_write
+    )
+    body = " ".join(f"word{i}" for i in range(700)).encode()
+
+    accepted = _upload(admin, "kb", ("long.txt", body)).json()
+
+    [file] = admin.get(f"/api/datasets/kb/documents/batch/{accepted['batch']}").json()[
+        "files"
+    ]
+    assert (file["status"], file["error"]) == (
+        "error",
+        "The file could not be processed.",
+    )
+    assert file["completed_segment_count"] == 0
+    assert _documents(admin, "kb") == []
+
+
+def _custom(rule, *files, client):
+    return client.post(
+        "/api/datasets/kb/documents",
+        files=[("files", (f, d, "text/plain")) for f, d in files],
+        data={"process_type": "custom", "rule": json.dumps(rule)},
+    )
+
+
+def test_a_custom_rule_sets_passage_size_separators_and_clean_up(admin):
+    admin.post("/api/datasets", json={"name": "kb"})
+    paragraph = " ".join(f"w{i}" for i in range(60))
+    text = (
+        f"Mail   me at a@b.io or see https://x.test/page.\n\n\n\n{paragraph}\n\n"
+        f"{paragraph}\n\n{paragraph}"
+    )
+    rule = {
+        "pre_process_rule": [
+            {"id": "remove_extra_space", "enabled": True},
+            {"id": "remove_url_and_email", "enabled": True},
+        ],
+        "segment": {"separators": ["\n\n"], "chunk_size": 70, "chunk_overlap": 0},
+    }
+
+    response = _custom(rule, ("notes.txt", text.encode()), client=admin)
+
+    assert response.status_code == 202
+    # Cleaned, then split at blank lines: the short first line shares a
+    # passage with the next paragraph, but two 60-word paragraphs never fit in 70.
+    assert [d["contents"] for d in _documents(admin, "kb")] == [
+        f"Mail me at or see\n\n{paragraph}",
+        paragraph,
+        paragraph,
+    ]
+
+
+def test_a_custom_rule_cuts_text_no_separator_breaks(admin):
+    admin.post("/api/datasets", json={"name": "kb"})
+    words = " ".join(f"w{i}" for i in range(120))
+    rule = {"segment": {"separators": ["\n\n"], "chunk_size": 50, "chunk_overlap": 10}}
+
+    _custom(rule, ("a.txt", words.encode()), client=admin)
+
+    docs = _documents(admin, "kb")
+    assert [len(d["contents"].split()) for d in docs] == [50, 50, 40]
+    assert docs[1]["contents"].startswith("w40 ")  # 10 words carried over
+
+
+def test_automatic_processing_ignores_a_rule(admin):
+    admin.post("/api/datasets", json={"name": "kb"})
+
+    response = admin.post(
+        "/api/datasets/kb/documents",
+        files=[("files", ("a.txt", b"Plain notes.", "text/plain"))],
+        data={"process_type": "automatic", "rule": "not even json"},
+    )
+
+    assert response.status_code == 202
+    assert [d["contents"] for d in _documents(admin, "kb")] == ["Plain notes."]
+
+
+@pytest.mark.parametrize(
+    ("data", "detail"),
+    [
+        ({"process_type": "custom"}, "Custom processing needs a rule."),
+        ({"process_type": "custom", "rule": "{"}, "Invalid rule"),
+        (
+            {
+                "process_type": "custom",
+                "rule": json.dumps(
+                    {
+                        "segment": {
+                            "separators": ["\n"],
+                            "chunk_size": 100,
+                            "chunk_overlap": 50,
+                        }
+                    }
+                ),
+            },
+            "Invalid rule: segment: chunk_overlap must be under half of chunk_size.",
+        ),
+        (
+            {
+                "process_type": "custom",
+                "rule": json.dumps(
+                    {"segment": {"separators": [""], "chunk_size": 100}}
+                ),
+            },
+            "Invalid rule: segment.separators: each separator must be 1-20 characters.",
+        ),
+        (
+            {
+                "process_type": "custom",
+                "rule": json.dumps(
+                    {
+                        "pre_process_rule": [{"id": "shout", "enabled": True}],
+                        "segment": {"separators": ["\n"], "chunk_size": 100},
+                    }
+                ),
+            },
+            "Invalid rule: pre_process_rule.0.id",
+        ),
+    ],
+)
+def test_a_custom_upload_needs_a_usable_rule(admin, data, detail):
+    admin.post("/api/datasets", json={"name": "kb"})
+
+    response = admin.post(
+        "/api/datasets/kb/documents",
+        files=[("files", ("a.txt", b"x", "text/plain"))],
+        data=data,
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"].startswith(detail)
+    assert _documents(admin, "kb") == []
+
+
+def test_an_unknown_process_type_is_refused(admin):
+    admin.post("/api/datasets", json={"name": "kb"})
+
+    response = admin.post(
+        "/api/datasets/kb/documents",
+        files=[("files", ("a.txt", b"x", "text/plain"))],
+        data={"process_type": "magic"},
+    )
+
+    assert response.status_code == 422
+
+
 def test_upload_rejects_bad_requests_before_storing_anything(admin, monkeypatch):
     admin.post("/api/datasets", json={"name": "kb"})
 
@@ -437,6 +631,10 @@ def test_searches_an_unmanaged_corpus_and_logs_the_query(admin):
     assert top["contents"] == "Sparse ranking."
     assert top["source"] == "Legacy KB"  # the corpus label, as at search time
     assert 0 < top["score"] <= 1
+    assert top["keywords"] == ["sparse", "ranking"]
+    assert (top["position"], top["character_count"]) == (1, len("Sparse ranking."))
+    # Unmanaged: nothing in the store to point at or count.
+    assert (top["document_id"], top["hit_count"], top["filename"]) == (None, None, None)
     recent = admin.get("/api/datasets/legacy/queries").json()
     assert [(q["query"], q["top_k"], q["result_count"]) for q in recent] == [
         ("sparse ranking", 3, 1)
@@ -453,6 +651,36 @@ def test_a_managed_dataset_is_searched_without_its_disabled_documents(admin):
     assert hits["results"] == []
     ranking = admin.post("/api/datasets/legacy/hit", json={"query": "ranking"})
     assert [r["id"] for r in ranking.json()["results"]] == ["doc_002"]
+
+
+def test_a_search_test_counts_hits_and_explains_each_result(admin):
+    admin.post("/api/datasets", json={"name": "kb"})
+    _upload(
+        admin,
+        "kb",
+        ("guide.md", b"# Guide\n\nDense retrieval with vectors."),
+        ("other.txt", b"Sparse lexical ranking."),
+    )
+
+    first = admin.post("/api/datasets/kb/hit", json={"query": "the dense vectors"})
+    [top] = first.json()["results"]
+
+    guide = _documents(admin, "kb")[0]
+    assert top["document_id"] == guide["document_id"]
+    assert top["position"] == guide["position"] == 0
+    assert top["filename"] == "guide.md"
+    assert top["keywords"] == ["dense", "vectors"]  # "the" is a stop word
+    assert top["character_count"] == len("Dense retrieval with vectors.")
+    assert top["hit_count"] == 1
+    again = admin.post("/api/datasets/kb/hit", json={"query": "retrieval"}).json()
+    assert again["results"][0]["hit_count"] == 2
+    assert _documents(admin, "kb")[0]["hit_count"] == 2
+    assert _documents(admin, "kb")[1]["hit_count"] == 0
+    dataset = admin.get("/api/datasets/kb").json()
+    assert dataset["hit_count"] == 2
+    assert dataset["character_count"] == len("Dense retrieval with vectors.") + len(
+        "Sparse lexical ranking."
+    )
 
 
 def test_recent_queries_are_newest_first(admin):
