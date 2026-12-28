@@ -15,10 +15,10 @@ httpx>=0.28.1,<1.0
 prometheus-client>=0.20,<1
 aiohttp==3.9.3
 beautifulsoup4==4.15.0
-numpy==2.5.4
+numpy==2.5.5
 # scikit-learn powers the lightweight demo/TF-IDF retrieval (core/retrievers/tfidf.py)
 # exercised by unit tests — light enough for CI (not one of the mocked heavy ML deps).
-scikit-learn==1.9.1
+scikit-learn==1.10.0
 redis>=6.2.0
 python-dotenv
 # mcp 2.x removed mcp.client.streamable_http.streamablehttp_client, which
@@ -41,7 +41,7 @@ tomli>=2.0.0
 # of starlette/pydantic-settings/pyserini, which is how httpx went undeclared.
 PyYAML>=6.0
 pyarrow>=24
-tqdm==4.70.1
+tqdm==4.70.2
 google-api-python-client
 python-dateutil
 # Capped below 3.0.0: that release vendors httpx_aiohttp, whose transport names

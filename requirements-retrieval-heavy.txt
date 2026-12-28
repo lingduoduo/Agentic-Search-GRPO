@@ -13,7 +13,7 @@
 #   conda install -c conda-forge faiss-cpu
 # pip install faiss-cpu works on Linux but segfaults on macOS Apple Silicon.
 # 1.16 adds faiss.contrib.e_means for optional offline hierarchy clustering.
-faiss-cpu==1.16.0
+faiss-cpu==1.16.1
 
 # pyserini additionally needs a JVM, which the container image does not install.
 # It also pins torch>=2.9, so installing it raises the torch floor for whatever
