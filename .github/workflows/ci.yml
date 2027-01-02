@@ -51,8 +51,8 @@ jobs:
           pip install -e .
           pip install -r requirements-unit-test.txt
 
-      - name: Run unit tests
-        run: pytest tests/unit/ -q --tb=short
+      - name: Run unit and regression tests
+        run: pytest tests/unit/ tests/regression/ -q --tb=short
 
   alert-rules:
     name: Prometheus alert rules

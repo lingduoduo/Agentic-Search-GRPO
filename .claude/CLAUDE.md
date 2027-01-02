@@ -224,6 +224,10 @@ a follow-up). Layers depend downward: `core`, `entity`, `extension`, `schema`, `
 and `task` never import `handler`, `router` or `app`; `handler` never imports `app`; only
 `src/app/http/*` and `src/internal/router/*` compose handlers. Some `core` modules still
 import `service` (known debt, e.g. `core/chat/chat_state.py`, `core/rag/query_transform.py`).
+CI checks the `handler`/`router`/`app` import rules, and the `grpo/` and `dpo/` ones below, in
+`tests/unit/test_import_boundaries.py`.
+
+Never commit `.env` files, API keys or tokens. `.env.example` holds placeholders only.
 
 **MCP**: the server app is `src/app/http/mcp_app.py`; tools and resources register from
 `src/internal/handler/mcp_tools/` and `mcp_resources/` onto the FastMCP instance in
