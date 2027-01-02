@@ -61,6 +61,22 @@ For multi-step tasks, state a brief plan:
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
 
+### Tests before changes
+
+Before modifying existing code, write a small set of tests that can show whether the task
+succeeded. Put them in `tests/unit/`, or in `tests/regression/` when they
+protect existing behavior.
+
+- Focus on scenarios that look normal but could fail subtly. Use the ones the user names; otherwise
+  choose them from the task and say which you chose.
+- Test real workflows from the outside, without relying on implementation details, so that any
+  reasonable implementation can pass.
+- For behavior that must not change, run a representative set of inputs through the existing code
+  and save the outputs as a baseline to compare against. Save baselines under
+  `tests/fixtures/`.
+- Keep the suite small and focused: the user reviews every test individually.
+- Before changing the code, report which tests fail and why.
+
 ## 5. Self-Review Task Reports
 
 When an implementation workflow writes `.superpowers/sdd/*report.md`, use the
