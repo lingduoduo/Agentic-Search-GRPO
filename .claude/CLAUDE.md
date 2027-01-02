@@ -4,17 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+**Tradeoff:** Prefer the smaller, simpler change over the faster one. For trivial tasks, use judgment.
 
 ## 1. Think Before Coding
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
+**Surface assumptions and tradeoffs.**
 
 Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
+- State the assumptions you are working from.
+- Make routine judgment calls yourself. Ask when different readings would lead to materially different work, and say what the readings are.
 - If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
 
 ## 2. Simplicity First
 
@@ -117,7 +116,6 @@ python3 -m src.app.http.retrieval_demo --corpus_path data/corpus.jsonl
 # Terminal 1 alt — hybrid: RRF-fused dense e5 + sparse TF-IDF, drop-in for demo
 python3 -m src.app.http.retrieval_hybrid --corpus_path data/corpus.jsonl
 # add --no-dense to force TF-IDF only (skips the e5 model download)
-# dense setup / "Dense leg unavailable" troubleshooting: docs/hybrid-dense-setup.md
 
 # Optional — cross-encoder reranker (Terminal 1b). Then set the env on the web
 # backend and restart it so retrieved docs are reranked before display:
@@ -145,7 +143,7 @@ AGENTIC_SEARCH_EMBEDDED_RETRIEVAL=demo PYTHONPATH=src:. uvicorn src.app.http.web
 
 # Terminal 3 — frontend dev server (port 5173), from the separate
 # Agentic-Search-UI repo cloned next to this one
-cd ../Agentic-Search-UI && npm install && npm run dev
+cd ../Agentic-Search-UI && yarn install && yarn dev   # Yarn is pinned there; run `corepack enable` once
 ```
 
 Open `http://127.0.0.1:5173`. Vite proxies `/api/*` to port 7860 during development.
@@ -288,7 +286,7 @@ Index construction is an offline step: the `index_builder` CLI reads a corpus an
 
 **Configuration** (`src/config/`)
 Typed dataclasses loaded from environment variables. Key env vars:
-- `AGENTIC_SEARCH_RETRIEVAL_PORT` (default 8000)
+- `AGENTIC_SEARCH_RETRIEVAL_PORT` (default 8001)
 - `AGENTIC_SEARCH_WEB_PORT` (default 8080 in config; run on 7860 by convention)
 - `AGENTIC_SEARCH_WEB_DB_PATH` (default `:memory:`)
 - `AGENTIC_SEARCH_TIMEOUTS_PATH` — partial TOML overriding `src/config/timeouts.toml` (timeouts/retries; see docs/configuration/timeouts.md)

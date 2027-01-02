@@ -17,8 +17,8 @@ python3 -m examples.run_agentic_search \
     --mode search \
     --question "Compare dense vs sparse retrieval" \
     --model meta-llama/Llama-3.1-8B-Instruct \
-    --vllm_url http://localhost:8080 \
-    --search_url http://localhost:8000/retrieve
+    --server_url http://localhost:8080 \
+    --search_url http://localhost:8001/retrieve
 
 # Single-turn generation (no search)
 python3 -m examples.run_agentic_search \
@@ -40,7 +40,7 @@ python3 -m examples.run_agentic_search \
 | `--mode` | `single` / `search` / `tool` |
 | `--question` | Query string |
 | `--model` | HuggingFace model ID |
-| `--vllm_url` | OpenAI-compatible completions endpoint (vLLM, Ollama, LiteLLM) |
+| `--server_url` | OpenAI-compatible completions endpoint (vLLM, Ollama, LiteLLM) |
 | `--search_url` | Running `/retrieve` endpoint URL |
 | `--local` | Load model in-process (no server required) |
 | `--device` | `cpu` / `cuda` (with `--local`) |
@@ -57,16 +57,6 @@ python3 -m src.app.http.retrieval_hybrid --corpus_path data/corpus.jsonl
 
 # Standalone cross-encoder reranker
 python3 -m src.app.http.retrieval_rerank
-```
-
-### Run a deterministic search trace (no model required)
-
-```bash
-# Full XML trace: plan → search → fetch → answer
-python3 -m examples.run_search_trace_workflow
-
-# Same trace + build an SFT training example
-python3 -m examples.run_search_trace_workflow --sft
 ```
 
 ### Build training datasets
@@ -94,38 +84,45 @@ python3 -m examples.run_grpo_training_pipeline
 ```python
 from src.internal.core.rag.retrieval.client import SearchClient, SearchClientConfig
 
-client = SearchClient(SearchClientConfig(url="http://localhost:8000/retrieve", topk=5))
+client = SearchClient(SearchClientConfig(url="http://localhost:8001/retrieve", topk=5))
 results = await client.retrieve_one("What is BM25?")
-# results: list[SearchResult]  — each has .text, .url, .score
+# results: list[SearchResult]  — each has .contents, .title, .url, .score
 ```
 
 ### HybridRetriever — in-process dense + sparse fusion
 
 ```python
 from src.internal.core.indexing.hybrid_retriever import HybridRetriever, HybridRetrieverConfig
+from src.internal.core.indexing.retrieval import DenseRetrieverConfig, SparseRetrieverConfig
 
 retriever = HybridRetriever(HybridRetrieverConfig(
-    dense_index_path="indexes/dense",
-    sparse_index_path="indexes/sparse",
-    alpha=0.5,   # 0 = sparse only, 1 = dense only
-    topk=10,
+    dense=DenseRetrieverConfig(
+        model_path=..., index_path=..., corpus_path=..., retrieval_method=...,
+    ),
+    sparse=SparseRetrieverConfig(index_path=..., corpus_path=...),
+    hybrid_alpha=0.5,   # 0 = sparse only, 1 = dense only
 ))
-results = retriever.retrieve("machine learning for IR")
+results = retriever.retrieve(["machine learning for IR"], topk=10)  # one ranked list per query
 ```
 
 ### SearchAgentLoop — multi-turn research loop
 
 ```python
-from src.internal.core.agent.search import SearchAgentLoop
-from src.internal.core.agent.base import AgentLoopConfig
+from src.internal.core.agent.search import SearchAgentLoop, SearchAgentLoopConfig
 
-loop = SearchAgentLoop(AgentLoopConfig(
-    model=server_manager,
-    search_client=client,
-    max_search_rounds=3,
-))
-output = await loop.run("What is retrieval-augmented generation?")
-print(output.answer)
+loop = SearchAgentLoop(
+    tokenizer=tokenizer,
+    server_manager=server_manager,
+    search_config=SearchAgentLoopConfig(
+        max_turns=5,
+        search_url="http://localhost:8001/retrieve",
+    ),
+)
+output = await loop.run(
+    [{"role": "user", "content": "What is retrieval-augmented generation?"}],
+    sampling_params={},
+)
+print(output.final_answer)
 ```
 
 ## Web Search (optional)
